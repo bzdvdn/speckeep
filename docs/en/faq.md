@@ -98,7 +98,7 @@ Identifiers such as `AC-001` make traceability cheaper and clearer across specs,
 
 Less than the code you read. Typical numbers in v2.0:
 
-- always-on guidance (`AGENTS.md`): ~5.3 KB EN / ~7.1 KB RU
+- always-on guidance (`AGENTS.md`): ~4.6 KB EN / ~6.1 KB RU
 - one lane prompt: `/spk-do` ~4.2 KB EN / ~6.8 KB RU, `/spk-package` ~4.2 KB EN / ~6.3 KB RU
 - a package lifecycle (spec → tasks → implement): ~15–20 KB EN / ~20–27 KB RU
 

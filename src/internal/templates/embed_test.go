@@ -841,8 +841,8 @@ func TestContextFootprintBudgets(t *testing.T) {
 		snippet     int
 		corePrompts int
 	}{
-		"en": {snippet: 5500, corePrompts: 25500},
-		"ru": {snippet: 7200, corePrompts: 38500},
+		"en": {snippet: 4900, corePrompts: 25500},
+		"ru": {snippet: 6500, corePrompts: 38500},
 	}
 
 	for lang, budget := range budgets {
