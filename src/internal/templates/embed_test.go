@@ -839,34 +839,84 @@ func languageAssetSet(t *testing.T, language string) []string {
 // phase prompts are loaded once per phase; silent growth here is the main
 // regression risk for token usage.
 func TestContextFootprintBudgets(t *testing.T) {
-	core := []string{"do", "package", "audit", "grill", "repo-map", "module-context", "constitution", "glossary"}
-	budgets := map[string]struct {
-		snippet     int
-		corePrompts int
-	}{
-		"en": {snippet: 4900, corePrompts: 25000},
-		"ru": {snippet: 6650, corePrompts: 38200},
+	// Per-prompt ceilings stop one phase from hiding growth behind another.
+	// Values are the current size plus ~8%; raise them only with a deliberate
+	// trade-off, not to make a test pass.
+	perPrompt := map[string]map[string]int{
+		"en": {
+			"do": 4200, "package": 4100, "audit": 3150, "grill": 2900,
+			"repo-map": 3000, "module-context": 3450, "constitution": 3700, "glossary": 2400,
+		},
+		"ru": {
+			"do": 6550, "package": 5900, "audit": 4700, "grill": 4350,
+			"repo-map": 4900, "module-context": 5400, "constitution": 5600, "glossary": 3900,
+		},
 	}
+	// Backstop on the whole surface, so broad growth is caught even when every
+	// prompt stays under its own ceiling.
+	totalBudget := map[string]int{"en": 25300, "ru": 38800}
+	rulesBudget := map[string]int{"en": 5050, "ru": 6850}
 
-	for lang, budget := range budgets {
-		snippet, err := localizedFileContent(lang, "templates/agents-snippet.md")
-		if err != nil {
-			t.Fatalf("%s agents-snippet: %v", lang, err)
-		}
-		if len(snippet) > budget.snippet {
-			t.Errorf("%s agents-snippet is %d bytes, over budget %d — trim always-on context", lang, len(snippet), budget.snippet)
-		}
-
+	for lang, prompts := range perPrompt {
 		total := 0
-		for _, name := range core {
+		for name, max := range prompts {
 			content, err := localizedFileContent(lang, "templates/prompts/"+name+".md")
 			if err != nil {
 				t.Fatalf("%s prompt %s: %v", lang, name, err)
 			}
+			if len(content) > max {
+				t.Errorf("%s/%s prompt is %d bytes, over budget %d", lang, name, len(content), max)
+			}
 			total += len(content)
 		}
-		if total > budget.corePrompts {
-			t.Errorf("%s core prompts total %d bytes, over budget %d — dedupe against AGENTS.md", lang, total, budget.corePrompts)
+		if total > totalBudget[lang] {
+			t.Errorf("%s core prompts total %d bytes, over budget %d — dedupe against rules.md", lang, total, totalBudget[lang])
+		}
+
+		rules, err := localizedFileContent(lang, "templates/agents-snippet.md")
+		if err != nil {
+			t.Fatalf("%s rules: %v", lang, err)
+		}
+		if len(rules) > rulesBudget[lang] {
+			t.Errorf("%s rules.md is %d bytes, over budget %d", lang, len(rules), rulesBudget[lang])
+		}
+	}
+}
+
+// TestAlwaysOnFootprintBudget caps the two files every session pays for: the
+// managed AGENTS.md block and the constitution summary.
+func TestAlwaysOnFootprintBudget(t *testing.T) {
+	budgets := map[string]int{"en": 2200, "ru": 3000}
+	summary, err := os.ReadFile(filepath.Join("assets", "demo", "constitution.summary.md"))
+	if err != nil {
+		t.Fatalf("read demo summary: %v", err)
+	}
+	for lang, max := range budgets {
+		core, err := localizedFileContent(lang, "templates/agents-core.md")
+		if err != nil {
+			t.Fatalf("%s agents-core: %v", lang, err)
+		}
+		size := len(core) + len(summary) + len("<!-- speckeep:start -->\n<!-- speckeep:end -->\n") + 2
+		if size > max {
+			t.Errorf("%s always-on footprint is %d bytes, over budget %d — trim core or summary", lang, size, max)
+		}
+	}
+}
+
+// TestDemoSummaryStaysTight keeps the shipped example on the strict format:
+// project-specific rules only, imperative bullets, explicit checks.
+func TestDemoSummaryStaysTight(t *testing.T) {
+	content, err := os.ReadFile(filepath.Join("assets", "demo", "constitution.summary.md"))
+	if err != nil {
+		t.Fatalf("read demo summary: %v", err)
+	}
+	text := string(content)
+	if words := len(strings.Fields(text)); words > 120 {
+		t.Errorf("demo summary is %d words, over 120", words)
+	}
+	for _, want := range []string{"Purpose:", "MUST", "MUST NOT", "Checks:", "Languages:"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("demo summary missing %q", want)
 		}
 	}
 }

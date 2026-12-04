@@ -24,7 +24,7 @@ speckeep 2.0 follows **proof-driven development (PDD)**: the task says what to d
 ## What PDD borrows
 
 - **Task as spec** — the card carries the goal, acceptance criteria, and scope; there is no second document to keep in sync.
-- **Definition of Ready** — `check` warns when the card has no scope, no `Out:` line, or too many touched paths.
+- **Definition of Ready** — `check` blocks a completed close when the card has no scope or no `Out:` line; more than ~8 touched paths is a warning.
 - **Reverse brief** — before code the agent prints the card receipt and a 2–3 bullet plan of how it will do the work.
 - **Decomposition triggers** — split when the card passes ~10 tasks, touches more than ~8 paths, or mixes a refactor with behavior change.
 - **Retrospective** — a finding that repeats across audits should become a deterministic check or one line in `.speckeep/rules.md`.

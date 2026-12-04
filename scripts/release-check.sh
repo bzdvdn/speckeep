@@ -265,6 +265,15 @@ else
 	bad "doctor reports errors"
 fi
 
+section "L2 e2e: context footprint (visibility)"
+if "$BIN" context --project "$DEMO" >"$WORK/context.log" 2>&1; then
+	ok "context --project"
+	grep -E 'Total always-on|Largest prompt' "$WORK/context.log" | sed 's/^/  ---- /'
+else
+	bad "context --project failed"
+	tail -10 "$WORK/context.log"
+fi
+
 section "L4 packaging smoke"
 if command -v bash >/dev/null 2>&1; then
 	if bash -n scripts/install.sh >/dev/null 2>&1; then ok "install.sh syntax"; else bad "install.sh syntax"; fi

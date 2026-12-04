@@ -45,20 +45,20 @@ func InspectCard(ctx context.Context, cfg config.Config, root, cardPath string) 
 	checkRequiredHeading(&result, text, tasks)
 	checkRequiredHeading(&result, text, coverage)
 
-	// Definition of Ready: a card must say what it does, what it explicitly
-	// does not do, and stay narrow enough to verify in one pass. A missing
-	// required heading is already an error above; these warnings cover an
-	// empty body and the missing optional Scope section.
+	// Definition of Ready: a completed card must say what it does, what it
+	// explicitly does not do, and stay narrow enough to verify in one pass.
+	// Goal/Scope/Out are errors, so `archive completed` cannot land an unready
+	// card; parking with a non-completed status still bypasses these checks.
 	if hasHeading(text, goal) && strings.TrimSpace(markdownSection(text, goal)) == "" {
-		result.AddStructuredWarn("card_goal_missing", CategoryReadiness, "card",
+		result.AddStructuredError("card_goal_missing", CategoryReadiness, "card",
 			"card Goal is empty — state the outcome in one or two lines")
 	}
 	scopeBody := markdownSection(text, scope)
 	if !hasHeading(text, scope) || strings.TrimSpace(scopeBody) == "" {
-		result.AddStructuredWarn("card_scope_missing", CategoryReadiness, "card",
-			"card has no Scope — add In/Out before implementation")
+		result.AddStructuredError("card_scope_missing", CategoryReadiness, "card",
+			"card has no Scope — add In/Out before closing")
 	} else if !strings.Contains(strings.ToLower(scopeBody), "out:") {
-		result.AddStructuredWarn("card_out_of_scope_missing", CategoryReadiness, "card",
+		result.AddStructuredError("card_out_of_scope_missing", CategoryReadiness, "card",
 			"Scope has no Out: line — name what this task does not do")
 	}
 

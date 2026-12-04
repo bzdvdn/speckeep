@@ -99,7 +99,17 @@ Ship the export.
 			if err != nil {
 				t.Fatalf("InspectCard returned error: %v", err)
 			}
-			if !hasFinding(result, tc.code) {
+			found := false
+			for _, finding := range result.Findings {
+				if finding.Code != tc.code {
+					continue
+				}
+				found = true
+				if tc.code != "card_touches_wide" && finding.Severity != SeverityError {
+					t.Fatalf("%s must be an error, got %s", tc.code, finding.Severity)
+				}
+			}
+			if !found {
 				t.Fatalf("expected finding %q, got %+v", tc.code, result.Findings)
 			}
 		})

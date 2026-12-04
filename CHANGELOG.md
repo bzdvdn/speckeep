@@ -27,6 +27,11 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`speckeep context --project`**: reports the always-on block, `constitution.summary.md`, `rules.md`, `commands.md`, and every prompt in bytes and rough tokens, for before/after comparisons.
 - **`workflow.approvals`**: `package` (default) keeps `/spk-do` one-pass and asks only in `/spk-package`; `all` also stops the card after `do.md` for an explicit yes before code. In both modes the card writes `do.md` and prints a short receipt (path, Goal, AC, tasks, planned `Proof:`, coverage) before code. Generated config carries the key, `doctor` rejects unknown values, and the AGENTS snippet defines it once.
 
+### Changed
+
+- **Definition of Ready now blocks a completed close**: an empty Goal, a missing Scope, or a Scope without `Out:` are errors, so `archive completed` cannot land an unready card; `check` reports blocked. Parking with a non-completed status still bypasses card checks.
+- **Footprint budgets redesigned**: per-prompt ceilings (EN/RU), a rules.md ceiling, an always-on cap (managed block + summary), and a demo-summary format test (≤120 words, MUST/MUST NOT/Checks). `release-check` prints `context --project` for visibility.
+
 ### Fixed
 
 - **Review pass on the 2.0 surface**: `overview` now shows the real workspace layout (card, `rules.md`, `agents-core.md`) and the FAQ footprint numbers match the split; DoR warnings are no longer duplicated; `context --project` labels a hand-written `AGENTS.md` honestly and uses the same rough-token scale as the feature view; `doctor` points at `speckeep refresh .` for missing managed files; `guard` says "no active features" instead of "all 0 features".
