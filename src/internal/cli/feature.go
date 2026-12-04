@@ -68,6 +68,7 @@ func newFeatureCmd() *cobra.Command {
 				fmt.Fprintf(cmd.OutOrStdout(), "ready_for: %s\n", state.ReadyFor)
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "blocked: %t\n", state.Blocked)
+			fmt.Fprintf(cmd.OutOrStdout(), "card: %t\n", state.CardExists)
 			fmt.Fprintf(cmd.OutOrStdout(), "spec: %t\n", state.SpecExists)
 			fmt.Fprintf(cmd.OutOrStdout(), "inspect: %t\n", state.InspectExists)
 			if state.InspectStatus != "" {

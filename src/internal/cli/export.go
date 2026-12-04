@@ -43,6 +43,9 @@ func newExportCmd() *cobra.Command {
 }
 
 func exportFeature(root, slug string) (string, error) {
+	if abs, absErr := filepath.Abs(root); absErr == nil {
+		root = abs
+	}
 	cfg, err := config.Load(context.Background(), root)
 	if err != nil {
 		return "", err

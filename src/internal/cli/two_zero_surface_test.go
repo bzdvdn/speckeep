@@ -1,0 +1,139 @@
+package cli
+
+import (
+	"encoding/json"
+	"os"
+	"strings"
+	"testing"
+)
+
+const cardMissingProof = `# Demo card
+
+Status: in-progress
+Mode: card
+Context: REPOSITORY_MAP.md, constitution
+Baseline: HEAD
+
+## Goal
+Demo card works end to end.
+
+## Acceptance Criteria
+- AC-001 Given a demo card When checked Then it is archive-ready.
+
+## Tasks
+- [x] T1.1 Do the thing — Touches: demo.go
+
+## Acceptance Coverage
+- AC-001 -> T1.1
+`
+
+func TestCheckCardProofMessageNamesCardFile(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	writeCardFeature(t, root, "demo", cardMissingProof)
+
+	stdout, stderr, err := executeRoot(t, "check", "demo", root)
+	if err == nil {
+		t.Fatalf("check should block a closed task without Proof, stdout:\n%s", stdout)
+	}
+	combined := stdout + stderr
+	if !strings.Contains(combined, "do.md") {
+		t.Fatalf("message must name the card file, got:\n%s", combined)
+	}
+	if strings.Contains(combined, "line to tasks.md") {
+		t.Fatalf("message must not point a card at tasks.md, got:\n%s", combined)
+	}
+}
+
+func TestExportKeepsArtifactPathWithRelativeRoot(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	writeCardFeature(t, root, "demo", completedCard)
+
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatalf("Getwd returned error: %v", err)
+	}
+	if err := os.Chdir(root); err != nil {
+		t.Fatalf("Chdir returned error: %v", err)
+	}
+	t.Cleanup(func() { _ = os.Chdir(wd) })
+
+	stdout, _, err := executeRoot(t, "export", "demo", ".")
+	if err != nil {
+		t.Fatalf("export returned error: %v", err)
+	}
+	if !strings.Contains(stdout, "do.md") {
+		t.Fatalf("export must keep the artifact path, got:\n%s", stdout)
+	}
+	if strings.Contains(stdout, "<!-- Task Card:  -->") {
+		t.Fatalf("export lost the artifact path, got:\n%s", stdout)
+	}
+}
+
+func TestRiskReadsTheCardAndRecommendsItsLane(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	writeCardFeature(t, root, "demo", completedCard)
+
+	stdout, _, err := executeRoot(t, "risk", "demo", root, "--json")
+	if err != nil {
+		t.Fatalf("risk --json returned error: %v", err)
+	}
+
+	var payload struct {
+		RecommendedLane string `json:"recommended_lane"`
+		Factors         []struct {
+			Reason string `json:"reason"`
+		} `json:"factors"`
+	}
+	if err := json.Unmarshal([]byte(stdout), &payload); err != nil {
+		t.Fatalf("decode risk json: %v\n%s", err, stdout)
+	}
+	if payload.RecommendedLane != "card" {
+		t.Fatalf("recommended_lane = %q, want card\n%s", payload.RecommendedLane, stdout)
+	}
+	for _, factor := range payload.Factors {
+		if strings.Contains(factor.Reason, "Spec not yet created") {
+			t.Fatalf("card feature reported as missing a spec: %+v", payload.Factors)
+		}
+	}
+}
+
+func TestSchemaDescribesLanes(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+
+	stdout, _, err := executeRoot(t, "schema", root)
+	if err != nil {
+		t.Fatalf("schema returned error: %v", err)
+	}
+	if !strings.Contains(stdout, "do (card)") {
+		t.Fatalf("schema must show the card artifact, got:\n%s", stdout)
+	}
+	if strings.Contains(stdout, "inspect (optional)") {
+		t.Fatalf("schema must not advertise retired phases, got:\n%s", stdout)
+	}
+}
+
+func TestFeatureAndFeaturesShowTheCard(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	writeCardFeature(t, root, "demo", completedCard)
+
+	featureOut, _, err := executeRoot(t, "feature", "demo", root)
+	if err != nil {
+		t.Fatalf("feature returned error: %v", err)
+	}
+	if !strings.Contains(featureOut, "card: true") {
+		t.Fatalf("feature view must show the card, got:\n%s", featureOut)
+	}
+
+	featuresOut, _, err := executeRoot(t, "features", root)
+	if err != nil {
+		t.Fatalf("features returned error: %v", err)
+	}
+	if !strings.Contains(featuresOut, "card") {
+		t.Fatalf("features table must include the card column, got:\n%s", featuresOut)
+	}
+}

@@ -90,13 +90,13 @@ Key settings:
 | `language.*` | `en` | docs / agent / code-comment languages |
 | `agents.targets` | `[]` | generated agent targets; manage with `add-agent` / `remove-agent` |
 | `agents.update_agents_md` | `true` | maintain the managed block in `AGENTS.md` |
-| `workflow.verify` | `optional` | `required` makes `verify: pass` a hard pre-archive gate |
+| `workflow.verify` | `optional` | `required` makes `/spk-audit evidence` a hard pre-archive gate (`verify.md` must be `pass`) |
 | `trace.ignore` | `vendor/`, `node_modules/`, `dist/` | repo-relative prefixes excluded from change attribution |
 
 Notes:
 
 - `init --specs-root <dir>` writes `paths.specs_dir=<dir>/active` and `paths.archive_dir=<dir>/archived`. Explicit `--specs-dir` / `--archive-dir` set exact paths instead.
 - Changing `paths` after init does not move existing files: move them yourself, then run `speckeep doctor .` and `speckeep refresh .`.
-- `templates.*` and `scripts.*` rename generated files; keep the defaults unless you have a concrete reason.
+- `templates.*` (including `do`) and `scripts.*` rename generated files; keep the defaults unless you have a concrete reason.
 - `workflow.schema` selects the artifact dependency preset; see `speckeep schema`.
 - `speckeep doctor .` reports config/workspace drift.

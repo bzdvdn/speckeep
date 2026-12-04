@@ -90,13 +90,13 @@ trace:
 | `language.*` | `en` | языки docs / agent / комментариев в коде |
 | `agents.targets` | `[]` | включённые agent targets; управляются через `add-agent` / `remove-agent` |
 | `agents.update_agents_md` | `true` | поддерживать управляемый блок в `AGENTS.md` |
-| `workflow.verify` | `optional` | `required` делает `verify: pass` жёстким гейтом перед archive |
+| `workflow.verify` | `optional` | `required` делает `/spk-audit evidence` жёстким гейтом перед archive (`verify.md` должен быть `pass`) |
 | `trace.ignore` | `vendor/`, `node_modules/`, `dist/` | префиксы, исключаемые из change attribution |
 
 Примечания:
 
 - `init --specs-root <dir>` записывает `paths.specs_dir=<dir>/active` и `paths.archive_dir=<dir>/archived`. Явные `--specs-dir` / `--archive-dir` задают точные пути.
 - Смена `paths` после init не переносит существующие файлы: перенесите их сами, затем выполните `speckeep doctor .` и `speckeep refresh .`.
-- `templates.*` и `scripts.*` переименовывают генерируемые файлы; оставляйте значения по умолчанию без конкретной причины.
+- `templates.*` (включая `do`) и `scripts.*` переименовывают генерируемые файлы; оставляйте значения по умолчанию без конкретной причины.
 - `workflow.schema` выбирает пресет графа зависимостей артефактов; см. `speckeep schema`.
 - `speckeep doctor .` сообщает о расхождении config и workspace.

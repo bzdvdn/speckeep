@@ -53,17 +53,18 @@ func newFeaturesCmd() *cobra.Command {
 			}
 
 			tw := tabwriter.NewWriter(cmd.OutOrStdout(), 0, 0, 2, ' ', 0)
-			fmt.Fprintln(tw, "slug\tphase\tready_for\tblocked\tinspect\tverify\ttasks\tissues\tartifacts")
+			fmt.Fprintln(tw, "slug\tphase\tready_for\tblocked\tcard\tinspect\tverify\ttasks\tissues\tartifacts")
 			for _, result := range results {
 				counts := issueCounts[result.Slug]
 				state := stateBySlug[result.Slug]
 				fmt.Fprintf(
 					tw,
-					"%s\t%s\t%s\t%t\t%s\t%s\t%s\t%s\t%s\n",
+					"%s\t%s\t%s\t%t\t%s\t%s\t%s\t%s\t%s\t%s\n",
 					result.Slug,
 					result.Phase,
 					result.ReadyFor,
 					result.Blocked,
+					renderArtifactStatus(state.CardExists, "", false),
 					renderArtifactStatus(state.InspectExists, state.InspectStatus, state.InspectLegacy),
 					renderArtifactStatus(state.VerifyExists, state.VerifyStatus, false),
 					renderTaskProgress(state),
@@ -81,6 +82,9 @@ func newFeaturesCmd() *cobra.Command {
 
 func artifactSummary(result status.Result) string {
 	var artifacts []string
+	if result.CardExists {
+		artifacts = append(artifacts, "card")
+	}
 	if result.SpecExists {
 		artifacts = append(artifacts, "spec")
 	}
@@ -175,7 +179,7 @@ func renderArtifactStatus(exists bool, status string, legacy bool) string {
 }
 
 func renderTaskProgress(state workflow.FeatureState) string {
-	if !state.TasksExists {
+	if !state.TasksExists && state.TasksTotal == 0 {
 		return "-"
 	}
 	return fmt.Sprintf("%d/%d", state.TasksCompleted, state.TasksTotal)

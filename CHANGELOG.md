@@ -24,10 +24,12 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Card-aware CLI surfaces**: `check` names the card file in the missing-`Proof:` message; `export` keeps the artifact path when the root is relative; `risk` reads `do.md` and recommends the `card` or `package` lane (and now supports `--json`); `feature`/`features` show the card; `doctor` validates `templates/do.md`, which is now a first-class `templates.do` config key.
 - **Retired commands no longer advertised**: `speckeep --help`, the `init` next-steps panel, the dashboard empty state, `explore`, `import`, and the propose/plan check messages now point at `do`/`package`/`audit` instead of `propose`/`spec`/`plan`/`tasks`/`implement`/`verify`/`handoff`/`recap`. The canonical `agents-snippet` and `commands.md` route the verify gate to `/spk-audit evidence` and describe `/spk-package` as the full-spec escalation. New tests guard the root help and `init` output against retired names.
 
 ### Changed
 
+- **`speckeep schema` describes the 2.0 lanes**: presets no longer print the retired inspect/verify phase chain; docs, `converge` wording, and `explore` point at the card/package/audit model.
 - **Always-on guidance trimmed**: the generated `agents-snippet.md` (the managed `AGENTS.md` block) is now 4.6 KB EN / 6.1 KB RU, −14% each. Redundant restatements of the lane split and the close policy were merged, the end block became a one-line schema, and the footprint budgets dropped to 4900/6500.
 - **Live docs rewritten for 2.0**: `workflow`, `faq`, `agents`, `examples`, `cli`, `glossary`, and `self-hosting` under `docs/{en,ru}` now describe the card/package/audit surface; retired phase commands no longer appear as usable steps. The 1.x recipes remain in `docs/v1`.
 - **Release gate fixed**: `scripts/release-check.sh` still asserted the removed `spk-spec` skill, so the CI gate failed five checks; it now checks `spk-do` and the full e2e gate passes again (29 checks).

@@ -28,8 +28,8 @@ task carries valid Proof, every Proof file exists, touched surfaces exist, and
 AC-* coverage holds. When gaps remain it reports them as structured findings and
 exits with code 1 — the agent should append follow-up tasks and re-run converge.
 
-Converge is lighter than verify: it is the "implement -> assessed -> fixed"
-loop that closes features fast without producing a verify report.`,
+Converge is lighter than the evidence audit: it is the "implement ->
+assessed -> fixed" loop that closes features fast without producing a report.`,
 		Example: `  speckeep converge my-feature .
   speckeep converge my-feature . --json`,
 		SilenceUsage: true,

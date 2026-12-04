@@ -229,10 +229,13 @@ Shows a detailed workflow view for one feature.
 The text view includes:
 
 - current phase and `ready_for`
+- card presence alongside the package artifacts
 - inspect and verify status when reports exist
 - task progress when `tasks.md` exists
 - grouped workflow findings
 - a short `focus` hint for the next likely action
+
+`ready_for` is the internal next step (`implement`, `verify`, `archive`); `speckeep check` maps it to the command to run (`/spk-do`, `/spk-audit evidence`, `speckeep archive`).
 
 Use `--json` to return structured state plus feature-local findings.
 
@@ -263,6 +266,7 @@ Lists workflow status across all discovered features.
 The text view summarizes:
 
 - phase and `ready_for`
+- card presence alongside package artifacts
 - inspect and verify verdicts
 - task progress
 - grouped issue counts
@@ -378,7 +382,7 @@ speckeep trace rebuild --all .
 
 The cheap closing loop for "almost done" features: confirms every completed task carries a valid `Proof:` entry (existing file, resolvable anchor), every touched surface exists, and `AC-*` coverage holds.
 
-It is **lighter than verify** — no report file is produced. When gaps remain it lists them as structured findings and exits with code 1; the agent appends follow-up tasks (`## Converge Follow-ups` in `tasks.md`) and re-runs until `converged`, with a hard stop after 2 fix rounds.
+It is **lighter than `/spk-audit evidence`** — no report file is produced. When gaps remain it lists them as structured findings and exits with code 1; the agent appends follow-up tasks (`## Converge Follow-ups` in `tasks.md` or `do.md`) and re-runs until `converged`, with a hard stop after 2 fix rounds.
 
 Use `--json` for machine-readable output. Exits with code 1 when the feature is not converged.
 
@@ -416,21 +420,21 @@ speckeep import openspec . --json
 
 ### `speckeep risk <slug> [path]`
 
-Assesses feature risk from spec/tasks signals and recommends rigor — for example whether `/spk-audit` or `/spk-package` is worth using. Read-only heuristic, not a gate.
+Assesses feature risk from the spec when a package exists, otherwise from the card, and recommends the lane: `card` or `package`. `--json` emits the factors and the score. Read-only heuristic, not a gate.
 
 ### `speckeep explore [path]`
 
-Creates a lightweight exploration workspace for unstructured investigation before a pack exists. Flags: `--slug`, `--branch`, `--name`; the slug defaults to the current branch. Use it when requirements are unclear, then continue with `/spk-grill` or `/spk-package`.
+Creates a lightweight exploration workspace for unstructured investigation before a card exists. Flags: `--slug`, `--branch`, `--name`; the slug defaults to the current branch. Use it when requirements are unclear, then continue with `/spk-grill`, `/spk-do`, or `/spk-package`.
 
 ### `speckeep schema`
 
-Shows the artifact dependency graph. With no flags it prints the current schema and phase order; `--show` accepts the same request explicitly.
+Shows the 2.0 lanes and the artifact set of the current `workflow.schema` preset. `--show` accepts the same request explicitly.
 
 `--set <preset>` switches the project schema:
 
-- `default` — `constitution → spec → [inspect] → [plan] → tasks → implement → verify → archive`
-- `research-first` — the same with `research` before `tasks`
-- `lite` — `spec → [plan] → tasks → implement` (no inspect/verify)
+- `default` — card lane + package escalation, audit on demand
+- `research-first` — the same with `research` before package `tasks`
+- `lite` — card lane only
 
 ```bash
 speckeep schema

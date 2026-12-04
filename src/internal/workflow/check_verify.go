@@ -91,7 +91,7 @@ func CheckProofs(ctx context.Context, cfg config.Config, root, slug string) (Che
 		}
 	}
 	if len(missing) > 0 {
-		result.AddError(fmt.Sprintf("closed task(s) without Proof in %s: %s — add a Proof: line to tasks.md", tasksDisplay, strings.Join(missing, ", ")))
+		result.AddError(fmt.Sprintf("closed task(s) without Proof in %s: %s — add a Proof: line directly under it in %s", tasksDisplay, strings.Join(missing, ", "), tasksDisplay))
 	}
 
 	if !result.Failed {

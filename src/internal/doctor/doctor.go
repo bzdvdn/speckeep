@@ -125,6 +125,7 @@ func Check(ctx context.Context, root string) (Result, error) {
 	for _, path := range []string{
 		configPath,
 		filepath.Join(root, cfg.Project.ConstitutionFile),
+		filepath.Join(templatesDir, cfg.Templates.Do),
 		filepath.Join(templatesDir, cfg.Templates.Spec),
 		filepath.Join(templatesDir, cfg.Templates.Plan),
 		filepath.Join(templatesDir, cfg.Templates.Tasks),

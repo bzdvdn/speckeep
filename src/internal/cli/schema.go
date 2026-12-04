@@ -42,16 +42,21 @@ Examples:
 
 			fmt.Fprintf(cmd.OutOrStdout(), "Current schema: %s\n\n", schema)
 
-			phases := getSchemaPhases(schema)
-			fmt.Fprintf(cmd.OutOrStdout(), "Phase order:\n")
-			for i, phase := range phases {
-				fmt.Fprintf(cmd.OutOrStdout(), "  %d. %s\n", i+1, phase)
+			fmt.Fprintf(cmd.OutOrStdout(), "Lanes (2.0):\n")
+			fmt.Fprintf(cmd.OutOrStdout(), "  card    - do.md -> archive (default for an ordinary task)\n")
+			fmt.Fprintf(cmd.OutOrStdout(), "  package - spec.md -> [plan.md] -> tasks.md -> implement -> archive (escalation)\n")
+			fmt.Fprintf(cmd.OutOrStdout(), "  audit   - intent | evidence | diff | loop | scope | challenge (on demand, no artifact)\n")
+
+			artifacts := getSchemaArtifacts(schema)
+			fmt.Fprintf(cmd.OutOrStdout(), "\nArtifacts in this preset:\n")
+			for i, artifact := range artifacts {
+				fmt.Fprintf(cmd.OutOrStdout(), "  %d. %s\n", i+1, artifact)
 			}
 
-			fmt.Fprintf(cmd.OutOrStdout(), "\nAvailable schemas:\n")
-			fmt.Fprintf(cmd.OutOrStdout(), "  default       - constitution -> spec -> [inspect, optional] -> [plan, optional] -> tasks -> implement -> verify -> archive\n")
-			fmt.Fprintf(cmd.OutOrStdout(), "  research-first - constitution -> spec -> [inspect, optional] -> [plan, optional] -> research -> tasks -> implement -> verify -> archive\n")
-			fmt.Fprintf(cmd.OutOrStdout(), "  lite          - spec -> [plan, optional] -> tasks -> implement (no inspect/verify)\n")
+			fmt.Fprintf(cmd.OutOrStdout(), "\nAvailable schemas (workflow.schema):\n")
+			fmt.Fprintf(cmd.OutOrStdout(), "  default        - card lane + package escalation, audit on demand\n")
+			fmt.Fprintf(cmd.OutOrStdout(), "  research-first - same, plus research.md before package tasks\n")
+			fmt.Fprintf(cmd.OutOrStdout(), "  lite           - card lane only\n")
 
 			return nil
 		},
@@ -103,13 +108,13 @@ Examples:
 	return cmd
 }
 
-func getSchemaPhases(schema string) []string {
+func getSchemaArtifacts(schema string) []string {
 	switch schema {
 	case "research-first":
-		return []string{"constitution", "spec", "inspect (optional)", "plan (optional)", "research", "tasks", "implement", "verify (optional)", "archive"}
+		return []string{"do (card)", "spec (package)", "plan (optional)", "research", "tasks", "implement", "archive"}
 	case "lite":
-		return []string{"spec", "plan (optional)", "tasks", "implement"}
+		return []string{"do (card)", "archive"}
 	default:
-		return []string{"constitution", "spec", "inspect (optional)", "plan (optional)", "tasks", "implement", "verify (optional)", "archive"}
+		return []string{"do (card)", "spec (package)", "plan (optional)", "tasks", "implement", "archive"}
 	}
 }

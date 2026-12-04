@@ -58,7 +58,7 @@ SpecKeep генерирует файлы из локализованных asset
 
 - `constitution.md`
 - шаблоны spec, plan, tasks и archive
-- prompts для `constitution`, `spec`, `inspect`, `plan`, `tasks`, `implement` и `verify`
+- промпты для `do`, `package`, `audit`, `grill`, `repo-map`, `module-context`, `constitution` и `glossary`
 - локализованный `agents-snippet.md` (always-on блок `AGENTS.md`)
 - локализованный `commands.md` (on-demand справочник команд, читается только при необходимости)
 
@@ -112,7 +112,7 @@ SpecKeep генерирует файлы из локализованных asset
 - фильтрует находки по слагу фичи
 - поддерживает JSON-вывод для интеграции с workflow верификации
 
-Этот слой позволяет фазе `verify` оставаться экономной по токенам, заменяя ручной анализ кода детерминированным чтением записей `Proof:` из `tasks.md`.
+Этот слой позволяет `/spk-audit evidence` оставаться экономным по токенам, заменяя ручной анализ кода детерминированным чтением записей `Proof:` из `tasks.md` и `do.md`.
 
 ## Слой Здоровья и Обслуживания
 

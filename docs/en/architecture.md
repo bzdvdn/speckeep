@@ -58,7 +58,7 @@ These include:
 
 - `constitution.md`
 - spec, plan, tasks, and archive templates
-- prompts for `constitution`, `spec`, `inspect`, `plan`, `tasks`, `implement`, and `verify`
+- prompts for `do`, `package`, `audit`, `grill`, `repo-map`, `module-context`, `constitution`, and `glossary`
 - localized `agents-snippet.md` (the always-on `AGENTS.md` block)
 - localized `commands.md` (on-demand command reference, loaded only when needed)
 
@@ -113,7 +113,7 @@ This layer is responsible for:
 - persists that mapping as `changes.json` at archive time so `trace --file` works across archived features and merges
 - never writes annotations into source code; attribution comes from git plus declarative surfaces
 
-This layer allows the `verify` phase to remain token-efficient by replacing manual code review with deterministic metadata parsing.
+This layer allows `/spk-audit evidence` to remain token-efficient by replacing manual code review with deterministic metadata parsing.
 
 ## Health and Maintenance Layer
 

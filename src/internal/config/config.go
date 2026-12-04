@@ -45,6 +45,7 @@ var defaultConfig = Config{
 		Targets:        nil,
 	},
 	Templates: Templates{
+		Do:              "do.md",
 		Spec:            "spec.md",
 		Plan:            "plan.md",
 		Tasks:           "tasks.md",
@@ -125,6 +126,7 @@ type Agents struct {
 }
 
 type Templates struct {
+	Do              string `yaml:"do"`
 	Spec            string `yaml:"spec"`
 	Plan            string `yaml:"plan"`
 	Tasks           string `yaml:"tasks"`

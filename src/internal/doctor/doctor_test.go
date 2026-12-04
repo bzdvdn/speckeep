@@ -799,3 +799,31 @@ func TestCheckErrorsOnLegacyNestedPlanLayout(t *testing.T) {
 		t.Fatalf("expected legacy nested plan layout error, got %+v", result.Findings)
 	}
 }
+
+func TestCheckReportsMissingCardTemplate(t *testing.T) {
+	root := t.TempDir()
+
+	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh"}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	cardTemplate := filepath.Join(root, ".speckeep", "templates", "do.md")
+	if err := os.Remove(cardTemplate); err != nil {
+		t.Fatalf("Remove(do.md) returned error: %v", err)
+	}
+
+	result, err := Check(context.Background(), root)
+	if err != nil {
+		t.Fatalf("Check returned error: %v", err)
+	}
+
+	found := false
+	for _, finding := range result.Findings {
+		if finding.Level == "error" && strings.Contains(finding.Message, "do.md") {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("expected an error about the missing card template, got %+v", result.Findings)
+	}
+}

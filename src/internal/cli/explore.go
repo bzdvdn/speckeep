@@ -154,7 +154,7 @@ func generateExploreTemplate(name, slug, language string) string {
 
 Какой вариант предпочтителен и почему:
 
-## Готовность к спецификации
+## Готовность к карточке
 
 - [ ] Ключевые вопросы исследованы
 - [ ] Варианты реализации оценены
@@ -163,8 +163,8 @@ func generateExploreTemplate(name, slug, language string) string {
 
 ## Связанные артефакты
 
-- Spec: specs/active/%s/spec.md (не создан)
-- Plan: specs/active/%s/plan.md (не создан)
+- Card: specs/active/%s/do.md (не создан)
+- Package (опционально): specs/active/%s/spec.md, tasks.md (не создан)
 `, name, slug, time.Now().Format("2006-01-02"), slug, slug)
 	}
 
@@ -224,7 +224,7 @@ Describe what needs to be investigated and why it matters.
 
 Which option is preferred and why:
 
-## Readiness for Specification
+## Readiness for the card
 
 - [ ] Key questions investigated
 - [ ] Implementation options evaluated
@@ -233,8 +233,8 @@ Which option is preferred and why:
 
 ## Related Artifacts
 
-- Spec: specs/active/%s/spec.md (not created)
-- Plan: specs/active/%s/plan.md (not created)
+- Card: specs/active/%s/do.md (not created)
+- Package (optional): specs/active/%s/spec.md, tasks.md (not created)
 `, name, slug, time.Now().Format("2006-01-02"), slug, slug)
 }
 

@@ -43,7 +43,13 @@ CLI commands:
   speckeep finish <slug> .               — archive + merge --no-ff + delete local branch
   speckeep trace <slug> . --files        — changed files mapped to tasks
   speckeep trace --file <path> .         — which feature changed a file
+  speckeep feature <slug> .              — detailed view for one feature
+  speckeep features .                    — workflow table for all features
+  speckeep risk <slug> . [--json]        — card or package recommendation
+  speckeep converge <slug> .             — cheap closing loop (exit 1 on gaps)
+  speckeep schema .                      — lane model and artifact preset
   speckeep demo [path]                   — worked example workspace
+  speckeep explore .                     — exploration workspace before a card
   speckeep refresh .                     — update managed templates/scripts/skills
   speckeep self check|upgrade            — manage the speckeep binary
   speckeep import <openspec|speckit> .   — migrate feature packages

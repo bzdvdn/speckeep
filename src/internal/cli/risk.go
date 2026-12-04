@@ -2,9 +2,9 @@ package cli
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -13,12 +13,14 @@ import (
 )
 
 func newRiskCmd() *cobra.Command {
+	var jsonOutput bool
+
 	cmd := &cobra.Command{
 		Use:   "risk <slug> [path]",
-		Short: "Assess feature risk level and suggest spec rigor",
-		Long: `Analyze a feature to determine its risk level and recommend spec rigor.
+		Short: "Assess feature risk and recommend the card or package lane",
+		Long: `Analyze a feature and recommend the lane it needs: one do.md card or a full package.
 
-Low risk features can use lightweight specs, while high risk features need full specs.
+The assessment reads spec.md when a package exists, otherwise the do.md card.
 
 Examples:
   speckeep risk my-feature
@@ -39,69 +41,79 @@ Examples:
 
 			risk := assessRisk(root, slug, cfg)
 
-			fmt.Fprintf(cmd.OutOrStdout(), "Risk Assessment: %s\n\n", slug)
-			fmt.Fprintf(cmd.OutOrStdout(), "Overall risk level: %s\n\n", risk.Level)
+			if jsonOutput {
+				payload, err := json.MarshalIndent(struct {
+					Slug string `json:"slug"`
+					RiskAssessment
+				}{Slug: slug, RiskAssessment: risk}, "", "  ")
+				if err != nil {
+					return err
+				}
+				fmt.Fprintln(cmd.OutOrStdout(), string(payload))
+				return nil
+			}
 
-			fmt.Fprintf(cmd.OutOrStdout(), "Risk factors:\n")
+			out := cmd.OutOrStdout()
+			fmt.Fprintf(out, "Risk Assessment: %s\n\n", slug)
+			fmt.Fprintf(out, "Overall risk level: %s\n\n", risk.Level)
+
+			fmt.Fprintf(out, "Risk factors:\n")
 			for _, factor := range risk.Factors {
-				level := "low"
-				if factor.Score > 3 {
-					level = "medium"
-				}
-				if factor.Score > 6 {
-					level = "high"
-				}
-				fmt.Fprintf(cmd.OutOrStdout(), "  [%s] %s (score: %d/10)\n", level, factor.Name, factor.Score)
+				fmt.Fprintf(out, "  [%s] %s (score: %d/10)\n", factor.Level, factor.Name, factor.Score)
 				if factor.Reason != "" {
-					fmt.Fprintf(cmd.OutOrStdout(), "         %s\n", factor.Reason)
+					fmt.Fprintf(out, "         %s\n", factor.Reason)
 				}
 			}
 
-			fmt.Fprintf(cmd.OutOrStdout(), "\nTotal score: %d/50\n", risk.TotalScore)
-			fmt.Fprintf(cmd.OutOrStdout(), "Recommended rigor: %s\n", risk.RecommendedRigor)
-
-			if risk.RecommendedRigor == "full" {
-				fmt.Fprintf(cmd.OutOrStdout(), "\nThis feature requires a full spec with inspect gate.\n")
+			fmt.Fprintf(out, "\nTotal score: %d/50\n", risk.TotalScore)
+			fmt.Fprintf(out, "Recommended lane: %s\n", risk.RecommendedLane)
+			if risk.RecommendedLane == "package" {
+				fmt.Fprintf(out, "\nThis needs /spk-package: spec.md + tasks.md, plus plan.md when the design is real.\n")
 			} else {
-				fmt.Fprintf(cmd.OutOrStdout(), "\nThis feature can use a lightweight spec.\n")
+				fmt.Fprintf(out, "\nOne do.md card is enough; escalate to /spk-package if contracts, data, or several modules are involved.\n")
 			}
 
 			return nil
 		},
 	}
 
+	cmd.Flags().BoolVar(&jsonOutput, "json", false, "Output the assessment as JSON")
 	return cmd
 }
 
 type RiskFactor struct {
-	Name   string
-	Score  int
-	Reason string
+	Name   string `json:"name"`
+	Score  int    `json:"score"`
+	Level  string `json:"level"`
+	Reason string `json:"reason,omitempty"`
 }
 
 type RiskAssessment struct {
-	Level            string
-	TotalScore       int
-	RecommendedRigor string
-	Factors          []RiskFactor
+	Level           string       `json:"level"`
+	TotalScore      int          `json:"total_score"`
+	RecommendedLane string       `json:"recommended_lane"`
+	Factors         []RiskFactor `json:"factors"`
 }
 
+// assessRisk prefers the package spec when present and falls back to the card,
+// so a 2.0 feature is never reported as "spec not created".
 func assessRisk(root, slug string, cfg config.Config) RiskAssessment {
 	specsDir, _ := cfg.SpecsDir(root)
 
-	specPath := filepath.Join(specsDir, slug, "spec.md")
+	docPath, docLabel := resolveRiskDoc(specsDir, slug)
 
 	factors := []RiskFactor{
-		assessComplexity(specPath),
-		assessSecurityImpact(root, slug),
-		assessDataChanges(root, slug),
-		assessAPIChanges(root, slug),
-		assessDependencies(root, slug),
+		assessComplexity(docPath, docLabel),
+		assessSecurityImpact(docPath, docLabel),
+		assessDataChanges(specsDir, slug),
+		assessAPIChanges(specsDir, slug),
+		assessDependencies(docPath, docLabel),
 	}
 
 	totalScore := 0
-	for _, f := range factors {
-		totalScore += f.Score
+	for i := range factors {
+		factors[i].Level = riskLevel(factors[i].Score)
+		totalScore += factors[i].Score
 	}
 
 	level := "low"
@@ -112,27 +124,48 @@ func assessRisk(root, slug string, cfg config.Config) RiskAssessment {
 		level = "high"
 	}
 
-	rigor := "lite"
+	lane := "card"
 	if totalScore > 20 {
-		rigor = "full"
+		lane = "package"
 	}
 
 	return RiskAssessment{
-		Level:            level,
-		TotalScore:       totalScore,
-		RecommendedRigor: rigor,
-		Factors:          factors,
+		Level:           level,
+		TotalScore:      totalScore,
+		RecommendedLane: lane,
+		Factors:         factors,
 	}
 }
 
-func assessComplexity(specPath string) RiskFactor {
-	if !fileExists(specPath) {
-		return RiskFactor{Name: "Complexity", Score: 5, Reason: "Spec not yet created, assuming medium complexity"}
+func riskLevel(score int) string {
+	switch {
+	case score > 6:
+		return "high"
+	case score > 3:
+		return "medium"
+	default:
+		return "low"
+	}
+}
+
+func resolveRiskDoc(specsDir, slug string) (path, label string) {
+	if specPath, ok := featurepaths.ResolveSpec(specsDir, slug); ok && fileExists(specPath) {
+		return specPath, "Spec"
+	}
+	if cardPath, ok := featurepaths.ResolveTaskCard(specsDir, slug); ok && fileExists(cardPath) {
+		return cardPath, "Card"
+	}
+	return featurepaths.Spec(specsDir, slug), "Spec"
+}
+
+func assessComplexity(docPath, docLabel string) RiskFactor {
+	if !fileExists(docPath) {
+		return RiskFactor{Name: "Complexity", Score: 5, Reason: docLabel + " not yet created, assuming medium complexity"}
 	}
 
-	content, err := os.ReadFile(specPath)
+	content, err := os.ReadFile(docPath)
 	if err != nil {
-		return RiskFactor{Name: "Complexity", Score: 5, Reason: "Cannot read spec"}
+		return RiskFactor{Name: "Complexity", Score: 5, Reason: "Cannot read " + strings.ToLower(docLabel)}
 	}
 
 	acceptanceCount := strings.Count(string(content), "AC-")
@@ -151,15 +184,12 @@ func assessComplexity(specPath string) RiskFactor {
 	return RiskFactor{Name: "Complexity", Score: 2, Reason: fmt.Sprintf("Low complexity: %d criteria/requirements", total)}
 }
 
-func assessSecurityImpact(root, slug string) RiskFactor {
-	specsDir := filepath.Join(root, ".speckeep", "specs")
-	specPath := filepath.Join(specsDir, slug, "spec.md")
-
-	if !fileExists(specPath) {
-		return RiskFactor{Name: "Security Impact", Score: 3, Reason: "Spec not yet created"}
+func assessSecurityImpact(docPath, docLabel string) RiskFactor {
+	if !fileExists(docPath) {
+		return RiskFactor{Name: "Security Impact", Score: 3, Reason: docLabel + " not yet created"}
 	}
 
-	content, err := os.ReadFile(specPath)
+	content, err := os.ReadFile(docPath)
 	if err != nil {
 		return RiskFactor{Name: "Security Impact", Score: 3}
 	}
@@ -181,10 +211,10 @@ func assessSecurityImpact(root, slug string) RiskFactor {
 	return RiskFactor{Name: "Security Impact", Score: 1, Reason: "No obvious security concerns"}
 }
 
-func assessDataChanges(root, slug string) RiskFactor {
-	dataModelPath := filepath.Join(root, ".speckeep", featurepaths.DataModel("specs", slug))
+func assessDataChanges(specsDir, slug string) RiskFactor {
+	dataModelPath := featurepaths.DataModel(specsDir, slug)
 	if !fileExists(dataModelPath) {
-		dataModelPath = filepath.Join(root, ".speckeep", featurepaths.LegacyDataModel("specs", slug))
+		dataModelPath = featurepaths.LegacyDataModel(specsDir, slug)
 	}
 
 	if !fileExists(dataModelPath) {
@@ -206,10 +236,10 @@ func assessDataChanges(root, slug string) RiskFactor {
 	return RiskFactor{Name: "Data Changes", Score: 1, Reason: "No data model changes"}
 }
 
-func assessAPIChanges(root, slug string) RiskFactor {
-	contractsDir := filepath.Join(root, ".speckeep", featurepaths.ContractsDir("specs", slug))
+func assessAPIChanges(specsDir, slug string) RiskFactor {
+	contractsDir := featurepaths.ContractsDir(specsDir, slug)
 	if !dirExists(contractsDir) {
-		contractsDir = filepath.Join(root, ".speckeep", featurepaths.LegacyContractsDir("specs", slug))
+		contractsDir = featurepaths.LegacyContractsDir(specsDir, slug)
 	}
 
 	if !dirExists(contractsDir) {
@@ -237,15 +267,12 @@ func assessAPIChanges(root, slug string) RiskFactor {
 	return RiskFactor{Name: "API Changes", Score: 1, Reason: "No API changes"}
 }
 
-func assessDependencies(root, slug string) RiskFactor {
-	specsDir := filepath.Join(root, ".speckeep", "specs")
-	specPath := filepath.Join(specsDir, slug, "spec.md")
-
-	if !fileExists(specPath) {
-		return RiskFactor{Name: "Dependencies", Score: 3, Reason: "Spec not yet created"}
+func assessDependencies(docPath, docLabel string) RiskFactor {
+	if !fileExists(docPath) {
+		return RiskFactor{Name: "Dependencies", Score: 3, Reason: docLabel + " not yet created"}
 	}
 
-	content, err := os.ReadFile(specPath)
+	content, err := os.ReadFile(docPath)
 	if err != nil {
 		return RiskFactor{Name: "Dependencies", Score: 3}
 	}
