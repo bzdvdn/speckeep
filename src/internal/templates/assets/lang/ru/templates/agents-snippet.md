@@ -19,6 +19,7 @@
 - Trace: после `feature/<slug>` выполни `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] trace init <slug>`. `Touches:` — план; `trace <slug> --files` — факт (`Unmapped` = drift); `trace --file <path>` — кто менял файл.
 - Токен-дисциплина: та же фаза → продолжай в сессии; не перевызывай skill (перезагрузка промпта). Переход фазы — одна загрузка.
 - End block (единственный источник; prompt'ы ссылаются на него): `Slug / Status / Artifacts / Blockers / Готово к`; при блокере — `Вернуться к: /spk-<phase> <slug>`. `Готово к` может содержать `(alt: ...)` — главная первая команда.
+- Согласования: `workflow.approvals: all` останавливает карточку после `do.md` до явного «да»; дефолт `package` спрашивает только в `/spk-package`.
 - Политика verify-гейта (единственный источник; prompt'ы ссылаются по имени):
   - `required` → verify обязателен перед archive: после реализации `Готово к` = `/spk-audit evidence <slug>`; archive требует `verify.md` со `status: pass`.
   - `optional`/нет ключа → on-demand аудит; archive разрешён, когда все `[x]` имеют `Proof:`. `verify.md` ≠ `pass` — вето на archive.

@@ -218,6 +218,11 @@ func Check(ctx context.Context, root string) (Result, error) {
 			findings = append(findings, Finding{Level: "error", Message: fmt.Sprintf("unsupported configured language: %s", value)})
 		}
 	}
+	switch strings.ToLower(strings.TrimSpace(cfg.Workflow.Approvals)) {
+	case "", "package", "all":
+	default:
+		findings = append(findings, Finding{Level: "error", Message: fmt.Sprintf("unsupported workflow.approvals: %s (use package or all)", cfg.Workflow.Approvals)})
+	}
 	if _, err := config.NormalizeShell(cfg.Runtime.Shell); err != nil {
 		findings = append(findings, Finding{Level: "error", Message: err.Error()})
 	}

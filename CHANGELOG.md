@@ -31,6 +31,10 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Card-aware CLI surfaces**: `check` names the card file in the missing-`Proof:` message; `export` keeps the artifact path when the root is relative; `risk` reads `do.md` and recommends the `card` or `package` lane (and now supports `--json`); `feature`/`features` show the card; `doctor` validates `templates/do.md`, which is now a first-class `templates.do` config key.
 - **Retired commands no longer advertised**: `speckeep --help`, the `init` next-steps panel, the dashboard empty state, `explore`, `import`, and the propose/plan check messages now point at `do`/`package`/`audit` instead of `propose`/`spec`/`plan`/`tasks`/`implement`/`verify`/`handoff`/`recap`. The canonical `agents-snippet` and `commands.md` route the verify gate to `/spk-audit evidence` and describe `/spk-package` as the full-spec escalation. New tests guard the root help and `init` output against retired names.
 
+### Added
+
+- **`workflow.approvals`**: `package` (default) keeps `/spk-do` one-pass and asks only in `/spk-package`; `all` also stops the card after `do.md` for an explicit yes before code. The card prints its plan (Goal, AC, tasks, planned `Proof:`) in both modes. Generated config carries the key, `doctor` rejects unknown values, and the AGENTS snippet defines it once.
+
 ### Changed
 
 - **`/spk-package` checkpoints before code**: after `spec.md` + `tasks.md` (and optional design artifacts) the lane reports what it wrote and the AC coverage, then waits for an explicit yes. A request that already asked for the whole package end to end states that assumption once. Prompts, workflow docs, examples, and the README follow.

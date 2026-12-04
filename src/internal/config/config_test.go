@@ -34,6 +34,24 @@ func TestDefaultAppliesExpectedDefaults(t *testing.T) {
 	if cfg.Scripts.VerifyTaskState != "verify-task-state.sh" {
 		t.Fatalf("VerifyTaskState = %q, want %q", cfg.Scripts.VerifyTaskState, "verify-task-state.sh")
 	}
+	if cfg.Workflow.Approvals != "package" {
+		t.Fatalf("Workflow.Approvals = %q, want package", cfg.Workflow.Approvals)
+	}
+}
+
+func TestWorkflowApprovalsAll(t *testing.T) {
+	cases := map[string]bool{
+		"":          false,
+		"package":   false,
+		"all":       true,
+		" ALL ":     true,
+		"sometimes": false,
+	}
+	for value, want := range cases {
+		if got := (Workflow{Approvals: value}).ApprovalsAll(); got != want {
+			t.Errorf("ApprovalsAll(%q) = %t, want %t", value, got, want)
+		}
+	}
 }
 
 func TestLoadReturnsDefaultsWhenConfigDoesNotExist(t *testing.T) {

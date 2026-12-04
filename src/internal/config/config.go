@@ -33,6 +33,9 @@ var defaultConfig = Config{
 		TemplatesDir: ".speckeep/templates",
 		ScriptsDir:   ".speckeep/scripts",
 	},
+	Workflow: Workflow{
+		Approvals: "package",
+	},
 	Language: Language{
 		Default:  "en",
 		Docs:     "en",
@@ -90,6 +93,16 @@ type Workflow struct {
 	// on-demand audit that can veto archive when a report exists but is not
 	// pass. Set to "required" to restore the older mandatory-verify ritual.
 	Verify string `yaml:"verify,omitempty"`
+	// Approvals controls where the agent stops for an explicit go-ahead:
+	// "package" (default) asks only in /spk-package, "all" also stops the
+	// card after do.md, before any code.
+	Approvals string `yaml:"approvals,omitempty"`
+}
+
+// ApprovalsAll reports whether every lane must wait for an explicit go-ahead.
+// An empty value means the default: package only.
+func (w Workflow) ApprovalsAll() bool {
+	return strings.EqualFold(strings.TrimSpace(w.Approvals), "all")
 }
 
 func (w Workflow) VerifyRequired() bool {

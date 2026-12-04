@@ -91,6 +91,7 @@ trace:
 | `agents.targets` | `[]` | включённые agent targets; управляются через `add-agent` / `remove-agent` |
 | `agents.update_agents_md` | `true` | поддерживать управляемый блок в `AGENTS.md` |
 | `workflow.verify` | `optional` | `required` делает `/spk-audit evidence` жёстким гейтом перед archive (`verify.md` должен быть `pass`) |
+| `workflow.approvals` | `package` | `all` также останавливает `do` после `do.md` и ждёт явного «да» до кода |
 | `trace.ignore` | `vendor/`, `node_modules/`, `dist/` | префиксы, исключаемые из change attribution |
 
 Примечания:

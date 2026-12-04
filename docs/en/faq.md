@@ -33,6 +33,10 @@ The archive keeps historical context without bloating the active workspace.
 - `speckeep archive <slug> .` is the default and the safe choice: it closes the artifact package only, and you merge through a PR or by hand afterwards. Use it for `completed`, `deferred`, `superseded`, `abandoned`, and `rejected` features.
 - `speckeep finish <slug> .` is the local-merge shortcut: archive + commit the snapshot + `merge --no-ff` into `main`/`master` (or `--into <branch>`) + delete the local feature branch. Use it only when you explicitly want the branch closed locally. It never pushes or deletes remote branches.
 
+## Why did the agent start coding without asking?
+
+`/spk-do` is a one-pass lane by design: it writes `do.md` and implements without a pause. The agent still prints the card plan (Goal, AC, tasks, planned `Proof:`) before touching code. Set `workflow.approvals: all` in `.speckeep/speckeep.yaml` to make the card stop after `do.md` and wait for an explicit yes. `/spk-package` always stops at its checkpoint.
+
 ## When should I escalate from `/spk-do` to `/spk-package`?
 
 Stay in `/spk-do` while one card can hold the work: one surface, clear ACs, no contract or data change. Escalate when the request spans several modules or features, changes a public contract/API/schema or needs a backfill, touches security, coordinates across services, or cannot be written without inventing decisions. Uncertainty alone is not a reason to escalate — record it in the card and ask one targeted question.

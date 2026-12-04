@@ -842,7 +842,7 @@ func TestContextFootprintBudgets(t *testing.T) {
 		corePrompts int
 	}{
 		"en": {snippet: 4900, corePrompts: 25500},
-		"ru": {snippet: 6500, corePrompts: 38800},
+		"ru": {snippet: 6500, corePrompts: 39100},
 	}
 
 	for lang, budget := range budgets {
@@ -1018,6 +1018,34 @@ func TestPackageAndAuditPromptContracts(t *testing.T) {
 			if !strings.Contains(auditContent, want) {
 				t.Errorf("%s audit prompt missing %q", tc.lang, want)
 			}
+		}
+	}
+}
+
+// TestCardPromptApprovalGate keeps the soft plan default and the opt-in hard
+// stop honest: the card prints its plan, and only `workflow.approvals: all`
+// waits for an explicit yes before code.
+func TestCardPromptApprovalGate(t *testing.T) {
+	cases := map[string][]string{
+		"en": {"workflow.approvals: package", "workflow.approvals: all", "explicit yes", "Ready for: /spk-do"},
+		"ru": {"workflow.approvals: package", "workflow.approvals: all", "явного «да»", "Готово к: /spk-do"},
+	}
+	for lang, wants := range cases {
+		content, err := localizedFileContent(lang, "templates/prompts/do.md")
+		if err != nil {
+			t.Fatalf("%s do prompt: %v", lang, err)
+		}
+		for _, want := range wants {
+			if !strings.Contains(content, want) {
+				t.Errorf("%s do prompt missing %q", lang, want)
+			}
+		}
+		snippet, err := localizedFileContent(lang, "templates/agents-snippet.md")
+		if err != nil {
+			t.Fatalf("%s snippet: %v", lang, err)
+		}
+		if !strings.Contains(snippet, "workflow.approvals: all") {
+			t.Errorf("%s agents-snippet must define workflow.approvals", lang)
 		}
 	}
 }

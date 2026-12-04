@@ -800,6 +800,37 @@ func TestCheckErrorsOnLegacyNestedPlanLayout(t *testing.T) {
 	}
 }
 
+func TestCheckRejectsUnknownApprovalsValue(t *testing.T) {
+	root := t.TempDir()
+
+	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh"}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	cfg, err := config.Load(context.Background(), root)
+	if err != nil {
+		t.Fatalf("config.Load returned error: %v", err)
+	}
+	cfg.Workflow.Approvals = "sometimes"
+	if err := config.Save(context.Background(), root, cfg); err != nil {
+		t.Fatalf("config.Save returned error: %v", err)
+	}
+
+	result, err := Check(context.Background(), root)
+	if err != nil {
+		t.Fatalf("Check returned error: %v", err)
+	}
+	found := false
+	for _, finding := range result.Findings {
+		if finding.Level == "error" && strings.Contains(finding.Message, "workflow.approvals") {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("expected an error about workflow.approvals, got %+v", result.Findings)
+	}
+}
+
 func TestCheckReportsMissingCardTemplate(t *testing.T) {
 	root := t.TempDir()
 

@@ -49,7 +49,11 @@ For `card`, create/switch `feature/<slug>` first, then write the card. `direct` 
 - If a card grows beyond 10 tasks, promote to package.
 - Set `Status: done` only when every task has proof.
 - Set `Baseline` to the current `HEAD` SHA before proof; if touched files change later, re-run proof or update it.
-- Legacy phase prompts are references; do not invoke them as separate slash commands.
+
+## Plan before code
+
+- Default (`workflow.approvals: package`): print one compact block — Goal, AC list, tasks with planned `Proof:` — then continue in the same pass. This is not a gate.
+- `workflow.approvals: all`: stop after that block and wait for an explicit yes. Declined or changes requested → `Ready for: /spk-do <slug>`; do not write code.
 
 ## Execute
 

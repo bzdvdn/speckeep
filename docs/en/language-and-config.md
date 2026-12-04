@@ -91,6 +91,7 @@ Key settings:
 | `agents.targets` | `[]` | generated agent targets; manage with `add-agent` / `remove-agent` |
 | `agents.update_agents_md` | `true` | maintain the managed block in `AGENTS.md` |
 | `workflow.verify` | `optional` | `required` makes `/spk-audit evidence` a hard pre-archive gate (`verify.md` must be `pass`) |
+| `workflow.approvals` | `package` | `all` also stops `do` after `do.md` and waits for an explicit yes before code |
 | `trace.ignore` | `vendor/`, `node_modules/`, `dist/` | repo-relative prefixes excluded from change attribution |
 
 Notes:

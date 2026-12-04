@@ -19,6 +19,7 @@ Core rules:
 - Trace: after `feature/<slug>`, run `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] trace init <slug>`. `Touches:` is the plan; `trace <slug> --files` shows actual changes (`Unmapped` = drift); `trace --file <path>` finds who changed a file.
 - Token discipline: same phase → continue in-session; do not re-invoke the same skill (full prompt reload). A phase transition loads the next prompt once.
 - End block (single source; prompts reference it): `Slug / Status / Artifacts / Blockers / Ready for`; when blocked use `Return to: /spk-<phase> <slug>`. `Ready for` may carry `(alt: ...)` — the first command wins.
+- Approvals: `workflow.approvals: all` stops the card after `do.md` for an explicit yes; the default `package` asks only in `/spk-package`.
 - Verify gate policy (single source; prompts reference by name):
   - `required` → verify is mandatory before archive: after implementation `Ready for` = `/spk-audit evidence <slug>`; archive requires `verify.md` status `pass`.
   - `optional`/absent → on-demand audit; archive allowed when all `[x]` have `Proof:`. A `verify.md` ≠ `pass` still vetoes archive.

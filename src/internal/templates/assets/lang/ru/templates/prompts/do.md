@@ -49,7 +49,11 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 - Если card вырос больше 10 задач — повышай до package.
 - Ставь `Status: done` только когда у каждой задачи есть proof.
 - Ставь `Baseline` в текущий `HEAD` SHA перед proof; если затронутые файлы изменились позже — перезапусти proof или обнови baseline.
-- Legacy phase prompts — это reference; не вызывай их как отдельные slash-команды.
+
+## План до кода
+
+- По умолчанию (`workflow.approvals: package`): напечатай один компактный блок — Goal, список AC, задачи с планируемым `Proof:` — и продолжай в том же проходе. Это не гейт.
+- `workflow.approvals: all`: остановись после блока и жди явного «да». Отказ или правки → `Готово к: /spk-do <slug>`; код не пиши.
 
 ## Выполнение
 
