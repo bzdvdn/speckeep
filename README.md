@@ -11,7 +11,7 @@
 
 English · [Русский](README.ru.md) · [Docs](https://bzdvdn.github.io/speckeep/) · [Roadmap](docs/en/roadmap.md) · [Releases](https://github.com/bzdvdn/speckeep/releases)
 
-![speckeep demo: init → spec → plan → tasks → implement](demo/speckeep-demo.gif)
+![speckeep demo: init → do card → check → archive](demo/speckeep-demo.gif)
 
 ---
 

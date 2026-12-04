@@ -129,11 +129,11 @@ fi
 
 check_file() { if [ -f "$DEMO/$1" ]; then ok "generated $1"; else bad "missing $1"; fi; }
 check_absent() { if [ -e "$DEMO/$1" ]; then bad "unexpected $1"; else ok "absent $1"; fi; }
-check_file ".claude/skills/spk-spec/SKILL.md"
-check_file ".opencode/skills/spk-spec/SKILL.md"
-check_file ".windsurf/workflows/spk-spec.md"
-check_file ".clinerules/workflows/spk-spec.md"
-check_file ".gemini/commands/spk-spec.toml"
+check_file ".claude/skills/spk-do/SKILL.md"
+check_file ".opencode/skills/spk-do/SKILL.md"
+check_file ".windsurf/workflows/spk-do.md"
+check_file ".clinerules/workflows/spk-do.md"
+check_file ".gemini/commands/spk-do.toml"
 check_file ".aider/CONVENTIONS.md"
 check_absent ".opencode/commands"
 

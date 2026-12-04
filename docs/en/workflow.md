@@ -9,7 +9,7 @@ The package lane below is an **escalation**, not the default. Use it for several
 ## Package lane (escalation)
 
 ```text
-constitution -> spec -> [inspect, optional] -> [plan, optional] -> tasks -> implement -> archive
+constitution -> spec -> [plan, optional] -> tasks -> implement -> archive
 ```
 
 `verify` is an optional on-demand audit: it is always available but skipped by default in the normal workflow.
@@ -55,60 +55,13 @@ After updating the constitution, the agent checks whether any active specs confl
 
 Captures one feature request as a concrete spec. Acceptance criteria should use canonical `Given / When / Then` markers even when the surrounding document language is Russian.
 
-For agent-facing `/spk-spec`, SpecKeep should support optional arguments:
+Both lanes derive naming from the request: the agent picks a short kebab-case slug (2–5 words) and works on `feature/<slug>`. A branch named by the user becomes the working branch without changing the slug, and the spec stays branch-agnostic — the branch is execution context, not document content. If the request is ambiguous, combines multiple features, or asks to derive one spec from multiple constitutional changes, stop and ask for one concrete feature before creating the branch or spec.
 
-- `--name <feature name>`
-- `--slug <feature-slug>`
-- `--branch <branch-name>`
+### `inspect` (audit mode: intent)
 
-Argument semantics:
+`/spk-audit intent <slug>` checks consistency and quality for a single feature: missing scenarios, weak acceptance criteria, constitutional conflicts, plan drift, or missing task coverage. It is an optional check, never a required step: a clear, low-risk spec may go straight to tasks. When a report exists, it must be non-blocking (`pass` or `concerns`) to continue.
 
-- `--name` sets the canonical feature name for the current spec request
-- `--slug` overrides the spec slug
-- `--branch` overrides only the working branch and does not change the spec slug
-
-`/spk-spec` should support two input modes:
-
-- inline mode: the feature name and description are provided in the same message
-- staged mode: the user first sends `/spk-spec --name ...` and then sends the feature description in the next message
-
-When `/spk-spec` starts from a prompt file, SpecKeep should prefer top-of-file metadata such as:
-
-```text
-name: Add dark mode
-slug: add-dark-mode
-```
-
-Priority rules for the slug:
-
-1. `--slug`
-2. `slug:`
-3. a slug derived from `--name`
-4. a slug derived from `name:`
-5. a safe fallback from the filename or short request text only when sufficiently specific
-
-Priority rules for the feature name:
-
-1. `--name`
-2. `name:`
-3. a concise feature name safely derived from the user request
-
-If `/spk-spec` is invoked with `--name` but the feature description is still not detailed enough for a valid spec, SpecKeep should not lose the request context: it should ask for the missing description or treat the next user message as the continuation of the same spec request.
-
-By default, the feature branch should be `feature/<slug>`. If the user explicitly provides `--branch <name>`, SpecKeep should use that branch name instead without changing the spec slug.
-
-The spec itself should remain branch-agnostic: the working branch belongs to execution context, not to the spec document.
-
-If the request is ambiguous, combines multiple features, or asks to derive one spec from multiple constitutional changes, SpecKeep should stop and ask for one concrete feature before creating the branch or spec.
-
-### `inspect`
-
-Checks consistency and quality for a single feature. It can flag missing scenarios, weak acceptance criteria, constitutional conflicts, plan drift, or missing task coverage.
-
-`inspect` is optional before `tasks` (or before `plan` when the feature needs design). Tasks may proceed without an inspect report when the spec is clear and low-risk.
-If an inspect report is present, it must have a valid non-blocking status (`pass` or `concerns`) to proceed.
-
-`--delta`: incremental re-check mode. After a `spec --amend`, re-checks only the changed sections instead of running a full inspection. Preserves valid findings from the previous report. Falls back to full inspection when changes are too broad (>50% rewritten).
+`--delta`: incremental re-check mode. After the spec is amended, re-checks only the changed sections instead of running a full inspection. Preserves valid findings from the previous report. Falls back to full inspection when changes are too broad (>50% rewritten).
 
 A full inspection report should use a stable structure:
 
@@ -196,7 +149,7 @@ Acceptance coverage should reference those task IDs directly:
 AC-001 -> T1.1, T2.1
 ```
 
-`--repair <task-id-list>`: targeted repair mode. Fixes specific tasks identified by verify or review (e.g. `--repair T2.3,T3.1`) without rewriting the full task list. If the repair reveals a plan-level flaw, suggests `/spk-plan --update` instead.
+Targeted repair: fix the specific tasks named by an audit finding without rewriting the full task list. If the repair reveals a plan-level flaw, stop and re-run `/spk-package <slug>` for the design instead of patching tasks.
 
 ### `implement`
 
@@ -208,7 +161,7 @@ Executes unfinished tasks and updates `tasks.md`.
 - Sub-tasks MUST NOT change the `AC-*` mapping of the parent task.
 - If decomposition reveals a plan-level flaw, the agent MUST stop and request a plan update.
 
-**Spec evolution** is allowed and expected: implementation often reveals a missing requirement or a wrong assumption. In that case update `spec.md` and `tasks.md` together — new or amended `AC-*` plus the task that covers it — and continue. Never leave the spec ahead of the tasks. Anything larger (new scope, design change) is still a stop: return to `/spk-tasks` or `/spk-plan`. Structural drift stays deterministic: `converge` and `check` report `acceptance_not_covered` and `unknown_acceptance_reference` when the AC set and task coverage disagree.
+**Spec evolution** is allowed and expected: implementation often reveals a missing requirement or a wrong assumption. In that case update `spec.md` and `tasks.md` together — new or amended `AC-*` plus the task that covers it — and continue. Never leave the spec ahead of the tasks. Anything larger (new scope, design change) is still a stop: re-run `/spk-package <slug>`. Structural drift stays deterministic: `converge` and `check` report `acceptance_not_covered` and `unknown_acceptance_reference` when the AC set and task coverage disagree.
 
 Default behavior should remain full-run: without explicit scope flags, SpecKeep continues through all unfinished tasks in task-list order.
 
@@ -238,11 +191,11 @@ Change attribution is separate from proof: `Touches:` records what a task plans 
 
 Those phase-status updates should follow the project's configured agent language rather than defaulting to English.
 
-### `verify`
+### `verify` (audit mode: evidence)
 
-Optional on-demand audit: verify runs a lightweight post-implementation check to confirm that completed work is aligned enough with tasks and project rules to move forward safely. It is always available but skipped by default — the normal workflow proceeds from `implement` straight to `archive`.
+`/spk-audit evidence <slug>` is the optional post-implementation check: it confirms that completed work is aligned with tasks and project rules, and safe to move on. It is never required by default — the normal flow goes from `implement` straight to `archive`. `workflow.verify: required` turns it into a gate before archive.
 
-Verification uses **traceability data** collected via `./.speckeep/scripts/trace.* <slug>`, which reads `Proof:` lines from `tasks.md` to confirm that implementation matches task claims and acceptance criteria. The verify phase never scans source code for annotations; it reads the touched diff only for the standards review.
+The evidence audit uses **traceability data** collected via `./.speckeep/scripts/trace.* <slug>`, which reads `Proof:` lines from `tasks.md` to confirm that implementation matches task claims and acceptance criteria. It never scans source code for annotations; it reads the touched diff only for the standards review.
 
 A full verification report should use a stable structure:
 
@@ -266,7 +219,7 @@ Review findings are capped at 10 and recorded as `blocker|major|minor — path:l
 
 Recommended report details:
 
-- `## Scope` should record the actual verification mode such as `default` or `deep`
+- `## Scope` should record the audit mode(s) used (`intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`)
 - `## Scope` should list the concrete surfaces that were inspected
 - `## Verdict` should include `archive_readiness`
 - `## Verdict` should include a one-line summary of why the verdict is justified
@@ -289,13 +242,13 @@ Suggested semantics:
 
 Use `concerns` rather than `pass` when the evidence is partial but no concrete contradiction has been found.
 
-`--persist`: write the report to `specs/active/<slug>/verify.md` in addition to conversation output. Without this flag, the report stays in the conversation only.
+On request, persist the report to `specs/active/<slug>/verify.md`; otherwise it stays in the conversation. A persisted `verify.md` whose status is not `pass` vetoes archive.
 
 Use `.speckeep/templates/verify.md` as the canonical template when the report is written to disk.
 
 Persisted verify reports should start with the same machine-readable metadata block used by inspect reports: `report_type`, `slug`, `status`, `docs_language`, and `generated_at`.
 
-When available, SpecKeep should prefer `./.speckeep/scripts/check-ready.sh verify <slug>` as the cheap readiness pass before deeper verification.
+Run `speckeep check <slug> .` first: it is the cheap, deterministic readiness pass; the audit adds only the judgment `check` cannot make.
 
 Use `.speckeep/scripts/verify-task-state.sh <slug>` as the cheapest first-pass helper when you only need task-state confirmation.
 

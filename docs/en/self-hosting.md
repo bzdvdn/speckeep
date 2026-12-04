@@ -2,17 +2,20 @@
 
 ## Developing SpecKeep Itself
 
-Inside the SpecKeep repository, generated `/.speckeep/`, `/AGENTS.md`, and `/TESTS/` are local development artifacts. They are useful for smoke tests and self-hosting experiments, but they are not product source files.
+Inside the SpecKeep repository, generated `/.speckeep/` is local development output and stays gitignored; `AGENTS.md` is committed and hand-maintained, so the repo itself needs no generated workspace. Smoke tests run against a throwaway `speckeep demo` workspace.
 
 ## Recommended Local Workflow
 
 ```bash
 go test ./...
 go build -o bin/speckeep ./src/cmd/speckeep
-./bin/speckeep init TESTS/demo --git=false --lang en --agents claude --agents cursor
-./bin/speckeep doctor TESTS/demo
-./bin/speckeep doctor TESTS/demo --json
+./bin/speckeep demo /tmp/speckeep-demo --agents claude
+./bin/speckeep doctor /tmp/speckeep-demo
+./bin/speckeep doctor /tmp/speckeep-demo --json
+sh scripts/release-check.sh --quick
 ```
+
+`release-check.sh` is the same end-to-end gate CI runs: static analysis, the Go suites, a demo workspace with every agent target, feature readiness and trace, the archive lifecycle, refresh idempotency, and `doctor`.
 
 ## Current Test Coverage
 

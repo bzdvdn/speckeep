@@ -249,7 +249,7 @@ speckeep dashboard --archived --json
 
 ### `speckeep status <slug> [path]`
 
-Компактное состояние фичи: текущая фаза, `ready_for`, флаг blocked, наличие артефактов, счётчики задач и следующая slash-команда. Самый дешёвый способ возобновить сессию — на нём построен `/spk-resume`.
+Компактное состояние фичи: текущая фаза, `ready_for`, флаг blocked, наличие артефактов, счётчики задач и следующая slash-команда. Самый дешёвый способ возобновить сессию: карточка или `tasks.md` показывают, откуда продолжать, а `/spk-do` подхватывает с первой открытой задачи.
 
 ```bash
 speckeep status export-report
@@ -411,7 +411,7 @@ speckeep guard my-project --json
 
 Мигрирует feature packages из другой spec-системы в текущий speckeep workspace.
 
-- **openspec**: читает `openspec/changes/<slug>/` и пересобирает `spec.md` (`RQ-*`/`AC-*` из блоков `### Requirement:` и `#### Scenario:`), `plan.md` из `design.md`, копирует `tasks.md` best-effort (с пометкой перегенерировать через `/spk-tasks`).
+- **openspec**: читает `openspec/changes/<slug>/` и пересобирает `spec.md` (`RQ-*`/`AC-*` из блоков `### Requirement:` и `#### Scenario:`), `plan.md` из `design.md`, копирует `tasks.md` best-effort (с пометкой перегенерировать через `/spk-package <slug>`).
 - **speckit**: читает `specs/<slug>/` и копирует `spec.md` / `plan.md` / `tasks.md`.
 
 Существующие фичи speckeep никогда не перезаписываются — они сообщаются как пропущенные. Используй `--json` для машинно-читаемого вывода.
@@ -463,7 +463,7 @@ speckeep self upgrade
 
 Создаёт демо-workspace по указанному пути (по умолчанию: `./speckeep-demo`).
 
-Workspace заполнен примером фичи (`export-report`) на фазе implement — spec, inspect report, plan, tasks и data model уже присутствуют, а первые задачи закрыты с записями `Proof:`. `speckeep check export-report .` готов к `/spk-implement`, а `speckeep trace export-report .` и `--files` работают в declared-режиме (демо не является git-репозиторием). После создания предлагает попробовать `/spk-scope`, `/spk-challenge` и `/spk-handoff`.
+Workspace содержит проработанную карточку 2.0 (`export-report`): Goal, acceptance criteria, задачи и записи `Proof:` у закрытых задач, две задачи намеренно оставлены открытыми. `speckeep check export-report .` показывает готовность карточки и указывает на `/spk-do`, `speckeep trace export-report .` (и `--files`) работает в declared-режиме, а `speckeep doctor .` сообщает, что workspace здоров.
 
 ```bash
 speckeep demo

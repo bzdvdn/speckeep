@@ -16,10 +16,10 @@ SpecKeep должен и дальше занимать позицию между
 
 - дефолтная полоса: `/spk-do` → один `do.md` (Goal/AC/tasks/proof) и один проход; package — эскалация
 - package-полоса: `/spk-package` → spec + tasks + implement, где `propose`/`spec`/`plan`/`tasks`/`implement` — внутренние reference
-- audit: `/spk-audit` покрывает `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`; старые phase-скиллы остаются legacy-алиасами для миграции
+- audit: `/spk-audit` покрывает `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`; снятые phase-скиллы только вычищаются `refresh`/`doctor` и больше не генерируются
 - pre-flight: `grill` раскрывает design tree и рекомендует `do` или `package`
 - контекст: `repo-map`, `module-context`, `constitution`, `glossary` остаются first-class
-- существующая диагностика: hotfix, diagnose, research, resume, handoff, recap, rollback доступны
+- снятая диагностика: hotfix, diagnose, research, resume, handoff, recap и rollback больше не генерируются; их работа переходит в карточку/package и `/spk-audit`
 - archive: `completed` требует закрытых задач, `Proof:` и verify-policy; паркующие статусы требуют причину
 - закрытие: `archive` для PR/ручного merge и `finish` для локального `--no-ff` merge (без push и удаления remote-веток)
 - токен-футпринт: `speckeep context <slug>` показывает стоимость артефактов

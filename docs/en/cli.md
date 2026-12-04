@@ -249,7 +249,7 @@ Use `--dry-run` to preview changes and `--json` for structured output.
 
 ### `speckeep status <slug> [path]`
 
-Compact state for one feature: current phase, `ready_for`, blocked flag, artifact presence, task counts, and the next slash command. This is the cheapest way to resume a session — `/spk-resume` is built on it.
+Compact state for one feature: current phase, `ready_for`, blocked flag, artifact presence, task counts, and the next slash command. This is the cheapest way to resume a session: the card or `tasks.md` tells you where to continue, and `/spk-do` picks up from the first open task.
 
 ```bash
 speckeep status export-report
@@ -403,7 +403,7 @@ speckeep guard my-project --json
 
 Migrates feature packages from another spec system into the current speckeep workspace.
 
-- **openspec**: reads `openspec/changes/<slug>/` and rebuilds `spec.md` (`RQ-*`/`AC-*` from `### Requirement:` and `#### Scenario:` blocks), `plan.md` from `design.md`, and copies `tasks.md` best-effort (with a note to regenerate via `/spk-tasks`).
+- **openspec**: reads `openspec/changes/<slug>/` and rebuilds `spec.md` (`RQ-*`/`AC-*` from `### Requirement:` and `#### Scenario:` blocks), `plan.md` from `design.md`, and copies `tasks.md` best-effort (with a note to regenerate it through `/spk-package <slug>`).
 - **speckit**: reads `specs/<slug>/` and copies `spec.md` / `plan.md` / `tasks.md`.
 
 Existing speckeep feature directories are never overwritten — they are reported as skipped. Use `--json` for machine-readable output.
@@ -455,7 +455,7 @@ speckeep self upgrade
 
 Creates a demo workspace at the given path (default: `./speckeep-demo`).
 
-The workspace is pre-populated with an example feature (`export-report`) at the implement phase — spec, inspect report, plan, tasks, and data model are all present, and the first tasks are completed with `Proof:` entries. `speckeep check export-report .` is ready for `/spk-implement`, while `speckeep trace export-report .` and `--files` work in declared mode (the demo is not a git repository). Suggests `/spk-scope`, `/spk-challenge`, and `/spk-handoff` to try immediately.
+The workspace contains a worked 2.0 card (`export-report`): Goal, acceptance criteria, tasks, and `Proof:` entries on the closed tasks, with two tasks left open on purpose. `speckeep check export-report .` shows the card readiness and points at `/spk-do`, `speckeep trace export-report .` (and `--files`) works in declared mode, and `speckeep doctor .` reports a healthy workspace.
 
 ```bash
 speckeep demo

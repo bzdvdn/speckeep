@@ -2,17 +2,20 @@
 
 ## Разработка самого SpecKeep
 
-Внутри репозитория SpecKeep сгенерированные `/.speckeep/`, `/AGENTS.md` и `/TESTS/` считаются локальными development artifacts. Они полезны для smoke-тестов и self-hosting сценариев, но не являются исходниками продукта.
+Внутри репозитория SpecKeep сгенерированный `/.speckeep/` — локальный development output и остаётся в gitignore; `AGENTS.md` закоммичен и поддерживается вручную, поэтому самому репозиторию generated workspace не нужен. Smoke-тесты идут на одноразовом workspace от `speckeep demo`.
 
 ## Рекомендуемый локальный цикл
 
 ```bash
 go test ./...
 go build -o bin/speckeep ./src/cmd/speckeep
-./bin/speckeep init TESTS/demo --git=false --lang en --agents claude --agents cursor
-./bin/speckeep doctor TESTS/demo
-./bin/speckeep doctor TESTS/demo --json
+./bin/speckeep demo /tmp/speckeep-demo --agents claude
+./bin/speckeep doctor /tmp/speckeep-demo
+./bin/speckeep doctor /tmp/speckeep-demo --json
+sh scripts/release-check.sh --quick
 ```
+
+`release-check.sh` — тот же end-to-end гейт, что гоняет CI: статический анализ, Go-сьюты, demo workspace со всеми agent targets, readiness и trace фичи, archive-цикл, идемпотентность refresh и `doctor`.
 
 ## Текущее Покрытие Тестами
 

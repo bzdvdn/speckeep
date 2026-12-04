@@ -24,6 +24,8 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **Live docs rewritten for 2.0**: `workflow`, `faq`, `agents`, `examples`, `cli`, `glossary`, and `self-hosting` under `docs/{en,ru}` now describe the card/package/audit surface; retired phase commands no longer appear as usable steps. The 1.x recipes remain in `docs/v1`.
+- **Release gate fixed**: `scripts/release-check.sh` still asserted the removed `spk-spec` skill, so the CI gate failed five checks; it now checks `spk-do` and the full e2e gate passes again (29 checks).
 - **Docs versioning for 2.0**: the 1.x documentation is preserved under `docs/v1/{en,ru}` and exposed in the VitePress site as a separate **1.x (legacy)** version tab. The main `docs/{en,ru}` tree is now the 2.0 documentation.
 - **Default routing moved from propose to do**: the `sdd` router, `AGENTS.md` guidance, command reference, and README now send ordinary tasks to `/spk-do`; `/spk-propose` is the package lane for multi-surface/risky work. `/spk-do` creates `feature/<slug>` for cards; `direct` is the only current-branch mode.
 - **Task cards keep the same proof contract**: `[x]` still requires `Proof: <kind> <path> [anchor]`; archive of a completed card is blocked by open tasks or missing proof.

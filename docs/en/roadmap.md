@@ -16,10 +16,10 @@ Shipped in the 2.0 slice:
 
 - default lane: `/spk-do` → one `do.md` (Goal/AC/tasks/proof) and one pass; package is an escalation
 - package lane: `/spk-package` → spec + tasks + implement, with `propose`/`spec`/`plan`/`tasks`/`implement` as internal references
-- audit: `/spk-audit` covers `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`; the old phase skills remain as legacy aliases for migration
+- audit: `/spk-audit` covers `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`; retired phase skills are only cleaned up by `refresh`/`doctor`, never generated
 - pre-flight: `grill` resolves the design tree and recommends `do` or `package`
 - context: `repo-map`, `module-context`, `constitution`, `glossary` stay first-class
-- existing diagnostics: hotfix, diagnose, research, resume, handoff, recap, rollback remain available
+- retired diagnostics: hotfix, diagnose, research, resume, handoff, recap, and rollback are no longer generated; their work moves into the card/package lanes and `/spk-audit`
 - archive: `completed` enforces closed tasks, `Proof:`, and the verify policy; parked statuses require a reason
 - closing: `archive` for PR/manual merge and `finish` for a local `--no-ff` merge (no push, no remote branch deletion)
 - token footprint: `speckeep context <slug>` reports per-artifact cost
