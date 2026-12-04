@@ -2,7 +2,7 @@
 
 Контекст: `.speckeep/`. Языки: docs=[DOCS_LANGUAGE], agent=[AGENT_LANGUAGE], comments=[COMMENTS_LANGUAGE]
 
-Цепочка: `context → do (card) → archive` по умолчанию; `package` (`/spk-package` → spec/tasks/implement) — только для крупного/риска. `audit` — опциональная независимая проверка. `/spk-do` — дефолтный вход: одна задача → `do.md` (Goal/AC/tasks/proof), без spec/plan/tasks; `/spk-package` — package для multi-surface; `/spk-spec` остаётся внутренним reference для нескольких фич, ломающего/миграции, межсервисного; `plan.md` — opt-in. `workflow.verify: required` = обязательный гейт перед archive.
+Цепочка: `context → do (card) → archive` по умолчанию; `package` (`/spk-package` → spec/tasks/implement) — только для крупного/риска. `audit` — опциональная независимая проверка. `/spk-do` — дефолтный вход: одна задача → `do.md` (Goal/AC/tasks/proof), без spec/plan/tasks; `/spk-package` — package для multi-surface; `/spk-package` эскалирует во внутренний full-spec путь для нескольких фич, ломающего изменения/миграции, межсервисного; `plan.md` — opt-in. `workflow.verify: required` = обязательный гейт перед archive.
 
 Базовые правила:
 
@@ -30,7 +30,7 @@
     ```
   - `Готово к` может содержать `(alt: ...)`; первая команда — основная/безопасная.
 - Политика verify-гейта (единственный источник; prompt'ы ссылаются по имени):
-  - `required` → verify обязателен перед archive: после implement/hotfix/handoff `Готово к` = `/spk-verify <slug>`; archive требует `verify.md` со `status: pass`.
+  - `required` → verify обязателен перед archive: после реализации `Готово к` = `/spk-audit evidence <slug>`; archive требует `verify.md` со `status: pass`.
   - `optional`/нет ключа → on-demand аудит; archive разрешён, когда все `[x]` имеют `Proof:`. `verify.md` ≠ `pass` — вето на archive.
 - Discovery: не запускай `speckeep --help` для разведки; используй prompt-файлы и readiness scripts.
 - CLI: `run-speckeep[SCRIPT_EXT]` — только реальные команды (`doctor`, `check`, `trace`, `export`, `refresh`); фазы — slash-команды, не `run-speckeep <phase>`.

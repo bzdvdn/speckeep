@@ -22,6 +22,10 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Legacy prompt files removed**: `spec`, `propose`, `inspect`, `plan`, `tasks`, `implement`, `verify`, `converge`, `challenge`, `scope`, `research`, `diagnose`, `hotfix`, `handoff`, `resume`, `recap`, and `rollback` prompts are no longer generated. `do`, `package`, and `audit` are self-contained; `refresh`/`doctor` remove old prompt files from existing workspaces. The unused prompt-path fields were removed from generated config.
 - **Default skill pack reduced to the 2.0 surface**: `do`, `package`, `audit`, `grill`, `repo-map`, `module-context`, `constitution`, `glossary` (no `sdd` router). Legacy phase skills are no longer generated; `refresh`/`doctor` remove old 1.x skill files.
 
+### Fixed
+
+- **Retired commands no longer advertised**: `speckeep --help`, the `init` next-steps panel, the dashboard empty state, `explore`, `import`, and the propose/plan check messages now point at `do`/`package`/`audit` instead of `propose`/`spec`/`plan`/`tasks`/`implement`/`verify`/`handoff`/`recap`. The canonical `agents-snippet` and `commands.md` route the verify gate to `/spk-audit evidence` and describe `/spk-package` as the full-spec escalation. New tests guard the root help and `init` output against retired names.
+
 ### Changed
 
 - **Live docs rewritten for 2.0**: `workflow`, `faq`, `agents`, `examples`, `cli`, `glossary`, and `self-hosting` under `docs/{en,ru}` now describe the card/package/audit surface; retired phase commands no longer appear as usable steps. The 1.x recipes remain in `docs/v1`.

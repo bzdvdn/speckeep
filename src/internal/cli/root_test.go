@@ -1425,3 +1425,38 @@ func TestRefreshCommandCanMoveSpecsRoot(t *testing.T) {
 		t.Fatalf("expected feature to move to the new specs root: %v", err)
 	}
 }
+
+func TestRootHelpShowsCurrentSkillSurface(t *testing.T) {
+	cmd := NewRootCmd()
+	help := cmd.Long
+
+	for _, want := range []string{"/spk-do", "/spk-package", "/spk-audit", "/spk-grill", "/spk-repo-map", "/spk-module-context", "/spk-constitution", "/spk-glossary"} {
+		if !strings.Contains(help, want) {
+			t.Errorf("root help must name the 2.0 skill %s", want)
+		}
+	}
+	for _, retired := range []string{"/spk-propose", "/spk-spec", "/spk-plan", "/spk-tasks", "/spk-implement", "/spk-verify", "/spk-inspect", "/spk-converge", "/spk-handoff", "/spk-recap", "/spk-rollback", "/spk-hotfix", "/spk-research", "/spk-diagnose", "/spk-resume", "/spk-explore"} {
+		if strings.Contains(help, retired) {
+			t.Errorf("root help still advertises the retired command %s", retired)
+		}
+	}
+}
+
+func TestInitOutputPointsAtCurrentSkills(t *testing.T) {
+	root := t.TempDir()
+
+	stdout, _, err := executeRoot(t, "init", root, "--git=false", "--lang", "en", "--shell", "sh")
+	if err != nil {
+		t.Fatalf("init command returned error: %v", err)
+	}
+	for _, want := range []string{"/spk-do", "/spk-package"} {
+		if !strings.Contains(stdout, want) {
+			t.Errorf("init output must point at %s, got:\n%s", want, stdout)
+		}
+	}
+	for _, retired := range []string{"/spk-propose", "/spk-spec", "/spk-plan", "/spk-tasks", "/spk-implement", "/spk-challenge", "/spk-scope", "/spk-recap"} {
+		if strings.Contains(stdout, retired) {
+			t.Errorf("init output still advertises the retired command %s", retired)
+		}
+	}
+}

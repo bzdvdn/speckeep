@@ -48,17 +48,15 @@ func printInitOutput(w io.Writer, result project.InitResult) {
 		"1. You're already in the project directory.",
 		"2. Start using slash commands with your AI agent:",
 		"   2.1 " + styleCmd(w, "/spk-constitution") + "  - Establish project principles",
-		"   2.2 " + styleCmd(w, "/spk-propose") + "       - Recommended: small/medium low-risk idea → spec + tasks",
-		"   2.3 " + styleCmd(w, "/spk-spec") + "          - Or write a spec first (branch-first)",
-		"   2.4 " + styleCmd(w, "/spk-plan") + "          - Optional: design-heavy plan",
-		"   2.5 " + styleCmd(w, "/spk-tasks") + "         - Generate tasks (skip if propose did it)",
-		"   2.6 " + styleCmd(w, "/spk-implement") + "     - Execute implementation",
+		"   2.2 " + styleCmd(w, "/spk-do") + "             - Default: one task → one do.md card",
+		"   2.3 " + styleCmd(w, "/spk-package") + "        - Escalation for multi-surface/risky work",
 	})
 
-	printPanel(w, "Enhancement Commands", []string{
-		styleCmd(w, "/spk-challenge") + " (optional) - adversarial review of spec/plan",
-		styleCmd(w, "/spk-scope") + " (optional)     - scope boundary check",
-		styleCmd(w, "/spk-recap") + " (optional)     - recap active features",
+	printPanel(w, "Optional Skills", []string{
+		styleCmd(w, "/spk-audit") + " (optional)       - independent intent/evidence/diff check",
+		styleCmd(w, "/spk-grill") + " (optional)      - pre-flight design interview",
+		styleCmd(w, "/spk-repo-map") + " (optional)    - navigation index",
+		styleCmd(w, "/spk-module-context") + " <path> - module CONTEXT.md",
 	})
 
 	printPanel(w, "Useful CLI Commands", []string{

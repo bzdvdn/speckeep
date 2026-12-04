@@ -8,46 +8,45 @@ func NewRootCmd() *cobra.Command {
 		Short: "A lightweight project context kit for development agents and humans",
 		Long: `speckeep — specification-driven development kit for agents and humans
 
-Phase chain: constitution → spec → [inspect, optional] → [plan, optional] → tasks → implement → verify → archive (propose is the express default for small/medium low-risk features)
+Default lane: /spk-do — one do.md card (Goal/AC/tasks/proof), then speckeep check and archive.
+Package lane (escalation): /spk-package — spec + tasks + implement for multi-module, contract/data/security, cross-service, or unclear work.
+Audit (on demand): /spk-audit — intent, evidence, diff, loop, scope, or challenge.
+The constitution is mandatory: check, guard, and archive block without it.
 
 Quick start:
   speckeep init . --lang en --shell sh --agents codex
   speckeep doctor .
-  speckeep list-specs .
+  speckeep demo ./speckeep-demo --agents claude
 
-For agents (Kilocode/Claude/Cursor):
-  /spk-constitution                        — create a constitution
-  /spk-propose "feature idea"              — express: small/medium low-risk idea → spec + tasks (design-heavy → /spk-spec)
-  /spk-spec --name "feature name"          — create a spec
-  /spk-spec --amend                        — targeted spec edit
-  /spk-plan <slug> [--research|--update]   — optional: design-heavy plan
-  /spk-tasks <slug>                        — decompose into tasks
-  /spk-implement <slug>                    — implement tasks
-  /spk-converge <slug>                    — fast loop: re-check tasks/proofs, append follow-ups until converged
-  /spk-verify <slug> [--deep]              — verify AC coverage
+For agents:
+  /spk-constitution          — create or update the constitution
+  /spk-do <slug>             — default: one task → do.md card
+  /spk-package <slug>        — escalation: spec + tasks + implement
+  /spk-audit <mode> <slug>   — intent | evidence | diff | loop | scope | challenge
+  /spk-grill <idea>          — resolve the design tree before writing anything
+  /spk-repo-map              — navigation index (REPOSITORY_MAP.md)
+  /spk-module-context <path> — module contract (<path>/CONTEXT.md)
+  /spk-glossary              — shared domain language (.speckeep/glossary.md)
 
-Optional commands (any phase):
-  /spk-challenge <slug> [--spec|--plan]    — adversarial review
-  /spk-handoff [slug]                      — session handoff doc
-  /spk-hotfix <slug>                       — emergency fix
-  /spk-rollback <slug>                     — roll back completed tasks
-  /spk-scope <slug>                        — scope boundary check
-  /spk-recap                               — recap active features
-  /spk-module-context <path>                — document a module/app: write/refresh <path>/CONTEXT.md (repo-map covers the map)
+Close by replying archive (default) or finish (local merge); check prints both.
 
 CLI commands:
   speckeep doctor .                      — workspace health check
-  speckeep list-specs .                  — list active specs
-  speckeep check <slug> . [--json]       — feature status
+  speckeep list-specs .                  — list active features
+  speckeep check <slug> . [--json]       — feature readiness and next command
   speckeep check . --all                 — all features table
+  speckeep guard .                       — CI gate: fail unless every feature is closeable
   speckeep dashboard .                   — visual dashboard
-  speckeep archive <slug> . [--compact]  — archive verified feature (+ git-pointer mode)
+  speckeep status <slug> . [--json]      — compact state packet
+  speckeep context <slug> .              — per-artifact context budget
+  speckeep archive <slug> . [--compact]  — archive a closeable feature
   speckeep finish <slug> .               — archive + merge --no-ff + delete local branch
-  speckeep trace <slug> . [--tests]      — Proof traceability
   speckeep trace <slug> . --files        — changed files mapped to tasks
-  speckeep trace --file <path> .         — which specs/tasks changed a file
+  speckeep trace --file <path> .         — which feature changed a file
+  speckeep demo [path]                   — worked example workspace
+  speckeep refresh .                     — update managed templates/scripts/skills
   speckeep self check|upgrade            — manage the speckeep binary
-  speckeep import <openspec|speckit> .   — migrate feature packages from OpenSpec/Spec Kit
+  speckeep import <openspec|speckit> .   — migrate feature packages
   speckeep export <slug> . --output f.md — export artifacts
   speckeep list-archive [path]           — list archived features
 

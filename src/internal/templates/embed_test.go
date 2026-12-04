@@ -875,7 +875,7 @@ func TestAgentsSnippetRoutesTasksToDo(t *testing.T) {
 		"en": "default entry",
 		"ru": "дефолтный вход",
 	}
-	// Package work must still route to /spk-spec on hard signals, and plan
+	// Package work must still route to /spk-package on hard signals, and plan
 	// remains opt-in rather than the default.
 	designByLang := map[string][]string{
 		"en": {"several features", "opt-in"},
@@ -894,7 +894,7 @@ func TestAgentsSnippetRoutesTasksToDo(t *testing.T) {
 		}
 		for _, needle := range designByLang[lang] {
 			if !strings.Contains(content, needle) {
-				t.Errorf("%s agents-snippet must route design-heavy ideas to /spk-spec (%q missing)", lang, needle)
+				t.Errorf("%s agents-snippet must route design-heavy ideas to /spk-package (%q missing)", lang, needle)
 			}
 		}
 	}
@@ -981,10 +981,6 @@ func TestGrillPromptContract(t *testing.T) {
 	}
 }
 
-// TestResumePromptContract guards the thin in-session resume: minimal packet,
-// no artifacts, and an explicit boundary against /spk-handoff.
-// TestResearchAndDiagnosePromptContracts guards the two optional discipline
-// loops: cited research and a bounded diagnosis cycle.
 // TestPackageAndAuditPromptContracts keeps the 2.0 consolidation honest: one
 // package entry and one audit skill, not a second phase surface.
 func TestPackageAndAuditPromptContracts(t *testing.T) {

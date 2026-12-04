@@ -12,7 +12,7 @@ Lightweight SDD kit for development agents. Module: `speckeep` (Go).
 
 ## Workflow
 
-Default is the one-pass card: `/spk-do` writes `specs/active/<slug>/do.md` (Goal/AC/tasks/`Proof:`) and closes with `speckeep archive <slug> .`. Escalate to `/spk-package` (spec/inspect/plan/tasks/implement) only for multi-module, contract/data/security, cross-service, or unclear work; `/spk-audit` is the on-demand independent check, and `workflow.verify: required` makes `/spk-verify` mandatory before archive. Hotfix work lives on `hotfix/<slug>`, everything else on `feature/<slug>`.
+Default is the one-pass card: `/spk-do` writes `specs/active/<slug>/do.md` (Goal/AC/tasks/`Proof:`) and closes with `speckeep archive <slug> .`. Escalate to `/spk-package` (spec/inspect/plan/tasks/implement) only for multi-module, contract/data/security, cross-service, or unclear work; `/spk-audit` is the on-demand independent check, and `workflow.verify: required` makes `/spk-audit evidence` mandatory before archive. Hotfix work lives on `hotfix/<slug>`, everything else on `feature/<slug>`.
 
 No `[x]` without `Proof:`, no `archive` without a non-empty constitution — the canonical proof, verify-gate, end-block, and close rules live in the generated `agents-snippet.md`. Its source is `src/internal/templates/assets/lang/{en,ru}/templates/agents-snippet.md`; edit both languages, never fork copies into prompts. Gate with `speckeep check <slug> .`; `archive` is the default close, `finish` only on an explicit merge request.
 

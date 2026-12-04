@@ -2,7 +2,7 @@
 
 Primary context: `.speckeep/`. Languages: docs=[DOCS_LANGUAGE], agent=[AGENT_LANGUAGE], comments=[COMMENTS_LANGUAGE]
 
-Workflow chain: `context → do (card) → archive` by default; `package` (`/spk-package` → spec/tasks/implement) only for large/risky work. `audit` is an optional on-demand independent check. `/spk-do` is the default entry: one task → `do.md` (Goal/AC/tasks/proof), no spec/plan/tasks; `/spk-package` is the package lane for multi-surface work; `/spk-spec` remains the internal full-spec reference for several features, breaking/migration, or cross-service; `plan.md` is opt-in. `workflow.verify: required` = mandatory verify before archive.
+Workflow chain: `context → do (card) → archive` by default; `package` (`/spk-package` → spec/tasks/implement) only for large/risky work. `audit` is an optional on-demand independent check. `/spk-do` is the default entry: one task → `do.md` (Goal/AC/tasks/proof), no spec/plan/tasks; `/spk-package` is the package lane for multi-surface work; `/spk-package` escalates to the full-spec path for several features, breaking/migration, or cross-service; `plan.md` is opt-in. `workflow.verify: required` = mandatory verify before archive.
 
 Core rules:
 - ⚠️ **Repository map first**: do not use `ls`/`find`/glob for primary navigation — read `REPOSITORY_MAP.md` first (complete map, saves tokens). Read it once per session; re-read only after you updated the map yourself.
@@ -29,7 +29,7 @@ Core rules:
     ```
   - `Ready for` may include `(alt: ...)`; the first command is the primary/safe default.
 - Verify gate policy (single source; prompts reference by name):
-  - `required` → verify is mandatory before archive: after implement/hotfix/handoff `Ready for` = `/spk-verify <slug>`; archive requires `verify.md` status `pass`.
+  - `required` → verify is mandatory before archive: after implementation `Ready for` = `/spk-audit evidence <slug>`; archive requires `verify.md` status `pass`.
   - `optional`/absent → on-demand audit; archive allowed when all `[x]` have `Proof:`. A `verify.md` ≠ `pass` still vetoes archive.
 - Discovery: do not run `speckeep ... --help` for discovery; use prompt files and readiness scripts instead.
 - CLI: `run-speckeep[SCRIPT_EXT]` only for real commands (`doctor`, `check`, `trace`, `export`, `refresh`); phases are slash commands, never `run-speckeep <phase>`.

@@ -2,7 +2,7 @@
 
 Load this file only when the current phase did not name the command you need. Phase prompts live in `.speckeep/templates/prompts/`; each `/spk-<phase>` skill is self-contained.
 
-Default for a task: `/spk-do` — one `do.md`, one pass, proof and gate. `/spk-package` is the package lane for multi-surface/risky work (spec + tasks + implement); `/spk-spec` remains the internal full-spec reference for several features, a breaking change or schema migration, cross-service work. `plan.md` is opt-in.
+Default for a task: `/spk-do` — one `do.md`, one pass, proof and gate. `/spk-package` is the package lane for multi-surface/risky work (spec + tasks + implement); `/spk-package` escalates to the full-spec path for several features, a breaking change or schema migration, cross-service work. `plan.md` is opt-in.
 
 `Ready for` may include an `(alt: ...)` parenthetical; the first command is the primary/safe default.
 
@@ -25,7 +25,7 @@ Run `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>` before a gated 
 - `/spk-glossary` — create/update `.speckeep/glossary.md`
 - `/spk-grill` — optional pre-flight: resolve the design tree and recommend `do` or `package`
 
-`research`, `diagnose`, and `hotfix` are inline `/spk-do` modes. `handoff`, `resume`, `recap`, and `rollback` are CLI/status operations, not generated skills.
+`research`, `diagnose`, and `hotfix` are inline `/spk-do` modes. `handoff`, `resume`, `recap`, and `rollback` are retired: use `speckeep status` / `speckeep context` and the end block instead.
 
 ## Close (CLI-only)
 

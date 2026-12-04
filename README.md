@@ -74,7 +74,7 @@ speckeep solves this with **discipline per token** — minimal file-based struct
 - **Package `/spk-package`** — escalation for multi-surface/risky work: `spec` + `tasks` (+ `data-model.md`/contracts when needed); package is self-contained (no legacy phase prompts)
 - **Drop-in migration** (`speckeep import openspec|speckit`) — convert OpenSpec/Spec Kit feature packages into speckeep layout in seconds
 - **Local finish** (`speckeep finish`) — archive, merge `--no-ff`, and delete the local feature branch; `archive` remains for PR/manual merge
-- **Optional discipline loops** — `/spk-grill` (pre-spec design interview), `/spk-research` (cited `research.md`), `/spk-diagnose` (bounded bug diagnosis)
+- **Optional discipline loops** — `/spk-grill` (pre-flight design interview) plus `research`, `diagnose`, and `hotfix` as bounded modes inside `/spk-do`
 - **Compact archive** (`--compact`) — keep only `summary.md` + git pointer instead of copying every artifact
 - **Module context** (`/spk-module-context`) — ask the agent to write/refresh a folder's `CONTEXT.md` ("what/how/why"), indexed from `REPOSITORY_MAP.md` so agents onboarding into a module/app don't lose context
 
@@ -85,13 +85,13 @@ Results in practice: agents produce correct code on first try more often, handof
 ## Workflow
 
 ```
-context → /spk-do (do.md) → archive          # default, one pass
-context → /spk-propose (spec + tasks) → ...    # package escalation
+context → /spk-do (do.md) → archive              # default, one pass
+context → /spk-package (spec + tasks) → ...      # package escalation
 ```
 
 `/spk-do` is the default entry: one task, one `do.md`, `Proof:`, and `speckeep check`. `spec`/`plan`/`tasks` are created only on escalation: several modules, a public contract/API/schema/data change, security, or unclear intent. The constitution is mandatory: `speckeep check`, `guard`, and `archive` block if it is missing or empty; the next step is `/spk-constitution`. `verify` remains an optional audit; a `completed` archive requires `Proof:` for every `[x]`, while `deferred`/`abandoned` can archive incomplete work with a reason.
 
-Each phase loads only the minimum context. Optional skills: `/spk-grill` (pre-flight design tree), `/spk-audit` (independent audit), `/spk-repo-map`, `/spk-module-context`, `/spk-glossary`. `research`, `diagnose`, and `hotfix` are `/spk-do` modes; `handoff`, `resume`, `recap`, and `rollback` are prompt/CLI references.
+Each phase loads only the minimum context. Optional skills: `/spk-grill` (pre-flight design tree), `/spk-audit` (independent audit), `/spk-repo-map`, `/spk-module-context`, `/spk-glossary`. `research`, `diagnose`, and `hotfix` are `/spk-do` modes; `handoff`, `resume`, `recap`, and `rollback` are retired — `speckeep status` and the end block replace them.
 
 ---
 
@@ -226,48 +226,52 @@ go build -ldflags "-X speckeep/src/internal/cli.Version=v1.4.1" -o bin/speckeep 
 speckeep init . --lang en --shell sh --agents claude
 ```
 
-### 2. Spec
+### 2. Card
 
-Call `/spk-spec --name "CSV export for reports"` in your agent.
+Call `/spk-do Let a user export the reports table as CSV.` in your agent.
 
-`specs/active/csv-export-for-reports/spec.md`:
+`specs/active/csv-export-for-reports/do.md`:
 
 ```markdown
 ## Goal
-
-Allow users to download the reports table as a CSV file.
+Let a user export the reports table as CSV.
+Out: XLSX export, scheduled exports.
 
 ## Acceptance Criteria
+- AC-001 Given a report with rows When the user clicks "Export CSV" Then a CSV with headers and those rows downloads.
+- AC-002 Given an empty report When the user clicks "Export CSV" Then a headers-only CSV downloads without an error.
 
-**AC-001** Export produces a file
-Given the Reports page has at least one row
-When the user clicks "Export CSV"
-Then a .csv file downloads with column headers and all visible rows
+## Scope
+- In: src/reports/, src/reports/useReportExport.ts
+- Out: src/filters/
 
-**AC-002** Empty state is handled
-Given the reports table is empty
-When the user clicks "Export CSV"
-Then a .csv with headers only downloads — no error shown
+## Tasks
+- [ ] T1.1 Add the export handler — Touches: src/reports/export.ts
+- [ ] T1.2 Wire the toolbar button — Touches: src/reports/ReportsPage.tsx
+- [ ] T1.3 Cover the empty state — Touches: src/reports/reports.test.ts
 ```
 
-### 3. Package
+`/spk-do` stays in the card lane while one card holds the work: one surface, clear ACs, no contract or data change.
 
-Call `/spk-package csv-export-for-reports`. It writes `spec.md` + `tasks.md` and implements the phases internally. Key surfaces: `ReportsPage.tsx`, `useReportExport.ts`, `reports.test.ts`.
+### 3. Escalate to a package (only if needed)
+
+Multi-module, contract/data/security, cross-service, or unclear work goes to `/spk-package csv-export-for-reports`: it writes `spec.md` + `tasks.md` (plus `plan.md`/`data-model.md`/`contracts/` when the change really needs them) and implements in phases. Ordinary tasks never need this step.
 
 ### 4. Audit and archive
 
 ```
-/spk-audit evidence csv-export-for-reports   # verdict: pass
+/spk-audit evidence csv-export-for-reports   # verdict: pass (optional unless workflow.verify: required)
 speckeep archive    csv-export-for-reports .
 ```
+
+Or simply reply `archive` to the agent when `speckeep check` prints it as the close intent.
 
 ### Check readiness at any point
 
 ```bash
-speckeep check csv-export-for-reports
-# Phase:  tasks → implement
-# Tasks:  0 / 3 done
-# Next:   /spk-package csv-export-for-reports
+$ speckeep check csv-export-for-reports .
+verdict:  ready
+next:     /spk-do csv-export-for-reports
 ```
 
 </details>
@@ -280,7 +284,8 @@ speckeep check csv-export-for-reports
 
 Each feature lives under `specs/<slug>/` with:
 
-- `spec.md` — requirements (`RQ-*`) and acceptance criteria (`AC-*` with Given/When/Then)
+- `do.md` — the default one-pass card: goal, acceptance criteria, tasks with `Proof:`, coverage
+- `spec.md` — package requirements (`RQ-*`) and acceptance criteria (`AC-*` with Given/When/Then)
 - `inspect.md` (optional) — quality gate before planning
 - `plan.md` — design decisions (`DEC-*`) and incremental delivery
 - `tasks.md` — executable tasks with surface map and phase grouping
@@ -290,7 +295,7 @@ Each feature lives under `specs/<slug>/` with:
 
 ### Traceability
 
-During implementation, record evidence for each completed task as a `Proof:` line directly below the `[x]` checkbox in `tasks.md`:
+During implementation, record evidence for each completed task as a `Proof:` line directly below the `[x]` checkbox in `tasks.md` or `do.md`:
 
 ```
 - [x] T1.1 Add export handler
@@ -298,7 +303,7 @@ During implementation, record evidence for each completed task as a `Proof:` lin
   Proof: test src/tests/export_test.go TestExportFlow
 ```
 
-`Proof: <kind> <path> [<anchor>]`, where `kind` is `code|test|docs|chore`. A checked task without a `Proof:` entry is not done — `speckeep check` and a `completed` archive block it. Evidence is read only from `tasks.md`; there are no trace markers in source code.
+`Proof: <kind> <path> [<anchor>]`, where `kind` is `code|test|docs|chore`. A checked task without a `Proof:` entry is not done — `speckeep check` and a `completed` archive block it. Evidence is read only from `tasks.md` and `do.md`; there are no trace markers in source code.
 
 Verify with:
 

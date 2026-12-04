@@ -1,5 +1,7 @@
 # speckeep MVP
 
+> **2.0 model.** The default lane is `/spk-do`: one `do.md` card per task, then `check` and `archive`. The package internals below (`spec`, `plan`, `tasks`, `implement`) are steps of `/spk-package`, not separate commands. `inspect`, `verify`, and `converge` are modes of `/spk-audit`. Retired commands are not generated; `speckeep refresh` cleans them from 1.x workspaces.
+
 ## Product statement
 
 `speckeep` provides a minimal, file-based context system for software projects.
@@ -102,43 +104,38 @@ AGENTS.md
 
 ## Phase model
 
-The intended agent workflow is strict:
+Two lanes, one gate model:
 
-1. `constitution`
-2. `spec`
-3. `inspect` (optional)
-4. `plan` (opt-in for design-heavy work)
-5. `tasks`
-6. `implement`
-7. `archive`
+```text
+default:    constitution -> do (card) -> archive
+escalation: constitution -> spec -> [plan, opt-in] -> tasks -> implement -> archive
+```
 
-`inspect` and `verify` are optional on-demand audits (always available, skipped by default). `plan` is opt-in. The default lane is `/spk-do`: one `do.md` (Goal/AC/tasks/proof) and one pass, no `spec.md`/`plan.md`/`tasks.md`. `/spk-propose` is the package lane for multi-surface/risky work (spec + tasks, plus `data-model.md`/contracts when needed) and never writes `plan.md`.
+The default lane is `/spk-do`: one `do.md` (Goal/AC/tasks/proof) and one pass, no `spec.md`/`plan.md`/`tasks.md`. `/spk-package` is the escalation for multi-module, contract/data/security, cross-service, or unclear work (spec + tasks, plus `data-model.md`/contracts when needed); `plan.md` stays opt-in. `inspect`, `verify`, and `converge` are optional on-demand `/spk-audit` modes, skipped by default.
 
 Dependency rules:
 
 - `constitution` can be created first
 - `spec` depends on the constitution
-- `inspect` depends on the constitution and one spec
-- `plan` depends on the constitution and one spec; the persisted inspect report is optional
+- `plan` depends on the constitution and one spec; an inspect report is optional
 - `tasks` depends on the constitution and one spec (plus the plan when present)
-- `implement` depends on the constitution and one task list
-- `verify` (optional audit) depends on the constitution and one task list
-- `archive` depends on one existing spec and archives the related feature artifacts; `completed` requires all `[x]` tasks to carry `Proof:` and the verify policy to pass, while non-completed statuses may archive incomplete work with an explicit reason
+- `implement` depends on the constitution and one task list (or one card)
+- `archive` depends on one existing feature and archives its artifacts; `completed` requires all `[x]` tasks to carry `Proof:` and the verify policy to pass, while non-completed statuses may archive incomplete work with an explicit reason
 
 ## Optional workflow commands
 
-Available at any phase:
+The generated surface is eight skills:
 
-- `/spk-grill`: optional pre-flight — resolve the design tree and recommend `do` or `package`
-- `/spk-research`: optional technical research — investigate a concrete unknown and write a cited `research.md`
-- `/spk-diagnose`: optional bug diagnosis loop — reproduce, minimize, hypothesize, fix, regression-test
 - `/spk-do`: default one-pass lane — one `do.md` (Goal/AC/tasks/proof) and one pass; package is only an escalation for multi-module, contract/data/security, cross-service, or unclear work
-- `/spk-package`: package lane — multi-surface/risky idea → `spec.md` + `tasks.md` + implement (+ `data-model.md`/contracts when needed); `/spk-propose` and `/spk-spec` remain internal references
-- `/spk-audit`: one independent audit skill — `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`; `inspect`/`verify`/`converge`/`challenge`/`scope` remain legacy aliases
-- `/spk-handoff`: compact session handoff document for new sessions
-- `/spk-hotfix`: emergency fix outside standard chain (≤3 files, known root cause)
-- `/spk-recap`: project-level overview of all active features
+- `/spk-package`: package lane — multi-surface/risky idea → `spec.md` + `tasks.md` + implement (+ `data-model.md`/contracts when needed)
+- `/spk-audit`: one independent audit skill — `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`; it reports and never rewrites
+- `/spk-grill`: optional pre-flight — resolve the design tree and recommend `do` or `package`
+- `/spk-constitution`: create/update the constitution; `check`, `guard`, and `archive` block without it
+- `/spk-repo-map`: maintain `REPOSITORY_MAP.md`, the navigation index
 - `/spk-module-context <path>`: document a module/app — the agent writes/refreshes `<path>/CONTEXT.md` (purpose, how it works, contracts, gotchas); `REPOSITORY_MAP.md` carries the `## Modules & Context` pointer index
+- `/spk-glossary`: maintain `.speckeep/glossary.md`, the shared domain language
+
+`research`, `diagnose`, and `hotfix` are bounded modes inside `/spk-do`. `handoff`, `resume`, `recap`, and `rollback` are retired; `speckeep status`/`speckeep context` plus the end block replace them.
 
 ## Language model
 
@@ -198,7 +195,11 @@ Recommended stable ID scheme:
 
 Each feature keeps its phase artifacts under `specs/<slug>/`.
 
-Required artifacts:
+Default lane:
+
+- `do.md` — the one-pass card: goal, acceptance criteria, tasks with `Proof:`, coverage
+
+Package lane:
 
 - `spec.md` — always
 - `tasks.md` — for any feature that reaches implementation (or a `hotfix.md` for emergency fixes)
@@ -228,7 +229,7 @@ Mandatory sections:
 
 The constitution is authoritative over specs, plans, tasks, and implementation.
 
-## Inspect workflow
+## Inspect (audit mode: intent)
 
 `inspect` is agent-driven.
 
@@ -245,7 +246,7 @@ Outputs:
 - explicit Given/When/Then acceptance criteria
 - cheap checks for constitution↔spec, spec↔plan, plan↔tasks
 
-## Verify workflow
+## Verify (audit mode: evidence)
 
 `verify` is an **optional on-demand audit** (agent-driven).
 
@@ -316,7 +317,7 @@ Resolution order:
 1. `SPECKEEP_BIN`
 2. `speckeep` from `PATH`
 
-## Spec workflow
+## Spec artifacts (package step)
 
 `spec` is agent-driven.
 
@@ -346,7 +347,7 @@ Spec includes:
 - `## Success Criteria` with `SC-*` IDs (optional)
 - `[NEEDS CLARIFICATION: ...]` inline markers
 
-## Plan workflow
+## Plan (package step, opt-in)
 
 `plan` translates spec into technical design. It is opt-in: use it only when the feature needs design work; small/low-risk features skip it and go straight to `tasks`.
 
@@ -371,7 +372,7 @@ Plan includes:
 
 Supports `--update` for targeted edits without rewriting entire plan.
 
-## Tasks workflow
+## Tasks (package step)
 
 `tasks` reads:
 
@@ -389,7 +390,7 @@ Must:
 - include `## Surface Map` (MUST)
 - include `Touches:` in each task (MUST)
 
-## Implement workflow
+## Implement (package step)
 
 `implement` reads:
 
@@ -406,7 +407,7 @@ Must:
 - report coverage in terms of completed task IDs and AC-* IDs
 - allow in-place decomposition for active task only
 
-## Converge workflow
+## Converge (audit mode: loop)
 
 `converge` is the **fast closing loop** (agent-driven + CLI):
 
@@ -463,7 +464,7 @@ systems**:
   Requirement/Scenario blocks, `plan.md` from design.md, copies tasks.md best-effort)
 - reads `specs/<slug>/` for Spec Kit (copies spec/plan/tasks)
 - never overwrites existing speckeep features (reported as skipped)
-- imported `tasks.md` should be regenerated via `/spk-tasks` to add `Touches:`,
+- imported `tasks.md` should be regenerated via `/spk-package <slug>` to add `Touches:`,
   Surface Map, and Acceptance Coverage
 
 ## Doctor checks

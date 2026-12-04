@@ -74,7 +74,7 @@ speckeep решает это через **discipline per token** — миним�
 - **Package `/spk-package`** — эскалация для multi-surface/риска: `spec` + `tasks` (+ `data-model.md`/contracts при необходимости); package самодостаточен (без legacy phase prompts)
 - **Миграция на лету** (`speckeep import openspec|speckit`) — конвертация feature packages из OpenSpec/Spec Kit в наш layout за секунды
 - **Локальное закрытие** (`speckeep finish`) — archive, merge `--no-ff` и удаление локальной feature-ветки; `archive` остаётся для PR/ручного merge
-- **Опциональные дисциплины** — `/spk-grill` (pre-spec интервью), `/spk-research` (cited `research.md`), `/spk-diagnose` (ограниченная диагностика бага)
+- **Опциональные дисциплины** — `/spk-grill` (pre-flight интервью) плюс `research`, `diagnose` и `hotfix` как ограниченные режимы внутри `/spk-do`
 - **Компактный архив** (`--compact`) — хранит только `summary.md` + git-указатель вместо копий всех артефактов
 - **Контекст модуля** (`/spk-module-context`) — попросить агента написать/обновить `CONTEXT.md` папки («что/как/зачем»), проиндексированную в `REPOSITORY_MAP.md`, чтобы агент, заходя в модуль/приложение, не терял контекст
 
@@ -86,12 +86,12 @@ speckeep решает это через **discipline per token** — миним�
 
 ```
 context → /spk-do (do.md) → archive          # default, one pass
-context → /spk-propose (spec + tasks) → ...    # package escalation
+context → /spk-package (spec + tasks) → ...     # package escalation
 ```
 
 `/spk-do` — дефолтный вход: одна задача, один `do.md`, `Proof:` и `speckeep check`. `spec`/`plan`/`tasks` создаются только при эскалации: несколько модулей, публичный контракт/API/схема/данные, security или неясный intent. Конституция обязательна: `speckeep check`, `guard` и `archive` блокируются, если она отсутствует или пуста; следующий шаг — `/spk-constitution`. `verify` остаётся опциональным аудитом; `completed`-архив требует `Proof:` у каждой `[x]`, а `deferred`/`abandoned` могут архивировать незавершённую работу с причиной.
 
-Каждая фаза загружает только минимум контекста. Опциональные скиллы: `/spk-grill` (pre-flight design tree), `/spk-audit` (независимый аудит), `/spk-repo-map`, `/spk-module-context`, `/spk-glossary`. `research`, `diagnose` и `hotfix` — режимы `/spk-do`; `handoff`, `resume`, `recap` и `rollback` — prompt/CLI references.
+Каждая фаза загружает только минимум контекста. Опциональные скиллы: `/spk-grill` (pre-flight design tree), `/spk-audit` (независимый аудит), `/spk-repo-map`, `/spk-module-context`, `/spk-glossary`. `research`, `diagnose` и `hotfix` — режимы `/spk-do`; `handoff`, `resume`, `recap` и `rollback` сняты — их заменяют `speckeep status` и end block.
 
 ---
 
@@ -228,48 +228,52 @@ go build -ldflags "-X speckeep/src/internal/cli.Version=v0.8.0" -o bin/speckeep 
 speckeep init . --lang ru --shell sh --agents claude
 ```
 
-### 2. Spec
+### 2. Карточка
 
-Вызовите `/spk-spec --name "Экспорт отчётов в CSV"` в агенте.
+Вызовите `/spk-do Позволить пользователю скачать таблицу отчётов в CSV.` в агенте.
 
-`specs/active/eksport-otchetov-v-csv/spec.md`:
+`specs/active/eksport-otchetov-v-csv/do.md`:
 
 ```markdown
-## Цель
+## Goal
+Позволить пользователю скачать таблицу отчётов в CSV.
+Out: экспорт в XLSX, экспорт по расписанию.
 
-Позволить пользователю скачать таблицу отчётов в виде CSV-файла.
+## Acceptance Criteria
+- AC-001 Given в отчёте есть строки When пользователь нажимает «Экспортировать CSV» Then скачивается CSV с заголовками и этими строками.
+- AC-002 Given отчёт пуст When пользователь нажимает «Экспортировать CSV» Then скачивается CSV только с заголовками, без ошибки.
 
-## Критерии приемки
+## Scope
+- In: src/reports/, src/reports/useReportExport.ts
+- Out: src/filters/
 
-**AC-001** Экспорт создаёт файл
-Given на странице Отчёты есть хотя бы одна строка
-When пользователь нажимает «Экспортировать CSV»
-Then скачивается .csv-файл с заголовками и всеми видимыми строками
-
-**AC-002** Пустое состояние обработано
-Given таблица отчётов пуста
-When пользователь нажимает «Экспортировать CSV»
-Then скачивается .csv только с заголовками — без ошибок
+## Tasks
+- [ ] T1.1 Добавить обработчик экспорта — Touches: src/reports/export.ts
+- [ ] T1.2 Подключить кнопку в тулбаре — Touches: src/reports/ReportsPage.tsx
+- [ ] T1.3 Покрыть пустое состояние — Touches: src/reports/reports.test.ts
 ```
 
-### 3. Package
+`/spk-do` остаётся в карточке, пока работа помещается в одну карточку: одна поверхность, ясные AC, без изменений контрактов и данных.
 
-Вызовите `/spk-package eksport-otchetov-v-csv`. Он запишет `spec.md` + `tasks.md` и выполнит фазы внутри. Ключевые поверхности: `ReportsPage.tsx`, `useReportExport.ts`, `reports.test.ts`.
+### 3. Эскалация в package (только если нужно)
 
-### 4. Audit and archive
+Multi-module, contract/data/security, cross-service или неясная работа уходит в `/spk-package eksport-otchetov-v-csv`: он пишет `spec.md` + `tasks.md` (плюс `plan.md`/`data-model.md`/`contracts/`, когда изменение реально требует) и реализует по фазам. Обычной задаче этот шаг не нужен.
+
+### 4. Аудит и закрытие
 
 ```
-/spk-audit evidence eksport-otchetov-v-csv   # вердикт: pass
+/spk-audit evidence eksport-otchetov-v-csv   # вердикт: pass (опционально, если workflow.verify не required)
 speckeep archive    eksport-otchetov-v-csv .
 ```
+
+Или просто ответьте агенту `archive`, когда `speckeep check` покажет это как close-intent.
 
 ### Проверить готовность в любой момент
 
 ```bash
-speckeep check eksport-otchetov-v-csv
-# Фаза:   tasks → implement
-# Задачи: 0 / 3 выполнено
-# Далее:  /spk-package eksport-otchetov-v-csv
+$ speckeep check eksport-otchetov-v-csv .
+verdict:  ready
+next:     /spk-do eksport-otchetov-v-csv
 ```
 
 </details>
@@ -282,7 +286,8 @@ speckeep check eksport-otchetov-v-csv
 
 Каждая фича живёт в `specs/<slug>/`:
 
-- `spec.md` — требования (`RQ-*`) и критерии приемки (`AC-*` с Given/When/Then)
+- `do.md` — дефолтная one-pass карточка: цель, критерии приемки, задачи с `Proof:`, покрытие
+- `spec.md` — требования пакета (`RQ-*`) и критерии приемки (`AC-*` с Given/When/Then)
 - `inspect.md` (опционально) — quality gate перед planning
 - `plan.md` — дизайн-решения (`DEC-*`) и incremental delivery
 - `tasks.md` — задачи с surface map и группировкой по фазам
@@ -292,7 +297,7 @@ speckeep check eksport-otchetov-v-csv
 
 ### Traceability
 
-Во время реализации фиксируйте доказательство каждой завершённой задачи строкой `Proof:` сразу под чекбоксом `[x]` в `tasks.md`:
+Во время реализации фиксируйте доказательство каждой завершённой задачи строкой `Proof:` сразу под чекбоксом `[x]` в `tasks.md` или `do.md`:
 
 ```
 - [x] T1.1 Добавить обработчик экспорта
@@ -300,7 +305,7 @@ speckeep check eksport-otchetov-v-csv
   Proof: test src/tests/export_test.go TestExportFlow
 ```
 
-`Proof: <kind> <path> [<anchor>]`, где `kind` — `code|test|docs|chore`. Отмеченная задача без записи `Proof:` не завершена — `speckeep check` и `archive` со статусом `completed` блокируют её. Evidence читается только из `tasks.md`; trace-маркеров в исходном коде нет.
+`Proof: <kind> <path> [<anchor>]`, где `kind` — `code|test|docs|chore`. Отмеченная задача без записи `Proof:` не завершена — `speckeep check` и `archive` со статусом `completed` блокируют её. Evidence читается только из `tasks.md` и `do.md`; trace-маркеров в исходном коде нет.
 
 Проверьте:
 

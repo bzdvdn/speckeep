@@ -2,7 +2,7 @@
 
 Загружайте этот файл только когда текущая фаза не назвала нужную команду. Промпты фаз лежат в `.speckeep/templates/prompts/`; каждый skill `/spk-<phase>` самодостаточен.
 
-Дефолт для задачи — `/spk-do`: один `do.md`, один проход, proof и гейт. `/spk-package` — package-полоса для multi-surface/риска (spec + tasks + implement); `/spk-spec` остаётся внутренним reference для нескольких фич, ломающего изменения, миграции схемы или работы на другом сервисе. `plan.md` — opt-in.
+Дефолт для задачи — `/spk-do`: один `do.md`, один проход, proof и гейт. `/spk-package` — package-полоса для multi-surface/риска (spec + tasks + implement); `/spk-package` эскалирует во внутренний full-spec путь для нескольких фич, ломающего изменения, миграции схемы или работы на другом сервисе. `plan.md` — opt-in.
 
 `Ready for` может содержать `(alt: ...)`; первая команда — основной/безопасный вариант.
 
@@ -25,7 +25,7 @@
 - `/spk-glossary` — создать/обновить `.speckeep/glossary.md`
 - `/spk-grill` — опциональный pre-flight: раскрыть design tree и рекомендовать `do` или `package`
 
-`research`, `diagnose` и `hotfix` — inline-режимы `/spk-do`. `handoff`, `resume`, `recap` и `rollback` — CLI/status-операции, а не generated skills.
+`research`, `diagnose` и `hotfix` — inline-режимы `/spk-do`. `handoff`, `resume`, `recap` и `rollback` сняты: используй `speckeep status` / `speckeep context` и end block.
 
 ## Закрытие (только CLI)
 
