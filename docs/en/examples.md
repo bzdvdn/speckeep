@@ -150,6 +150,8 @@ The lane writes:
 
 Keep packages small: `spec.md` ≤ ~80 lines, `tasks.md` ≤ ~150. If it grows past one spec, stop and split into separate slugs.
 
+When the artifacts are ready the lane stops at a checkpoint: it reports `spec.md`/`tasks.md` and the AC coverage, then waits for an explicit yes before writing code.
+
 Implementation is still the same discipline: one phase at a time, minimal diff, only `Touches:`, a `Proof:` under every closed task:
 
 ```md

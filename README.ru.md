@@ -71,7 +71,7 @@ speckeep решает это через **discipline per token** — миним�
 - **Независимый аудит** (`/spk-audit`) — один скилл для intent, evidence, diff, loop и scope; отчёт опционален
 - **CI-гейт** (`speckeep guard`) — машино-проверяемый ответ «можно ли прямо сейчас закрыть каждую фичу?»
 - **One-pass `/spk-do`** — обычная задача закрывается одним `do.md` (Goal/AC/tasks/proof), без `spec`/`plan`/`tasks`
-- **Package `/spk-package`** — эскалация для multi-surface/риска: `spec` + `tasks` (+ `data-model.md`/contracts при необходимости); package самодостаточен (без legacy phase prompts)
+- **Package `/spk-package`** — эскалация для multi-surface/риска: `spec` + `tasks` (+ `data-model.md`/contracts при необходимости), затем чекпоинт с подтверждением артефактов до кода; package самодостаточен (без legacy phase prompts)
 - **Миграция на лету** (`speckeep import openspec|speckit`) — конвертация feature packages из OpenSpec/Spec Kit в наш layout за секунды
 - **Локальное закрытие** (`speckeep finish`) — archive, merge `--no-ff` и удаление локальной feature-ветки; `archive` остаётся для PR/ручного merge
 - **Опциональные дисциплины** — `/spk-grill` (pre-flight интервью) плюс `research`, `diagnose` и `hotfix` как ограниченные режимы внутри `/spk-do`

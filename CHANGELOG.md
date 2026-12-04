@@ -33,6 +33,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **`/spk-package` checkpoints before code**: after `spec.md` + `tasks.md` (and optional design artifacts) the lane reports what it wrote and the AC coverage, then waits for an explicit yes. A request that already asked for the whole package end to end states that assumption once. Prompts, workflow docs, examples, and the README follow.
 - **`speckeep schema` describes the 2.0 lanes**: presets no longer print the retired inspect/verify phase chain; docs, `converge` wording, and `explore` point at the card/package/audit model.
 - **Always-on guidance trimmed**: the generated `agents-snippet.md` (the managed `AGENTS.md` block) is now 4.6 KB EN / 6.1 KB RU, −14% each. Redundant restatements of the lane split and the close policy were merged, the end block became a one-line schema, and the footprint budgets dropped to 4900/6500.
 - **Live docs rewritten for 2.0**: `workflow`, `faq`, `agents`, `examples`, `cli`, `glossary`, and `self-hosting` under `docs/{en,ru}` now describe the card/package/audit surface; retired phase commands no longer appear as usable steps. The 1.x recipes remain in `docs/v1`.

@@ -71,7 +71,7 @@ speckeep solves this with **discipline per token** — minimal file-based struct
 - **Independent audit** (`/spk-audit`) — one skill for intent, evidence, diff, loop, and scope; optional report
 - **CI gate** (`speckeep guard`) — machine-verifiable "is every feature closeable now?"
 - **One-pass `/spk-do`** — an ordinary task closes with one `do.md` (Goal/AC/tasks/proof), no `spec`/`plan`/`tasks`
-- **Package `/spk-package`** — escalation for multi-surface/risky work: `spec` + `tasks` (+ `data-model.md`/contracts when needed); package is self-contained (no legacy phase prompts)
+- **Package `/spk-package`** — escalation for multi-surface/risky work: `spec` + `tasks` (+ `data-model.md`/contracts when needed), then a checkpoint for your approval before any code; package is self-contained (no legacy phase prompts)
 - **Drop-in migration** (`speckeep import openspec|speckit`) — convert OpenSpec/Spec Kit feature packages into speckeep layout in seconds
 - **Local finish** (`speckeep finish`) — archive, merge `--no-ff`, and delete the local feature branch; `archive` remains for PR/manual merge
 - **Optional discipline loops** — `/spk-grill` (pre-flight design interview) plus `research`, `diagnose`, and `hotfix` as bounded modes inside `/spk-do`

@@ -16,12 +16,12 @@ constitution -> spec -> [plan, optional] -> tasks -> implement -> archive
 
 Two lighter lanes keep package features closing fast without artifact bloat:
 
-- **Package** (`/spk-package`): a multi-surface or risky idea → `spec.md` + `tasks.md` in one pass, straight to `implement`, plus `data-model.md` or `contracts/api.md` when the change really touches them. Ordinary tasks stay in `/spk-do` (one `do.md`). It never writes `plan.md`. It escalates to the full spec reference only on hard signals — the request spans several features, a breaking change or schema migration with backfill, cross-service coordination or a security boundary, ACs that cannot be written without inventing decisions, or spec overflow. Uncertainty is recorded in `## Open Questions` and stays in package.
+- **Package** (`/spk-package`): a multi-surface or risky idea → `spec.md` + `tasks.md` in one pass, then `implement`, plus `data-model.md` or `contracts/api.md` when the change really touches them. Ordinary tasks stay in `/spk-do` (one `do.md`). It never writes `plan.md`. After `spec.md` + `tasks.md` (and any optional design artifact) it stops at a checkpoint: it reports the artifacts and the AC coverage, then waits for an explicit yes before writing code. It escalates to the full spec reference only on hard signals — the request spans several features, a breaking change or schema migration with backfill, cross-service coordination or a security boundary, ACs that cannot be written without inventing decisions, or spec overflow. Uncertainty is recorded in `## Open Questions` and stays in package.
 - **Audit loop** (`/spk-audit loop` / `speckeep converge <slug>`): after `implement`, re-checks task/proof/surface/AC coverage cheaply and reports gaps. The agent appends follow-up tasks and repeats until `converged` (hard stop after 2 fix rounds). `/spk-audit evidence` is the optional full evidence/diff report.
 
 `speckeep guard .` is the machine gate variant: exit 0 only when every active feature is archive-ready. Features living in an OpenSpec or Spec Kit workspace can be brought in with `speckeep import openspec|speckit .`.
 
-For new projects (Greenfield), work begins with an extended **Constitution** phase (using the `--foundation` flag) that codifies both the process rules and the project's technical foundation.
+For new projects (Greenfield), work begins with a **Constitution** phase that codifies both the process rules and the project's technical foundation.
 
 SpecKeep assumes branch-based delivery: each active feature should be developed in its own git branch, with the feature spec and artifact set acting as the shared source of truth instead of a mutable global memory file. The default branch naming convention is `feature/<slug>`.
 

@@ -842,7 +842,7 @@ func TestContextFootprintBudgets(t *testing.T) {
 		corePrompts int
 	}{
 		"en": {snippet: 4900, corePrompts: 25500},
-		"ru": {snippet: 6500, corePrompts: 38500},
+		"ru": {snippet: 6500, corePrompts: 38800},
 	}
 
 	for lang, budget := range budgets {
@@ -991,12 +991,12 @@ func TestPackageAndAuditPromptContracts(t *testing.T) {
 	}{
 		{
 			lang:  "en",
-			pkg:   []string{"single package entry", "Do not create a task card", "spec.md", "tasks.md", "/spk-audit evidence"},
+			pkg:   []string{"single package entry", "Do not create a task card", "spec.md", "tasks.md", "/spk-audit evidence", "**Checkpoint**", "explicit yes"},
 			audit: []string{"intent", "evidence", "diff", "loop", "scope", "pass | concerns | blocked", "No diff"},
 		},
 		{
 			lang:  "ru",
-			pkg:   []string{"единственный package-вход", "Не создавай task card", "spec.md", "tasks.md", "/spk-audit evidence"},
+			pkg:   []string{"единственный package-вход", "Не создавай task card", "spec.md", "tasks.md", "/spk-audit evidence", "**Чекпоинт**", "явного «да»"},
 			audit: []string{"intent", "evidence", "diff", "loop", "scope", "pass | concerns | blocked", "Нет diff"},
 		},
 	}

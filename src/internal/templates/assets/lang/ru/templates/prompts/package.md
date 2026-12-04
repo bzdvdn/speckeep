@@ -7,7 +7,7 @@
 ## Контракт
 
 Вход: запрос пользователя, `constitution`, `REPOSITORY_MAP.md`, `CONTEXT.md` затронутых модулей, опционально `research.md`/grill summary.
-Выход: `spec.md` + `tasks.md` (+ `data-model.md` / `contracts/*` / `plan.md` только когда реально нужно) и реализованный код.
+Выход: сначала `spec.md` + `tasks.md` (+ `data-model.md` / `contracts/*` / `plan.md` только когда реально нужно), затем реализованный код после подтверждения на чекпоинте.
 Стоп, если: задача влезает в card, intent неясен (сначала `/spk-grill`) или жёсткий сигнал требует явного подтверждения.
 
 ## Поток
@@ -16,14 +16,14 @@
 2. **Spec**: запиши `spec.md` по `.speckeep/templates/spec.md`: Goal, Requirements (`RQ-*`), Acceptance Criteria (`AC-*` Given/When/Then), Assumptions, Open Questions (или `none`). Держи ≤ ~80 строк.
 3. **Design**: `plan.md` — только для настоящих design decisions (несколько реалистичных вариантов, migration/rollout, cross-boundary impact). Иначе фиксируй разовые решения как `DEC-*` в `tasks.md` → `## Implementation Context`.
 4. **Tasks**: запиши `tasks.md` по `.speckeep/templates/tasks.md`: `## Surface Map`, `Touches:` у каждой задачи, `## Implementation Context`, `## Acceptance Coverage` (`AC-* -> T*`). Держи ≤ ~150 строк. Каждый AC покрыт ≥ 1 задачей; у каждой задачи есть наблюдаемый outcome.
-5. **Implement**: одна фаза за раз; минимальный diff; только `Touches:`; узкие тесты/проверки; обнови `REPOSITORY_MAP.md`, если изменились структура/entrypoints; предложи `/spk-module-context <path>` для нового/перестроенного модуля. Каждая `[x]` требует `Proof: <kind> <path> [anchor]`.
-6. **Gate**: запусти `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug>`; исправь findings. Для рискованной работы — `/spk-audit evidence <slug>` как независимый evidence/diff review.
-7. **Close**: `speckeep archive <slug> .` (alt: `speckeep finish <slug> .`, если позволяет verify-политика).
+5. **Чекпоинт**: остановись до кода. Покажи артефакты (`spec.md`, `tasks.md`, опционально `plan.md`/`data-model.md`/`contracts/`) и покрытие `AC-* -> T*`, затем спроси: реализуем сейчас? Продолжай только после явного «да»; если просили end-to-end — озвучь допущение один раз. Кода до ответа нет.
+6. **Implement**: одна фаза за раз; минимальный diff; только `Touches:`; узкие тесты/проверки; обнови `REPOSITORY_MAP.md`, если изменились структура/entrypoints; предложи `/spk-module-context <path>` для нового/перестроенного модуля. Каждая `[x]` требует `Proof: <kind> <path> [anchor]`.
+7. **Gate**: запусти `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug>`; исправь findings. Для рискованной работы — `/spk-audit evidence <slug>` как независимый evidence/diff review.
+8. **Close**: `speckeep archive <slug> .` (alt: `speckeep finish <slug> .`, если позволяет verify-политика).
 
 ## Artifact essentials
 
-- `spec.md` — Goal, Requirements (`RQ-*`), Acceptance Criteria (`AC-*` with Given/When/Then), Assumptions, Open Questions.
-- `tasks.md` — Surface Map, `Touches:` per task, Implementation Context, Acceptance Coverage.
+- `spec.md` / `tasks.md` — ровно по шагам 2 и 4 Flow.
 - `data-model.md` — только если меняется хранимая форма.
 - `contracts/api.md` / `contracts/events.md` — только если меняется внешний интерфейс.
 - `plan.md` — опционально; только для design-heavy работы.
@@ -32,7 +32,6 @@
 ## Правила
 
 - Ветка: `feature/<slug>`.
-- Не создавай card для package-работы; не создавай package для card-работы.
 - Не расширяй scope во время implement; обновляй spec + tasks вместе только если реализация вскрыла реальное отсутствующее требование.
 - При расхождении кода и docs побеждают код и его проектный манифест; расхождение фиксируй как Known Debt.
 - Никогда не ослабляй падающий тест ради зелёного прогона; исправь причину или остановись.
@@ -44,11 +43,12 @@
 ## Guardrails
 
 - Выбери короткий kebab-case slug (2–5 слов).
-- Жёсткие сигналы: несколько фич/модулей, ломающий контракт/схема, security boundary, межсервисное или продуктовые решения, которые пришлось бы выдумывать. Нет сигнала → используй `/spk-do`.
+- Жёстких сигналов нет (см. вступление) → используй `/spk-do`.
 - Если package растёт больше одной spec — остановись и раздели на отдельные slug.
 
 ## Вывод
 
 - Заверши каноническим end block из `AGENTS.md`.
+- Чекпоинт отклонён или просят правки: остановись с `Готово к: /spk-package <slug>`; код не начинай.
 - Открытые задачи: `Готово к: continue — Phase N` и спроси, продолжать ли.
 - Всё закрыто: `Готово к: speckeep archive <slug> .` (alt: `speckeep finish <slug> .`, если позволяет verify-политика); ответ `archive`/`finish` переведи в CLI, `finish` — только по явной просьбе merge/close.
