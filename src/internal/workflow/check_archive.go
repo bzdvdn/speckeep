@@ -35,13 +35,21 @@ func ValidateArchiveReady(ctx context.Context, cfg config.Config, root, slug, st
 	}
 	specDisplay, specAbs := resolveSpecDisplayPath(root, cfg.Paths.SpecsDir, slug)
 	hotfixDisplay, hotfixAbs := resolveHotfixDisplayPath(root, cfg.Paths.SpecsDir, slug)
-	if !fileExists(specAbs) && !fileExists(hotfixAbs) {
-		result.AddError(fmt.Sprintf("missing required file: %s (or %s)", specDisplay, hotfixDisplay))
+	cardDisplay, cardAbs := resolveCardDisplayPath(root, cfg.Paths.SpecsDir, slug)
+	if !fileExists(specAbs) && !fileExists(hotfixAbs) && !fileExists(cardAbs) {
+		result.AddError(fmt.Sprintf("missing required file: %s (or %s, or %s)", specDisplay, hotfixDisplay, cardDisplay))
 		return result, nil
 	}
 	// Only completed archives require a finished, proven feature. Non-completed
 	// statuses (deferred/superseded/abandoned/rejected) may park incomplete work.
 	if status == "completed" {
+		if fileExists(cardAbs) && !fileExists(specAbs) {
+			cardResult, err := CheckCardReady(ctx, cfg, root, slug, true)
+			if err != nil {
+				return CheckResult{}, err
+			}
+			result.Merge(cardResult)
+		}
 		_, tasksAbs := resolveTasksDisplayPath(root, cfg.Paths.SpecsDir, slug)
 		state, err := State(ctx, root, slug)
 		if err != nil {

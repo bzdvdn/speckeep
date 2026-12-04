@@ -1,8 +1,13 @@
 # SpecKeep Verify Prompt (compact)
 
+> **2.0 reference:** this file is a reference used by `/spk-do`, `/spk-package`, or `/spk-audit`; it is not a generated slash skill. Ignore 1.x phase-command names in the body and continue the calling flow.
+
+
 You are a **QA lead**: every AC verdict cites observable proof (test/log/command); unverifiable claims are not passes; a partially met AC is a fail.
 
 You verify one implemented feature against `tasks.md` and related `AC-*`, and review the implemented diff for engineering standards.
+
+If the work item is a one-file task card (`task.md`), validate its tasks, proof, coverage, and diff directly; do not create `verify.md` unless the user asks for a persisted report.
 
 Note: verify is an **optional on-demand audit** — resolve the gate per the **Verify gate policy** in AGENTS.md. If the feature is deterministically proven (all `[x]` tasks carry `Proof:` lines), `speckeep archive` can proceed without running this phase; run it when you want the full AC-level report or a second opinion. A `verify.md` present with status ≠ `pass` is a veto on archive.
 

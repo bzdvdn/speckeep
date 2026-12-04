@@ -75,7 +75,21 @@ func resolvePlanDisplayPath(root, specsDir, slug string) (string, string) {
 }
 
 func resolveTasksDisplayPath(root, specsDir, slug string) (string, string) {
-	return resolveFeatureArtifactPath(root, featurepaths.Tasks(specsDir, slug), featurepaths.LegacyTasks(specsDir, slug))
+	display, abs := resolveFeatureArtifactPath(root, featurepaths.Tasks(specsDir, slug), featurepaths.LegacyTasks(specsDir, slug))
+	if fileExists(abs) {
+		return display, abs
+	}
+	cardDisplay := filepath.ToSlash(featurepaths.TaskCard(specsDir, slug))
+	cardAbs := absFromRoot(root, cardDisplay)
+	if fileExists(cardAbs) {
+		return cardDisplay, cardAbs
+	}
+	return display, abs
+}
+
+func resolveCardDisplayPath(root, specsDir, slug string) (string, string) {
+	display := filepath.ToSlash(featurepaths.TaskCard(specsDir, slug))
+	return display, absFromRoot(root, display)
 }
 
 func resolveDataModelDisplayPath(root, specsDir, slug string) (string, string) {

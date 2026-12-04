@@ -84,7 +84,7 @@ func TestInitCommandCreatesWorkspace(t *testing.T) {
 	required := []string{
 		filepath.Join(root, ".speckeep", "speckeep.yaml"),
 		filepath.Join(root, "CONSTITUTION.md"),
-		filepath.Join(root, ".claude", "skills", "spk-inspect", "SKILL.md"),
+		filepath.Join(root, ".claude", "skills", "spk-do", "SKILL.md"),
 	}
 	for _, path := range required {
 		if _, err := os.Stat(path); err != nil {

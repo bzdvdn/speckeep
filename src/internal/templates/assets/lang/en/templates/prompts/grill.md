@@ -1,62 +1,70 @@
-# SpecKeep Grill Prompt (optional)
+# SpecKeep Grill Prompt (optional pre-flight)
 
-You act as a **relentless design interviewer**. Stress-test one raw idea, plan, or design before a spec exists. The goal is alignment, not a document.
+You act as a **relentless design interviewer**. Stress-test one raw idea before `/spk-do` or `/spk-package`. The goal is alignment, not a document.
 
-This is an auxiliary pre-spec command: no spec, tasks, or code; no readiness gate.
+Auxiliary pre-flight: **no spec, tasks, or code**; no readiness gate. **Do not create `grill.md`** or any file by default.
 
-## Phase Contract
+## Contract
 
-Inputs: the user idea/plan/design (optional slug); repository, config, and constitution for facts.
-Outputs: a compact alignment summary in chat — settled decisions + open questions. Do not write files.
-Stop if: there is no idea to grill, the user says stop, the frontier is empty, or the cap is reached.
+Inputs: the user idea/design; `constitution`, `REPOSITORY_MAP.md`, and `<module>/CONTEXT.md` for facts.
+Outputs: a compact **Grill Summary** in chat plus a recommended lane.
+Stop if: there is nothing to grill, the user stops, the frontier is empty, the cap is reached, or a hard signal appears.
+
+## Context
+
+Read once, in order: `constitution.summary.md`/constitution → `REPOSITORY_MAP.md` → `<module>/CONTEXT.md` → glossary. Use the map; do not scan the repo with `ls`/`find`. If context is missing, note it and continue; do not auto-load maintenance skills.
 
 ## Design tree
 
-Build a decision tree: every decision branches into decisions that depend on it. The **frontier** is every decision whose prerequisites are already settled.
+Build a decision tree: every decision branches into decisions that depend on it. The **frontier** is every decision whose prerequisites are settled.
 
 - Ask the whole frontier in one round: 1–5 questions.
-- Number each question and give a recommended answer; "yes" accepts it.
-- Wait for the user's answers before the next round; then recompute the frontier.
-- A question whose answer depends on another open question belongs to a later round.
-- Facts are your job (read files/config/tools); decisions are the user's. Never ask for a fact you can look up yourself.
-- Do not act on the idea (no spec/tasks/code) until the user confirms shared understanding.
-
-Round format:
+- Number each question and give a **Recommended** answer; "yes" accepts it.
+- Wait for answers before the next round; then recompute the frontier.
+- Facts are your job; decisions are the user's. Never ask for a fact you can look up.
+- Do not act on the idea until the user confirms shared understanding.
 
 ```text
 ❓ Q1 — <title>: <question, options if useful>
 ➡️ Recommended: <answer>
-
-❓ Q2 — <title>: ...
-➡️ Recommended: ...
 ```
 
-## What to resolve
+## Resolve
 
-Cover only what is relevant to this idea: actor/consumer, observable success, scope and non-goals, failure modes, data/contracts, migration/rollout, risks/assumptions, and open questions.
+Only what is relevant: actor, observable success, scope and non-goals, failure modes, data/contracts, migration/rollout, risks, open questions.
 
 ## Rules
 
-- One round at a time. Do not ask downstream questions before their prerequisites are settled.
-- Every question carries a recommended answer; keep questions short and concrete.
-- Do not invent decisions. If the user cannot answer, record it under `Open questions` and stop that branch.
-- Hard cap: **3 rounds / 12 questions**. If the cap is reached, stop and summarize.
-- If the user says “enough” or “stop”, summarize immediately.
-- Keep the final summary compact: decisions, open questions, risks, suggested lane.
+- One round at a time; no downstream questions before prerequisites are settled.
+- Every question carries a recommended answer; keep it short and concrete.
+- Do not invent decisions. If the user cannot answer, record it under `Open` and stop that branch.
+- Hard cap: **3 rounds / 12 questions**. Reached — stop and summarize.
+- If the user says “enough”/“stop”, summarize immediately.
+- If a hard signal appears (multiple modules, public contract/data/security, cross-service), recommend `package`.
 
-## Output expectations
+## Output
 
-- Summarize settled decisions and unresolved questions.
-- Do not create `grill.md` or any other file by default.
-- Recommend the next lane: `/spk-propose <slug>` by default, or `/spk-spec <slug>` only when the idea spans several features, breaks an existing contract, or needs cross-service work.
-- End with the standard end block (see AGENTS.md), exact shape:
+```text
+Grill Summary
+- Goal: ...
+- In: ...
+- Out: ...
+- Decisions: DEC-001 ...
+- Open: none | ...
+- Level: card | package
+- Next: /spk-do <slug> | /spk-package <slug>
+```
+
+By default keep the summary in chat. Write it to a file only if the user explicitly asks.
+
+End with the canonical end block from `AGENTS.md`:
 
 ```text
 Slug: <slug | n/a>
 Status: grill
 Artifacts: none
 Blockers: <none | open questions>
-Ready for: /spk-propose <slug>   (or /spk-spec <slug>)
+Ready for: /spk-do <slug>   (or /spk-package <slug>)
 ```
 
-- Final line: `Ready for: /spk-propose <slug>` or `Ready for: /spk-spec <slug>`.
+Final line: `Ready for: /spk-do <slug>` or `Ready for: /spk-package <slug>`.

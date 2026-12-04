@@ -12,6 +12,8 @@ require_cmd() {
 
 require_cmd go
 require_cmd vhs
+require_cmd ttyd
+require_cmd ffmpeg
 
 cd "$ROOT_DIR"
 

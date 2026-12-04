@@ -105,8 +105,7 @@ constitution -> spec -> [inspect, опционально] -> [plan, опцион
 Меньше, чем вы прочитаете кода. Типичные цифры v1.4.1:
 
 - always-on guidance (`AGENTS.md`): ~5.3 KB EN / ~6.9 KB RU
-- один фазовый промпт: ~1–8 KB плюс ~0.4 KB обвязки скилла
-- полный жизненный цикл фичи (spec → tasks → implement → verify): ~22 KB EN / ~27 KB RU
-- роутер `sdd` (только когда фаза неясна): ~1.2 KB
+- один skill-промпт: ~2–5 KB
+- package-цикл (spec → tasks → implement): ~15–20 KB EN / ~20–27 KB RU
 
-Это примерно 1.3–1.5k токенов на сессию и 3–7k на фичу. Основная стоимость — чтение репозитория, а не промпты, поэтому важны `REPOSITORY_MAP.md`, `Touches:`, `trace --files`, ревью в пределах `changes.json` и `/spk-resume`. Команда `speckeep context <slug>` покажет стоимость артефактов конкретной фичи.
+Это примерно 1–1.5k токенов на сессию и 3–7k на фичу. Основная стоимость — чтение репозитория, а не промпты, поэтому важны `REPOSITORY_MAP.md`, `Touches:`, `trace --files`, ревью в пределах `changes.json` и `/spk-resume`. Команда `speckeep context <slug>` покажет стоимость артефактов конкретной фичи.

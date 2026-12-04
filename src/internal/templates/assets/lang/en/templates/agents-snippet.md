@@ -2,20 +2,20 @@
 
 Primary context: `.speckeep/`. Languages: docs=[DOCS_LANGUAGE], agent=[AGENT_LANGUAGE], comments=[COMMENTS_LANGUAGE]
 
-Workflow chain: `constitution → spec → [inspect, optional] → [plan, optional] → tasks → implement → archive`; `verify` is an optional on-demand audit (skipped by default). `/spk-propose` is the default entry for a new feature when it is small/medium and low-risk (spec + tasks, plus `data-model.md`/contracts when needed): use it directly and skip the `sdd` router; `/spk-spec` only when the request spans several features, breaks an existing contract or stored data, or needs cross-service coordination; propose stays default for small/medium low-risk work, never writes `plan.md`, and records uncertainty as `## Open Questions`; plan is opt-in after spec. `workflow.verify: required` = mandatory verify before archive.
+Workflow chain: `context → do (card) → archive` by default; `package` (`/spk-package` → spec/tasks/implement) only for large/risky work. `audit` is an optional on-demand independent check. `/spk-do` is the default entry: one task → `task.md` (Goal/AC/tasks/proof), no spec/plan/tasks; `/spk-package` is the package lane for multi-surface work; `/spk-spec` remains the internal full-spec reference for several features, breaking/migration, or cross-service; `plan.md` is opt-in. `workflow.verify: required` = mandatory verify before archive.
 
 Core rules:
 - ⚠️ **Repository map first**: do not use `ls`/`find`/glob for primary navigation — read `REPOSITORY_MAP.md` first (complete map, saves tokens). Read it once per session; re-read only after you updated the map yourself.
 - Paths/config: read `.speckeep/speckeep.yaml` ≤ 1 time per session; it defines `<specs_dir>`, `<archive_dir>`, and `project.constitution_file`. If the config is missing, defaults are `specs/active`, `specs/archived`, `CONSTITUTION.md`.
 - Constitution: load `.speckeep/constitution.summary.md` first when present; otherwise use `project.constitution_file` from the config.
 - Domain language: read `.speckeep/glossary.md` once per session if present; reuse its terms and never add synonyms. Optional; only `/spk-glossary` creates it.
-- Branching: only `/spk-spec` and `/spk-propose` may switch/create `feature/<slug>` (or `--branch`). Other phases must already be on the correct branch.
-- Scripts: run `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>` only for gated phases (`constitution`, `spec`, `propose`, `inspect`, `plan`, `tasks`, `implement`, `verify`, `converge`); auxiliary commands have no gate. Trust the exit code; never read `.speckeep/scripts/*` source.
-- Skills: the workflow is a skill pack (`sdd` router + one self-contained `spk-<phase>/SKILL.md` per phase). Load only the matching phase skill; load `sdd` only when the phase is unclear.
+- Branching: `/spk-do` and `/spk-package` may switch/create `feature/<slug>` (or `--branch`). Other phases must already be on the correct branch.
+- Scripts: run `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>` only for `do` and `package`; auxiliary commands have no gate. Trust the exit code; never read `.speckeep/scripts/*` source.
+- Skills: `spk-do` (default), `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-constitution`, `spk-glossary`. Load only the one you need; legacy phase prompts are references, not generated skills.
 - Scope/load: current slug only; no broad scans or other slugs' artifacts; prefer `Touches:` surfaces. For shapes/examples use `.speckeep/templates/*`, never other slugs.
 - Git safety: no `git commit/push/tag` and no PRs unless explicitly asked.
 - Done: never mark a task done without observable proof (file path, test output, or command result). Every artifact must be reviewable by a peer without extra explanation.
-- Proof: every `[x]` task needs `Proof: <kind> <path> [<anchor>]` (`code|test|docs|chore`) directly under it in `tasks.md`; otherwise it is not done. `trace`, `doctor`, and archive read only these lines.
+- Proof: every `[x]` task needs `Proof: <kind> <path> [<anchor>]` (`code|test|docs|chore`) directly under it in `tasks.md` or `task.md`; otherwise it is not done. `trace`, `doctor`, and archive read only these lines.
 - Trace: after `feature/<slug>`, run `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] trace init <slug>`. `Touches:` is the plan; `trace <slug> --files` shows actual changes (`Unmapped` = drift); `trace --file <path>` finds who changed a file.
 - Token discipline: same phase → continue in-session (`continue`); do not re-invoke the same skill (full prompt reload). A phase transition loads the next prompt once. `Ready for` names the next step, not a re-run.
 - End block: every phase ends with the canonical block below (`Return to` when blocked).

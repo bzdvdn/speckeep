@@ -1,5 +1,7 @@
 # Примеры
 
+> **2.0 note:** рецепты ниже используют имена фаз 1.x. В 2.0 обычная задача начинается с `/spk-do`, package-работа — с `/spk-package`, независимая проверка — с `/spk-audit`. Legacy phase names — prompt references, а не generated skills.
+
 На этой странице собраны реалистичные end-to-end сценарии SpecKeep для одного feature package.
 
 ## Быстрые Сценарии Использования

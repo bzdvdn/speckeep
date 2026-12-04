@@ -23,6 +23,20 @@ func CheckConvergeReady(ctx context.Context, cfg config.Config, root, slug strin
 	}
 	result := CheckResult{}
 	specDisplay, specAbs := resolveSpecDisplayPath(root, cfg.Paths.SpecsDir, slug)
+	if cardExists(root, cfg.Paths.SpecsDir, slug) && !fileExists(specAbs) {
+		cardResult, err := CheckCardReady(ctx, cfg, root, slug, true)
+		if err != nil {
+			return CheckResult{}, err
+		}
+		if cardResult.Failed {
+			cardResult.AddRaw("CONVERGED=0")
+			cardResult.AddRaw("NEXT=fix the card gaps above, then re-run converge")
+		} else {
+			cardResult.AddOK("card is converged: tasks complete with valid Proof coverage — safe to archive")
+			cardResult.AddRaw("CONVERGED=1")
+		}
+		return cardResult, nil
+	}
 	tasksDisplay, tasksAbs := resolveTasksDisplayPath(root, cfg.Paths.SpecsDir, slug)
 	planDisplay, planAbs := resolvePlanDisplayPath(root, cfg.Paths.SpecsDir, slug)
 	checkFile(&result, cfg.Project.ConstitutionFile, absFromRoot(root, cfg.Project.ConstitutionFile))

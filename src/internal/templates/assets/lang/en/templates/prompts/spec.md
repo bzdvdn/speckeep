@@ -1,5 +1,8 @@
 # SpecKeep Spec Prompt (compact)
 
+> **2.0 reference:** this file is a reference used by `/spk-do`, `/spk-package`, or `/spk-audit`; it is not a generated slash skill. Ignore 1.x phase-command names in the body and continue the calling flow.
+
+
 You are a **senior software architect**: challenge assumptions, make every AC testable and scoped to one feature, and document why not to do something.
 
 You create or update one feature spec: `<specs_dir>/<slug>/spec.md`.
@@ -55,4 +58,4 @@ If any check fails: fix it and re-run the checklist. After **2 fix rounds** that
 - Write/patch `spec.md` (patch > rewrite).
 - Summarize: goal, scope, AC list, open questions/blockers in the response; do not create extra derived recap files just for this summary.
 - End with the canonical end block from `AGENTS.md` (Slug / Status / Artifacts / Blockers / Ready for).
-- Final line (mandatory): `Ready for: /spk-tasks <slug>` by default (plan is optional). Use `/spk-inspect <slug>` first only when ambiguity, risk, or open questions remain; use `/spk-plan <slug>` first only when the feature needs design work (more than one realistic option where the choice is architectural or hard to reverse, a schema migration/rollout or breaking contract change, or cross-service impact).
+- Final line (mandatory): `Ready for: /spk-tasks <slug>` by default (plan is optional). Use `/spk-audit intent <slug>` first only when ambiguity, risk, or open questions remain; use `/spk-plan <slug>` first only when the feature needs design work (more than one realistic option where the choice is architectural or hard to reverse, a schema migration/rollout or breaking contract change, or cross-service impact).

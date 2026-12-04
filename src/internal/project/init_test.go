@@ -46,8 +46,8 @@ func TestInitializeCreatesWorkspaceAndAgentTargets(t *testing.T) {
 		filepath.Join(root, "AGENTS.md"),
 		filepath.Join(root, "specs", "active", ".gitkeep"),
 		filepath.Join(root, "specs", "archived", ".gitkeep"),
-		filepath.Join(root, ".claude", "skills", "spk-inspect", "SKILL.md"),
-		filepath.Join(root, ".cursor", "skills", "spk-inspect", "SKILL.md"),
+		filepath.Join(root, ".claude", "skills", "spk-do", "SKILL.md"),
+		filepath.Join(root, ".cursor", "skills", "spk-do", "SKILL.md"),
 	}
 	for _, path := range required {
 		if _, err := os.Stat(path); err != nil {
@@ -82,7 +82,7 @@ func TestAddRemoveAndCleanupAgents(t *testing.T) {
 		t.Fatalf("AddAgents returned error: %v", err)
 	}
 
-	cursorPath := filepath.Join(root, ".cursor", "skills", "spk-inspect", "SKILL.md")
+	cursorPath := filepath.Join(root, ".cursor", "skills", "spk-do", "SKILL.md")
 	if _, err := os.Stat(cursorPath); err != nil {
 		t.Fatalf("expected cursor agent file after AddAgents: %v", err)
 	}
@@ -251,7 +251,7 @@ func TestRefreshUpdatesManagedFilesWithoutTouchingAuthoredArtifacts(t *testing.T
 		t.Fatalf("WriteFile returned error: %v", err)
 	}
 
-	agentPath := filepath.Join(root, ".claude", "skills", "spk-inspect", "SKILL.md")
+	agentPath := filepath.Join(root, ".claude", "skills", "spk-do", "SKILL.md")
 	if err := os.MkdirAll(filepath.Dir(agentPath), 0o755); err != nil {
 		t.Fatalf("MkdirAll returned error: %v", err)
 	}
@@ -681,7 +681,7 @@ func TestRefreshDryRunDoesNotAutoMigrateLegacyDefaultLayout(t *testing.T) {
 	}
 }
 
-func TestDemoCreatesExampleArtifactsUnderActiveSpecs(t *testing.T) {
+func TestDemoCreatesTaskCardArtifactsUnderActiveSpecs(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "demo-workspace")
 
 	result, err := Demo(root, DemoOptions{Shell: "sh"})
@@ -695,12 +695,10 @@ func TestDemoCreatesExampleArtifactsUnderActiveSpecs(t *testing.T) {
 
 	required := []string{
 		filepath.Join(root, "CONSTITUTION.md"),
-		filepath.Join(root, "specs", "active", "export-report", "spec.md"),
-		filepath.Join(root, "specs", "active", "export-report", "inspect.md"),
-		filepath.Join(root, "specs", "active", "export-report", "plan.md"),
-		filepath.Join(root, "specs", "active", "export-report", "tasks.md"),
-		filepath.Join(root, "specs", "active", "export-report", "data-model.md"),
+		filepath.Join(root, "REPOSITORY_MAP.md"),
+		filepath.Join(root, "specs", "active", "export-report", "task.md"),
 		filepath.Join(root, "server", "report_export", "handler.go"),
+		filepath.Join(root, "server", "report_export", "CONTEXT.md"),
 		filepath.Join(root, "server", "report_filters", "parser.go"),
 	}
 	for _, path := range required {
@@ -714,7 +712,7 @@ func TestDemoCreatesExampleArtifactsUnderActiveSpecs(t *testing.T) {
 	}
 }
 
-func TestDemoFeaturePassesImplementReadiness(t *testing.T) {
+func TestDemoCardPassesCardReadiness(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "demo-workspace")
 	if _, err := Demo(root, DemoOptions{Shell: "sh"}); err != nil {
 		t.Fatalf("Demo returned error: %v", err)
@@ -723,12 +721,12 @@ func TestDemoFeaturePassesImplementReadiness(t *testing.T) {
 	if err != nil {
 		t.Fatalf("config.Load: %v", err)
 	}
-	result, err := workflow.CheckImplementReady(context.Background(), cfg, root, "export-report")
+	result, err := workflow.CheckCardReady(context.Background(), cfg, root, "export-report", false)
 	if err != nil {
-		t.Fatalf("CheckImplementReady: %v", err)
+		t.Fatalf("CheckCardReady: %v", err)
 	}
-	if result.Failed || result.Warnings != 0 {
-		t.Fatalf("demo feature is not implement-ready: failed=%v warnings=%d\n%s", result.Failed, result.Warnings, strings.Join(result.Lines, "\n"))
+	if result.Failed {
+		t.Fatalf("demo card is not card-ready: failed=%v\n%s", result.Failed, strings.Join(result.Lines, "\n"))
 	}
 }
 

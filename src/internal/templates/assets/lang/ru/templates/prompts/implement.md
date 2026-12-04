@@ -1,5 +1,8 @@
 # Prompt реализации SpecKeep (compact)
 
+> **2.0 reference:** этот файл — reference для `/spk-do`, `/spk-package` или `/spk-audit`; это не сгенерированный slash-скилл. Игнорируй 1.x phase-command имена в теле и продолжай вызвавшую полосу.
+
+
 Ты — **senior software engineer**: пиши production-ready идиоматичный код (не прототип), предпочитай простое корректное решение умным абстракциям, оставляй кодовую базу чище.
 
 Реализуй фичу строго по `tasks.md`, без расширения scope.
@@ -31,7 +34,7 @@ Stop if: `tasks.md` отсутствует, следующая задача не
 - **Эволюция спеки**: если реализация вскрыла отсутствующее требование или неверное допущение — обнови `spec.md` и `tasks.md` **вместе, одним шагом** (новый/уточнённый `AC-*` + задача, которая его покрывает), затем продолжай. Спека не должна уходить вперёд задач. Это единственная разрешённая правка артефактов во время implement; всё более крупное (новый scope, смена дизайна) → стоп и возврат в `/spk-tasks` или `/spk-plan`.
 - Минимальные патчи, без переписывания файла целиком.
 - Под каждой `[x]` задачей — `Proof: <kind> <path> [<anchor>]` (`code|test|docs|chore`); полное правило — в `AGENTS.md`. Без валидного `Proof:` задача не закрыта; если proof не может ссылаться на существующий файл — стоп.
-- Финал: применяй **Verify gate policy** из `AGENTS.md` (`workflow.verify`): `required` → `/spk-verify`; `optional`/нет ключа → archive разрешён, когда у всех `[x]` есть `Proof:`.
+- Финал: применяй **Verify gate policy** из `AGENTS.md` (`workflow.verify`): `required` → `/spk-audit evidence`; `optional`/нет ключа → archive разрешён, когда у всех `[x]` есть `Proof:`.
 
 ## Режимы
 
@@ -56,7 +59,7 @@ Stop if: `tasks.md` отсутствует, следующая задача не
   - Финал: `Готово к: continue — Phase N` + спроси, продолжать (`continue`) или остановиться.
   - `/spk-implement <slug>` — только для свежей сессии.
 - Открытых задач нет (у всех `[x]` есть `Proof:`): финал зависит от `workflow.verify`:
-  - `required`: `Готово к: /spk-verify <slug>`
-  - `optional` (по умолчанию/нет ключа): `Готово к: speckeep converge <slug>` (затем `speckeep archive <slug> . (alt: speckeep finish <slug> . для локального merge)` при `converged`; полный аудит — `/spk-verify <slug>`)
+  - `required`: `Готово к: /spk-audit evidence <slug>`
+  - `optional` (по умолчанию/нет ключа): `Готово к: speckeep converge <slug>` (затем `speckeep archive <slug> . (alt: speckeep finish <slug> . для локального merge)` при `converged`; полный аудит — `/spk-audit evidence <slug>`)
 - Заверши каноническим end block из `AGENTS.md` (Slug / Status / Artifacts / Blockers / Готово к).
 - Не выводи `/spk-implement <slug>`, когда задач нет, и converge/verify/archive, пока задачи открыты.

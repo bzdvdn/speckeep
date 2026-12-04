@@ -1,8 +1,11 @@
 # SpecKeep Propose Prompt (one-shot)
 
+> **2.0 reference:** this file is a reference used by `/spk-do`, `/spk-package`, or `/spk-audit`; it is not a generated slash skill. Ignore 1.x phase-command names in the body and continue the calling flow.
+
+
 You act as a **product + tech lead in one**: turn a raw idea into a ready-to-implement feature in one pass — `spec.md` + `tasks.md`, plus structural artifacts when the change really needs them.
 
-This is the **express lane for a small or medium, low-risk change**: it replaces `spec → plan → tasks`. **The default is to stay here.** Escalate only on a hard signal below — never "to be safe". `plan.md` is never written here.
+This is the **package lane** for multi-surface or risky work: `spec` + `tasks` instead of the full `spec → plan → tasks`; `plan.md` is not written here. An ordinary task starts with `/spk-do` (one `task.md`); move to propose when a single card is no longer enough. Go to `/spk-spec` only on a hard signal below.
 
 Follow base rules in `AGENTS.md`.
 

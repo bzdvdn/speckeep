@@ -148,13 +148,28 @@ func archiveFeature(root, slug, status, reason string, copyMode, compact bool) (
 		return result, fmt.Errorf("get feature state: %w", err)
 	}
 
-	if !state.SpecExists && !state.HotfixExists {
-		return result, fmt.Errorf("no spec or hotfix found for %s", slug)
+	if !state.SpecExists && !state.HotfixExists && !state.CardExists {
+		return result, fmt.Errorf("no spec, hotfix, or task card found for %s", slug)
 	}
 
 	// Only completed archives require a finished, proven feature. Non-completed
 	// statuses (deferred/abandoned/rejected/superseded) may park incomplete work.
 	if status == "completed" {
+		if state.CardExists && !state.SpecExists {
+			cardResult, cardErr := workflow.CheckCardReady(context.Background(), cfg, root, slug, true)
+			if cardErr != nil {
+				return result, fmt.Errorf("check task card: %w", cardErr)
+			}
+			if cardResult.Failed {
+				var gaps []string
+				for _, line := range cardResult.Lines {
+					if strings.HasPrefix(line, "ERROR: ") {
+						gaps = append(gaps, strings.TrimPrefix(line, "ERROR: "))
+					}
+				}
+				return result, fmt.Errorf("archive blocked by task card gaps: %s", strings.Join(gaps, "; "))
+			}
+		}
 		if !state.VerifyExists {
 			if cfg.Workflow.VerifyRequired() {
 				return result, fmt.Errorf("verify.md not found - run verify before archiving")
@@ -241,6 +256,7 @@ func archiveFeature(root, slug, status, reason string, copyMode, compact bool) (
 	// Copy spec artifacts
 	specFiles := []string{
 		featurepaths.Spec(specsDir, slug),
+		featurepaths.TaskCard(specsDir, slug),
 		featurepaths.Inspect(specsDir, slug),
 		featurepaths.Hotfix(specsDir, slug),
 	}
@@ -649,7 +665,11 @@ func generateArchiveSummary(path, slug, status, reason string, state workflow.Fe
 	if state.VerifyExists {
 		sb.WriteString("See verify.md for detailed verification evidence.\n")
 	} else {
-		sb.WriteString("Verify phase skipped (optional); evidence is in the `Proof:` lines of tasks.md.\n")
+		artifact := "`Proof:` lines of tasks.md"
+		if state.CardExists && !state.SpecExists {
+			artifact = "`Proof:` lines of task.md"
+		}
+		sb.WriteString("Verify phase skipped (optional); evidence is in the " + artifact + ".\n")
 	}
 	sb.WriteString("\n")
 

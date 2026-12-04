@@ -16,6 +16,9 @@ func CheckImplementReady(ctx context.Context, cfg config.Config, root, slug stri
 	}
 	result := CheckResult{}
 	specDisplay, specAbs := resolveSpecDisplayPath(root, cfg.Paths.SpecsDir, slug)
+	if cardExists(root, cfg.Paths.SpecsDir, slug) && !fileExists(specAbs) {
+		return CheckCardReady(ctx, cfg, root, slug, false)
+	}
 	planDisplay, planAbs := resolvePlanDisplayPath(root, cfg.Paths.SpecsDir, slug)
 	tasksDisplay, tasksAbs := resolveTasksDisplayPath(root, cfg.Paths.SpecsDir, slug)
 	dataModelDisplay, dataModelAbs := resolveDataModelDisplayPath(root, cfg.Paths.SpecsDir, slug)

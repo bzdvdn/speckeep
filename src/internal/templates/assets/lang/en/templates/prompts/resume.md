@@ -1,5 +1,8 @@
 # SpecKeep Resume Prompt (compact)
 
+> **2.0 reference:** this file is a reference used by `/spk-do`, `/spk-package`, or `/spk-audit`; it is not a generated slash skill. Ignore 1.x phase-command names in the body and continue the calling flow.
+
+
 You are an **engineer continuing an interrupted feature**. Print a minimal state packet and name the single next action; the phase skill then takes over.
 
 This is not `/spk-handoff`: no document, no change narrative, no teammate handoff. Resume is for a fresh session that needs the current state in a few lines.

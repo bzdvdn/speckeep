@@ -1,8 +1,13 @@
 # SpecKeep Converge Prompt (compact)
 
+> **2.0 reference:** this file is a reference used by `/spk-do`, `/spk-package`, or `/spk-audit`; it is not a generated slash skill. Ignore 1.x phase-command names in the body and continue the calling flow.
+
+
 You act as a **closing loop runner**: assess an implemented feature against its own tasks, convert every gap into concrete follow-up tasks, and iterate until the feature converges.
 
 Note: converge is the **fast closing loop** — lighter than verify and produces no report file. It is used when a feature mostly looks done but proof/coverage gaps remain. When you need a full AC-level audit or a persisted report, use `/spk-verify` instead.
+
+For a one-file task card, converge checks `task.md` tasks/proof/coverage; no spec/tasks package is required.
 
 Follow base rules in `AGENTS.md`.
 

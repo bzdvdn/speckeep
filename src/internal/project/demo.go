@@ -1,11 +1,13 @@
 package project
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 
+	"speckeep/src/internal/gitutil"
 	"speckeep/src/internal/templates"
 )
 
@@ -60,6 +62,14 @@ func Demo(root string, options DemoOptions) (DemoResult, error) {
 			return DemoResult{}, err
 		}
 		created = append(created, rel(absRoot, target))
+	}
+
+	// Keep the demo self-contained even when it is created inside an existing
+	// repository: initialize a local repo and park it on the card branch so
+	// `speckeep check` does not report a branch mismatch. Git is optional; a
+	// missing binary leaves the demo usable, just without branch isolation.
+	if _, err := gitutil.EnsureRepository(context.Background(), absRoot); err == nil {
+		_, _ = gitutil.EnsureBranch(context.Background(), absRoot, "feature/export-report")
 	}
 
 	return DemoResult{

@@ -10,6 +10,7 @@ type Result struct {
 	Slug           string `json:"slug"`
 	Phase          string `json:"phase"`
 	SpecExists     bool   `json:"spec_exists"`
+	CardExists     bool   `json:"card_exists"`
 	InspectExists  bool   `json:"inspect_exists"`
 	PlanExists     bool   `json:"plan_exists"`
 	TasksExists    bool   `json:"tasks_exists"`
@@ -51,6 +52,7 @@ func fromFeatureState(state workflow.FeatureState) Result {
 		Slug:           state.Slug,
 		Phase:          state.Phase,
 		SpecExists:     state.SpecExists,
+		CardExists:     state.CardExists,
 		InspectExists:  state.InspectExists,
 		PlanExists:     state.PlanExists,
 		TasksExists:    state.TasksExists,

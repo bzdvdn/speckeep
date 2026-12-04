@@ -59,8 +59,8 @@ func TestFlatCommandTargetsGetCommandsAlongsideSkills(t *testing.T) {
 		if err != nil {
 			t.Fatalf("FilesForTarget(%q) returned error: %v", target, err)
 		}
-		want := flat.dir + "/spk-spec.md"
-		wantInvoke := flat.invokePrefix + "spk-spec"
+		want := flat.dir + "/spk-do.md"
+		wantInvoke := flat.invokePrefix + "spk-do"
 		var found bool
 		for _, f := range files {
 			if f.Path != want {
@@ -108,8 +108,8 @@ func TestOpenCodeIsSkillsOnly(t *testing.T) {
 
 	commands := DefaultCommands("sh")
 	legacy := LegacyOpenCodeCommandPaths(commands)
-	if len(legacy) != len(commands) {
-		t.Fatalf("expected %d legacy opencode command paths, got %d", len(commands), len(legacy))
+	if len(legacy) != len(AllCommands("sh")) {
+		t.Fatalf("expected %d legacy opencode command paths, got %d", len(AllCommands("sh")), len(legacy))
 	}
 	for _, p := range legacy {
 		if !strings.HasPrefix(p, ".opencode/commands/spk-") || !strings.HasSuffix(p, ".md") {
@@ -134,17 +134,19 @@ func TestReadinessReminderOnlyForReadyCheckPhases(t *testing.T) {
 		return ""
 	}
 
-	for phase := range readyCheckPhases {
-		if got := content(phase); !strings.Contains(got, "check-ready.sh "+phase) {
-			t.Fatalf("phase %q must advertise readiness", phase)
+	for _, cmd := range DefaultCommands("sh") {
+		if hasReadyCheck(cmd.Name) {
+			if got := content(cmd.Name); !strings.Contains(got, "check-ready.sh "+cmd.Name) {
+				t.Fatalf("phase %q must advertise readiness", cmd.Name)
+			}
+			continue
 		}
-	}
-	for _, phase := range []string{"handoff", "resume", "challenge", "scope", "glossary", "recap", "hotfix", "repo-map", "rollback"} {
-		if got := content(phase); strings.Contains(got, "check-ready.sh") {
-			t.Fatalf("phase %q has no readiness check and must not advertise one", phase)
+		got := content(cmd.Name)
+		if strings.Contains(got, "check-ready.sh") {
+			t.Fatalf("phase %q has no readiness check and must not advertise one", cmd.Name)
 		}
-		if got := content(phase); strings.Contains(got, "gate: speckeep check") {
-			t.Fatalf("phase %q has no readiness gate and must not advertise `speckeep check` as a gate", phase)
+		if strings.Contains(got, "gate: speckeep check") {
+			t.Fatalf("phase %q has no readiness gate and must not advertise `speckeep check` as a gate", cmd.Name)
 		}
 	}
 }
@@ -164,7 +166,7 @@ func TestPowerShellSkillsReferencePowerShellScripts(t *testing.T) {
 		}
 	}
 
-	for _, phase := range []string{"propose", "converge"} {
+	for _, phase := range []string{"do", "package", "constitution"} {
 		path := ".claude/skills/spk-" + phase + "/SKILL.md"
 		var content string
 		for _, f := range files {
@@ -189,7 +191,7 @@ func TestGeminiGetsTomlCommandsAlongsideSkills(t *testing.T) {
 	if err != nil {
 		t.Fatalf("FilesForTarget(gemini) returned error: %v", err)
 	}
-	want := ".gemini/commands/spk-spec.toml"
+	want := ".gemini/commands/spk-do.toml"
 	var found bool
 	for _, f := range files {
 		if f.Path != want {
@@ -221,9 +223,9 @@ func TestAmazonQSkillsMovedOffQDir(t *testing.T) {
 	}
 }
 
-func TestEveryTargetGetsCompositeSDDPack(t *testing.T) {
+func TestEveryTargetGetsSkillPack(t *testing.T) {
 	commands := DefaultCommands("sh")
-	wantFiles := len(commands) + 1 // root SKILL.md + one phase file per command
+	wantFiles := len(commands) // one top-level skill per core command
 
 	for _, target := range SupportedTargets() {
 		files, err := FilesForTarget(target, "en", "sh")
@@ -246,17 +248,8 @@ func TestEveryTargetGetsCompositeSDDPack(t *testing.T) {
 
 		base := targetSkillDirs[target]
 		flat, hasFlatDir := targetFlatCommandDirs[target]
-		rootSeen := false
 		for _, f := range files {
 			switch {
-			case f.Path == base+"/sdd/SKILL.md":
-				rootSeen = true
-				if !strings.Contains(f.Content, "speckeep check") {
-					t.Fatalf("root skill %s missing CLI gate guidance", f.Path)
-				}
-				if !strings.Contains(f.Content, "/spk-") {
-					t.Fatalf("root skill %s missing direct phase-skill invocation guidance", f.Path)
-				}
 			case strings.HasSuffix(f.Path, "/SKILL.md") && strings.Contains(f.Path, base+"/spk-"):
 				if f.Content == "" {
 					t.Fatalf("phase skill %s has no content", f.Path)
@@ -282,9 +275,6 @@ func TestEveryTargetGetsCompositeSDDPack(t *testing.T) {
 				}
 			}
 		}
-		if !rootSeen {
-			t.Fatalf("target %q missing root SKILL.md", target)
-		}
 	}
 }
 
@@ -298,25 +288,22 @@ func TestFiles(t *testing.T) {
 	// +1 for aider CONVENTIONS pointer; +len(commands) per target with a flat
 	// command dir (windsurf, cline, amazonq — Skills aren't slash-invocable
 	// there). OpenCode is skills-only, so it contributes no flat commands.
-	want := len(SupportedTargets())*(len(commands)+1) + 1 + len(targetFlatCommandDirs)*len(commands) + len(commands) // +len(commands) for gemini's TOML commands
+	want := len(SupportedTargets())*len(commands) + 1 + len(targetFlatCommandDirs)*len(commands) + len(commands) // +len(commands) for gemini's TOML commands
 	if len(files) != want {
 		t.Fatalf("expected %d generated files, got %d", want, len(files))
 	}
 
 	required := map[string]bool{
-		".claude/skills/sdd/SKILL.md":           false,
-		".claude/skills/spk-spec/SKILL.md":      false,
-		".claude/skills/spk-implement/SKILL.md": false,
-		".opencode/skills/spk-verify/SKILL.md":  false,
-		".cursor/skills/sdd/SKILL.md":           false,
-		".gemini/skills/spk-plan/SKILL.md":      false,
-		".amazonq/skills/spk-propose/SKILL.md":  false,
-		".github/skills/sdd/SKILL.md":           false,
-		".aider/CONVENTIONS.md":                 false,
-		".windsurf/workflows/spk-spec.md":       false,
-		".clinerules/workflows/spk-tasks.md":    false,
-		".amazonq/prompts/spk-verify.md":        false,
-		".gemini/commands/spk-plan.toml":        false,
+		".claude/skills/spk-do/SKILL.md":            false,
+		".claude/skills/spk-package/SKILL.md":       false,
+		".opencode/skills/spk-audit/SKILL.md":       false,
+		".gemini/skills/spk-grill/SKILL.md":         false,
+		".amazonq/skills/spk-constitution/SKILL.md": false,
+		".aider/CONVENTIONS.md":                     false,
+		".windsurf/workflows/spk-do.md":             false,
+		".clinerules/workflows/spk-package.md":      false,
+		".amazonq/prompts/spk-audit.md":             false,
+		".gemini/commands/spk-do.toml":              false,
 	}
 	for _, file := range files {
 		if _, ok := required[file.Path]; ok {
@@ -362,7 +349,7 @@ func TestAiderPointerReferencesSkillPack(t *testing.T) {
 	}
 	for _, f := range files {
 		if f.Path == ".aider/CONVENTIONS.md" {
-			if !strings.Contains(f.Content, ".aider/skills/sdd/SKILL.md") {
+			if !strings.Contains(f.Content, ".aider/skills/spk-do/SKILL.md") {
 				t.Fatalf("aider CONVENTIONS must point at the skill pack")
 			}
 			return
@@ -383,8 +370,8 @@ func TestEveryTargetHasASkillDir(t *testing.T) {
 }
 
 func TestLegacySkillPhasePathsCoverEveryTargetAndCommand(t *testing.T) {
-	commands := DefaultCommands("sh")
-	paths := LegacySkillPhasePaths(commands)
+	commands := AllCommands("sh")
+	paths := LegacySkillPhasePaths(DefaultCommands("sh"))
 
 	want := len(targetSkillDirs) * len(commands)
 	if len(paths) != want {

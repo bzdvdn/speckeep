@@ -1,0 +1,546 @@
+# CLI Reference
+
+## Install
+
+**npm is the recommended install path** — it ships the matching native binary for your OS/arch and avoids PATH surprises:
+
+```bash
+# Global install (current release: v1.4.1)
+npm install -g speckeep@1.4.1
+
+# Or run without a global install
+npx speckeep@1.4.1 init my-project --lang en --agents claude
+```
+
+Linux/macOS via the native installer:
+
+```bash
+VERSION=v1.4.1
+curl -fsSL "https://raw.githubusercontent.com/bzdvdn/speckeep/${VERSION}/scripts/install.sh" | bash -s -- --version "${VERSION}"
+```
+
+Windows (PowerShell):
+
+```powershell
+npm install -g speckeep@1.4.1
+
+# Native alternative
+$version="v1.4.1"
+$env:SPECKEEP_VERSION=$version
+powershell -ExecutionPolicy Bypass -c "iwr -useb https://raw.githubusercontent.com/bzdvdn/speckeep/$version/scripts/install.ps1 | iex"
+```
+
+To also add the native install directory to `PATH`:
+
+- Linux: add `--add-to-path` or set `SPECKEEP_ADD_TO_PATH=1`
+- Windows: set `$env:SPECKEEP_ADD_TO_PATH=1` or run the script with `-AddToPath`
+
+**Updates:** `speckeep self upgrade` upgrades a native install in place. If you installed via npm, use `npm install -g speckeep@latest` instead.
+
+## Upgrading
+
+`speckeep self upgrade` (or `npm install -g speckeep@latest`) replaces the binary only. Phase prompts, templates, and generated skills live inside the project, so run `speckeep refresh .` after upgrading — otherwise the project keeps the old behavior.
+
+This matters for **1.4.1**: `/spk-propose` changed (no `planned` lane, never writes `plan.md`, hard-signal escalation). A project initialized with 1.4.0 keeps the old prompt until refreshed. Verify with:
+
+```bash
+grep -n "Escalation (rare)" .speckeep/templates/prompts/propose.md
+```
+
+`refresh` overwrites managed templates, so back up any local prompt edits first.
+
+## Exit Codes
+
+SpecKeep uses two exit codes:
+
+| Code | Meaning |
+|---|---|
+| `0` | success; for a gate command, the check passed |
+| `1` | error, invalid usage, or a failed gate |
+
+Commands that work as CI gates:
+
+| Command | Exits `1` when |
+|---|---|
+| `speckeep check <slug>` | the feature is blocked (missing artifacts or failed readiness checks) |
+| `speckeep check --all` | any feature is blocked |
+| `speckeep guard` | any active feature is not closeable (not archive-ready) |
+| `speckeep converge <slug>` | gaps remain (open tasks, invalid `Proof:`, uncovered AC) |
+| `speckeep archive` / `speckeep finish` | preconditions fail (open tasks, missing `Proof:`, verify veto, dirty worktree, merge conflict) |
+
+Notes:
+
+- `speckeep doctor` reports problems but exits `0`; act on its findings, not on the exit code.
+- `speckeep self check` is read-only and exits `0`.
+- Every other command exits `1` only on an actual error or invalid usage.
+- With `--json`, gate commands keep the same exit codes and print the payload first, so CI can parse output and still rely on the status.
+
+## Commands
+
+### `speckeep init [path]`
+
+Initializes a SpecKeep workspace in the target project.
+
+Examples:
+
+```bash
+speckeep init
+speckeep init my-project --lang en --shell sh
+speckeep init my-project --lang en --shell sh --specs-root docs/specs
+speckeep init my-project --lang en --shell sh --specs-dir .speckeep/specifications --archive-dir .speckeep/artifacts/archive --constitution-file docs/constitution.md
+speckeep init my-project --docs-lang ru --agent-lang en --comments-lang en --shell powershell --agents claude --agents cursor
+```
+
+Important flags:
+
+- `--git` initializes a Git repository when true; default is enabled
+- `--lang` sets the base language; default is `en`
+- `--shell` selects the generated workflow script family; required: `sh` or `powershell`
+- `--specs-root` sets the specs root: `<root>/active` for features and `<root>/archived` for the archive (recommended for custom layouts)
+- `--specs-dir` overrides the **exact** active specs directory (advanced)
+- `--archive-dir` overrides the **exact** archive directory (advanced)
+- `--constitution-file` overrides the constitution file path (advanced)
+- `--docs-lang` sets the generated documentation language
+- `--agent-lang` sets the generated prompt and agent guidance language
+- `--comments-lang` records the preferred code comment language
+- `--agents` generates project-local agent command files
+
+### `speckeep refresh [path]`
+
+Refreshes only SpecKeep-managed generated artifacts in an existing project.
+
+This command updates:
+
+- `.speckeep/speckeep.yaml`
+- `.speckeep/templates/**`
+- `.speckeep/scripts/**`
+- project-local agent skill packs
+- the managed SpecKeep guidance block inside `AGENTS.md`
+
+This command does not update:
+
+- the constitution file (`project.constitution_file`, default: `CONSTITUTION.md`)
+- contents under `specs_dir/**` (but it can safely move the directory with `--specs-root` or exact `--specs-dir`)
+- contents under `specs_dir/<slug>/plan/**`
+- contents under `archive_dir/**` (but it can safely move the directory with `--specs-root` or exact `--archive-dir`)
+
+Lean artifact layout is now the default for generated guidance and readiness checks. Existing feature packages may still contain legacy `summary.md`, `spec.digest.md`, or `plan.digest.md`, but refresh no longer requires them and new workspaces do not depend on them.
+
+Examples:
+
+```bash
+speckeep refresh my-project
+speckeep refresh my-project --shell powershell --agents claude --dry-run
+speckeep refresh my-project --agent-lang ru --json
+```
+
+Important flags:
+
+- `--lang`, `--docs-lang`, `--agent-lang`, `--comments-lang` override the existing configured languages
+- `--shell` overrides the generated workflow script family
+- `--constitution-file` overrides the configured constitution file path (and safely moves the existing file when possible)
+- `--specs-root` sets `<root>/active` + `<root>/archived` and safely moves the existing directories when possible
+- `--specs-dir` overrides `paths.specs_dir` exactly (and safely moves the existing specs directory when possible)
+- `--archive-dir` overrides `paths.archive_dir` exactly (and safely moves the existing archive directory when possible)
+- `--agents` overrides enabled project-local agent targets
+- `--dry-run` reports pending managed changes without writing them
+- `--json` outputs the refresh result as JSON
+
+### `speckeep add-agent [path]`
+
+Adds one or more agent targets to an existing SpecKeep project.
+
+```bash
+speckeep add-agent my-project --agents claude --agents codex
+```
+
+### `speckeep list-agents [path]`
+
+Lists enabled agent targets from `.speckeep/speckeep.yaml`.
+
+### `speckeep remove-agent [path]`
+
+Disables one or more agent targets and removes their generated files.
+
+### `speckeep cleanup-agents [path]`
+
+Removes orphaned agent artifacts that no longer match enabled targets in config.
+
+## Migrating Existing Feature Packages
+
+If your active feature folders still contain `summary.md`, `spec.digest.md`, or `plan.digest.md`:
+
+- you can keep them temporarily; current prompts and checks ignore them by default
+- treat `tasks.md` as the main operational entrypoint for `implement` and `verify`
+- move the important recap material into `tasks.md` `## Implementation Context`
+- keep `.speckeep/constitution.summary.md` as the compact policy layer
+- run `speckeep refresh . --dry-run` first to preview managed guidance changes before normalizing older feature packages
+
+### Completed archives now require proof
+
+Since 1.4.1 a `completed` archive is strictly gated: no open tasks, a valid `Proof:` on every `[x]` task, and the verify policy. A `Proof:` that points to a missing file is rejected. If an older feature has no usable evidence, either add `Proof:` lines or park it with a non-completed status and a reason:
+
+```bash
+speckeep archive legacy-feature . --status deferred --reason "pre-1.4 work without proof"
+```
+
+### `speckeep doctor [path]`
+
+Checks workspace health.
+
+`doctor` reports:
+
+- `error` for missing required files or invalid config values
+- `warning` for orphaned agent artifacts still present on disk
+- `warning` for non-standard Git branch names
+- `ok` when the workspace is healthy
+
+Use `--json` for machine-readable output in automation and CI.
+
+### `speckeep dashboard [path]`
+
+Displays a visual dashboard of all active features in the project.
+
+The dashboard includes:
+
+- Feature slug
+- Current workflow phase
+- Implementation progress percentage
+- Status (READY/BLOCKED)
+- Current Git branch (with `!!` warning if there is a mismatch with the feature slug)
+
+Options:
+
+- `--all` — include archived features
+- `--archived` — show only archived features
+- `--json` — machine-readable output
+
+```bash
+speckeep dashboard
+speckeep dashboard --all
+speckeep dashboard --archived --json
+```
+
+### `speckeep feature <slug> [path]`
+
+Shows a detailed workflow view for one feature.
+
+The text view includes:
+
+- current phase and `ready_for`
+- inspect and verify status when reports exist
+- task progress when `tasks.md` exists
+- grouped workflow findings
+- a short `focus` hint for the next likely action
+
+Use `--json` to return structured state plus feature-local findings.
+
+### `speckeep feature repair <slug> [path]`
+
+Repairs safe feature-local SpecKeep issues.
+
+Current repair scope includes:
+
+- migrating flat spec artifacts (`specs/<slug>.md`) to the canonical directory layout (`specs/active/<slug>/spec.md`)
+- migrating plan artifacts from the old `plans/<slug>/` layout to `specs/active/<slug>/`
+
+Use `--dry-run` to preview changes and `--json` for structured output.
+
+### `speckeep status <slug> [path]`
+
+Compact state for one feature: current phase, `ready_for`, blocked flag, artifact presence, task counts, and the next slash command. This is the cheapest way to resume a session — `/spk-resume` is built on it.
+
+```bash
+speckeep status export-report
+speckeep status export-report --json
+```
+
+### `speckeep features [path]`
+
+Lists workflow status across all discovered features.
+
+The text view summarizes:
+
+- phase and `ready_for`
+- inspect and verify verdicts
+- task progress
+- grouped issue counts
+- artifact presence
+
+Use `--json` for machine-readable output.
+
+### `speckeep migrate [path]`
+
+Runs safe project-wide SpecKeep migrations.
+
+Current migration scope focuses on canonicalizing legacy inspect report paths across the project.
+
+### `speckeep list-specs [path]`
+
+Lists spec slugs from `specs_dir/` (default: `specs/active/`).
+
+### `speckeep show-spec <name> [path]`
+
+Prints one spec file by slug.
+
+### `speckeep check <slug> [path]`
+
+Shows feature readiness and the exact next action for one feature.
+
+Output includes artifact presence, inspect and verify verdict, task progress, the exact next slash command, and a compact structured-check summary when phase-specific readiness checks produce categorized findings.
+
+Use `--all` to check every feature in one table. Exits with code 1 when any feature is blocked.
+Use `--json` for machine-readable output suitable for CI, including `check_summary` and `check_findings` when available.
+
+```bash
+speckeep check export-report
+speckeep check export-report my-project --json
+speckeep check my-project --all
+speckeep check my-project --all --json
+```
+
+### `speckeep context <slug> [path]`
+
+Shows the estimated context budget for one feature: how many tokens each artifact contributes (constitution summary, spec, inspect, plan, tasks, data model, verify), the total, and a warning above 50k tokens. Use it to catch an oversized spec or an over-detailed plan before it costs tokens in every session.
+
+```bash
+speckeep context export-report
+speckeep context export-report --json
+```
+
+### `speckeep trace [slug] [path]`
+
+Parses `Proof:` entries from `tasks.md` to map completed tasks to implementation evidence. It does not scan source code.
+
+The `Proof:` line directly under each completed `[x]` task follows the format:
+- `Proof: <kind> <path> [<anchor>]`, where `kind` is `code|test|docs|chore`, `path` is a repo-root-relative path, and `anchor` is the owning function/test/type name (optional but recommended).
+- examples: `Proof: code src/handlers/export.go ExportHandler`, `Proof: test src/tests/export_test.go TestExportFlow`, `Proof: docs docs/export.md`.
+
+This command reports orphaned/duplicate/missing proof, missing files, and warns on missing anchors.
+
+Use `slug` to filter findings for a specific feature.
+Use `--tests` to show only `test`-kind proof entries.
+Use `--json` for machine-readable output.
+
+```bash
+speckeep trace
+speckeep trace export-report
+speckeep trace export-report --tests
+speckeep trace export-report my-project --json
+```
+
+### `speckeep trace <slug> --files [path]`
+
+Shows what a feature actually changed and maps every changed file to the tasks and `AC-*` that declared it via `Touches:`/`Proof:`.
+
+- works for an active feature (computed from git, including uncommitted tracked and untracked changes) and for an archived one (read from `changes.json`; committed history only)
+- reports files changed outside declared `Touches:` (`Unmapped`) and declared surfaces that were never changed (`Declared but not changed`)
+- excludes feature artifacts and common vendored directories
+- use `--json` for the full change set
+
+```bash
+speckeep trace export-report . --files
+speckeep trace export-report my-project --files --json
+```
+
+### `speckeep trace --file <path> [path]`
+
+Reverse lookup: which specs and tasks changed a file. Searches active features (git + `tasks.md`) and archived features (`changes.json`) and reports the task IDs, `AC-*` and change status.
+
+```bash
+speckeep trace --file src/handlers/export.go .
+speckeep trace --file src/handlers/export.go my-project --json
+```
+
+### `speckeep trace init <slug> [path]`
+
+Pins the commit a feature branched from in `<specs_dir>/<slug>/trace-meta.json`. This keeps change attribution correct after merges and deletions of the feature branch.
+
+- call it right after creating `feature/<slug>` (the spec/propose prompts do this)
+- default base is the merge-base with `main`/`master`; override with `--base <ref>`
+- idempotent: an existing pin is kept unless `--force` is passed
+
+```bash
+speckeep trace init export-report .
+```
+
+### `speckeep trace rebuild [slug] [path] --all`
+
+Backfills `changes.json` for archived snapshots created before change attribution existed. Uses the compact `snapshot.sha` pointer or the archived `trace-meta.json`; snapshots without a commit pointer are reported as skipped.
+
+```bash
+speckeep trace rebuild export-report .
+speckeep trace rebuild --all .
+```
+
+### `speckeep converge <slug> [path]`
+
+The cheap closing loop for "almost done" features: confirms every completed task carries a valid `Proof:` entry (existing file, resolvable anchor), every touched surface exists, and `AC-*` coverage holds.
+
+It is **lighter than verify** — no report file is produced. When gaps remain it lists them as structured findings and exits with code 1; the agent appends follow-up tasks (`## Converge Follow-ups` in `tasks.md`) and re-runs until `converged`, with a hard stop after 2 fix rounds.
+
+Use `--json` for machine-readable output. Exits with code 1 when the feature is not converged.
+
+```bash
+speckeep converge export-report
+speckeep converge export-report my-project --json
+```
+
+### `speckeep guard [path]`
+
+The deterministic CI gate for closing features: fails (exit 1) when at least one active feature is not archive-ready — open tasks, missing `Proof:`, blocked inspect/verify state, or a branch mismatch.
+
+Pass `--slug <slug>` to limit the check to one feature. Use `--json` for CI logs.
+
+```bash
+speckeep guard my-project
+speckeep guard my-project --slug export-report
+speckeep guard my-project --json
+```
+
+### `speckeep import <openspec|speckit> [path]`
+
+Migrates feature packages from another spec system into the current speckeep workspace.
+
+- **openspec**: reads `openspec/changes/<slug>/` and rebuilds `spec.md` (`RQ-*`/`AC-*` from `### Requirement:` and `#### Scenario:` blocks), `plan.md` from `design.md`, and copies `tasks.md` best-effort (with a note to regenerate via `/spk-tasks`).
+- **speckit**: reads `specs/<slug>/` and copies `spec.md` / `plan.md` / `tasks.md`.
+
+Existing speckeep feature directories are never overwritten — they are reported as skipped. Use `--json` for machine-readable output.
+
+```bash
+speckeep import openspec ./
+speckeep import speckit ./spec-kit-project
+speckeep import openspec . --json
+```
+
+### `speckeep risk <slug> [path]`
+
+Assesses feature risk from spec/tasks signals and recommends spec rigor — for example whether `/spk-inspect` or `/spk-plan` is worth running. Read-only heuristic, not a gate.
+
+### `speckeep explore [path]`
+
+Creates a lightweight exploration workspace for unstructured investigation before a spec exists. Flags: `--slug`, `--branch`, `--name`; the slug defaults to the current branch. Use it when requirements are unclear, then continue with `/spk-spec` or `/spk-propose`.
+
+### `speckeep schema`
+
+Shows the artifact dependency graph. With no flags it prints the current schema and phase order; `--show` accepts the same request explicitly.
+
+`--set <preset>` switches the project schema:
+
+- `default` — `constitution → spec → [inspect] → [plan] → tasks → implement → verify → archive`
+- `research-first` — the same with `research` before `tasks`
+- `lite` — `spec → [plan] → tasks → implement` (no inspect/verify)
+
+```bash
+speckeep schema
+speckeep schema --show
+speckeep schema --set research-first
+```
+
+### `speckeep self check` / `speckeep self upgrade`
+
+Manages the installed binary.
+
+- `speckeep self check`: reports the installed version vs the latest GitHub release (`--json` for machine output). Read-only — exits 0.
+- `speckeep self upgrade`: downloads the latest release archive, verifies its sha256 checksum against `sha256sum.txt`, and replaces the running binary in place. On Windows or when the install directory is not writable it prints a manual-install hint instead of failing silently.
+
+```bash
+speckeep self check
+speckeep self check --json
+speckeep self upgrade
+```
+
+### `speckeep demo [path]`
+
+Creates a demo workspace at the given path (default: `./speckeep-demo`).
+
+The workspace is pre-populated with an example feature (`export-report`) at the implement phase — spec, inspect report, plan, tasks, and data model are all present, and the first tasks are completed with `Proof:` entries. `speckeep check export-report .` is ready for `/spk-implement`, while `speckeep trace export-report .` and `--files` work in declared mode (the demo is not a git repository). Suggests `/spk-scope`, `/spk-challenge`, and `/spk-handoff` to try immediately.
+
+```bash
+speckeep demo
+speckeep demo ./my-demo --agents claude
+```
+
+Flags: `--agents <targets>` selects generated agent artifacts, `--shell sh|powershell` selects the script family.
+
+### `speckeep export <slug> [path]`
+
+Bundles all artifacts for one feature into a single markdown document.
+
+Reads and concatenates: spec, inspect report, plan, tasks, data model, research, challenge report, and verify report (skips missing files). Useful for sharing full feature context with a reviewer or a new agent session.
+
+Use `--output <file>` to write to a file instead of stdout.
+
+```bash
+speckeep export export-report
+speckeep export export-report my-project --output export-report-bundle.md
+```
+
+### `speckeep archive <slug> [path]`
+
+Moves a feature package into `<archive_dir>/<slug>/<YYYY-MM-DD>/` (default `specs/archived/`). Archive is the default close: it does not merge, commit, or push.
+
+Statuses:
+
+| Status | Gates |
+|---|---|
+| `completed` (default) | no open tasks, valid `Proof:` on every `[x]` task, verify policy satisfied; a `verify.md` with status other than `pass` vetoes |
+| `superseded`, `abandoned`, `rejected`, `deferred` | skip those gates; require an explicit `--reason` |
+
+Flags:
+
+- `--status <status>` — archive status (default `completed`)
+- `--reason "<text>"` — required for non-completed statuses
+- `--compact` — store `summary.md` + a git pointer (`snapshot.sha`) instead of copying artifacts
+- `--copy` — keep the originals in place (copy-only mode)
+- `--restore` — restore an archived feature instead of archiving
+- `--json` — machine-readable output
+
+```bash
+speckeep archive export-report .
+speckeep archive export-report . --status deferred --reason "waiting for API v2"
+speckeep archive export-report . --compact
+speckeep archive export-report . --restore
+```
+
+### `speckeep finish <slug> [path]`
+
+Local-merge close: archives the completed feature, commits the archive snapshot on the feature branch, merges the branch into the base branch with `--no-ff`, and deletes the local feature branch.
+
+Preconditions: archive-ready (`Proof:` on every `[x]` task, verify policy met), the feature/hotfix branch checked out, a clean worktree, and an existing **local** target branch (default: `main`, then `master`; override with `--into`, e.g. `--into dev`).
+
+Flags:
+
+- `--into <branch>` — target branch
+- `--branch <name>` — feature/hotfix branch (default: `feature/<slug>` or `hotfix/<slug>`)
+- `--keep-branch` — keep the local feature branch after merging
+- `--dry-run` — validate and print the plan without changing anything
+- `--json` — machine-readable output
+
+Never pushes and never deletes a remote branch. Use `speckeep archive` when merging via a pull request, or for deferred/abandoned features.
+
+```bash
+speckeep finish export-report .
+speckeep finish export-report . --into main
+speckeep finish export-report . --into dev
+speckeep finish export-report . --dry-run
+```
+
+### `speckeep list-archive [path]`
+
+Lists archived features from `archive_dir/` (default: `specs/archived/`).
+
+Shows one entry per slug (most recent snapshot) with status, archived date, and reason. Entries are sorted by date descending. Status values are color-coded: `completed` in green, `deferred` in yellow, `abandoned` and `rejected` in red.
+
+Flags:
+
+- `--status` — filter by archive status: `completed`, `superseded`, `abandoned`, `rejected`, `deferred`
+- `--since <YYYY-MM-DD>` — filter to archives on or after this date
+- `--json` — output as JSON for automation and CI
+
+```bash
+speckeep list-archive
+speckeep list-archive my-project --status deferred
+speckeep list-archive my-project --since 2026-01-01
+speckeep list-archive my-project --json
+```

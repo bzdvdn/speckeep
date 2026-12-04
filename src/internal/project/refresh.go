@@ -693,6 +693,7 @@ func removeOldPrefixAgentArtifacts(root, shell string, dryRun bool, result *Refr
 	commands := agents.DefaultCommands(shell)
 	oldPaths := append(agents.LegacyPrefixPaths(commands), agents.LegacyCommandWrapperPaths(commands)...)
 	oldPaths = append(oldPaths, agents.LegacySkillPhasePaths(commands)...)
+	oldPaths = append(oldPaths, agents.LegacySurfacePaths()...)
 	oldPaths = append(oldPaths, agents.LegacyOpenCodeCommandPaths(commands)...)
 	oldPaths = append(oldPaths, agents.LegacyAmazonQSkillPaths(commands)...)
 	oldPaths = append(oldPaths, agents.LegacyContinueSkillPaths(commands)...)
@@ -737,6 +738,7 @@ func removeDisabledAgentArtifacts(root string, enabled []string, dryRun bool, re
 		if err != nil {
 			return err
 		}
+		paths = append(paths, agents.LegacySurfacePathsForTarget(target)...)
 		for _, relPath := range paths {
 			fullPath := filepath.Join(root, filepath.FromSlash(relPath))
 			if _, err := os.Stat(fullPath); errors.Is(err, os.ErrNotExist) {

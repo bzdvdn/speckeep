@@ -2,39 +2,34 @@
 
 Загружайте этот файл только когда текущая фаза не назвала нужную команду. Промпты фаз лежат в `.speckeep/templates/prompts/`; каждый skill `/spk-<phase>` самодостаточен.
 
-Дефолт для новой фичи: `/spk-propose` → `/spk-implement`. `/spk-propose` пишет `spec.md` + `tasks.md` (плюс `data-model.md`/`contracts/*` при необходимости) и никогда `plan.md`. В `/spk-spec` — только по жёстким сигналам: несколько фич, ломающее изменение или миграция схемы, работа на другом сервисе; неуверенность остаётся в propose как `## Open Questions`. Plan — opt-in после spec.
+Дефолт для задачи — `/spk-do`: один `task.md`, один проход, proof и гейт. `/spk-package` — package-полоса для multi-surface/риска (spec + tasks + implement); `/spk-spec` остаётся внутренним reference для нескольких фич, ломающего изменения, миграции схемы или работы на другом сервисе. `plan.md` — opt-in.
 
 `Ready for` может содержать `(alt: ...)`; первая команда — основной/безопасный вариант.
 
 ## Фазы (с readiness-гейтом)
 
+- `/spk-do` — дефолт: одна задача → `task.md` (Goal/AC/tasks/proof), без spec/plan/tasks; package — только по жёсткому сигналу
+- `/spk-package` — package-полоса: multi-surface/риск → spec + tasks + implement; опционально `/spk-audit`
 - `/spk-constitution` — создать/обновить конституцию проекта
-- `/spk-propose` — полоса по умолчанию: идея → spec + tasks (+ data-model/contracts при необходимости), сразу к implement; `/spk-spec` — только по жёстким сигналам, без `plan.md`
-- `/spk-spec` — написать spec (branch-first)
-- `/spk-inspect` — опциональная глубокая проверка качества
-- `/spk-plan` — opt-in plan artifacts (только когда фиче нужен дизайн)
-- `/spk-tasks` — написать tasks
-- `/spk-implement` — реализовать задачи
-- `/spk-verify` — проверить tasks/AC (по умолчанию опциональный аудит)
-- `/spk-converge` — быстрый цикл закрытия: повторная проверка задач/proof, добавление follow-up задач, повтор до сходимости
 
 Перед гейтируемой фазой запустите `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>`. У вспомогательных команд readiness-гейта нет.
 
-## Вспомогательные команды (без readiness-гейта)
+## Аудит (опционально, без readiness-гейта)
+
+- `/spk-audit` — один независимый аудит: `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`. Это единственный audit-скилл; `inspect`/`verify`/`converge`/`challenge`/`scope` — prompt references, а не generated commands.
+
+## Package internals (prompt references, не generated skills)
+
+- `prompts/propose.md`, `spec.md`, `plan.md`, `tasks.md`, `implement.md` используются `/spk-package` как внутренние reference. Вызывай `/spk-package`, а не эти имена.
+
+## Вспомогательные скиллы (без readiness-гейта)
 
 - `/spk-repo-map` — обновить `REPOSITORY_MAP.md` (триггеры: см. `.speckeep/templates/prompts/repo-map.md`)
 - `/spk-module-context <path>` — записать/обновить `<path>/CONTEXT.md`
 - `/spk-glossary` — создать/обновить `.speckeep/glossary.md`
-- `/spk-grill` — опциональное pre-spec интервью: раскрыть design tree до spec
-- `/spk-research` — опциональное техническое research: cited `research.md`
-- `/spk-diagnose` — опциональный bug-цикл: reproduce → minimize → hypothesize → fix → regression
-- `/spk-challenge` — адверсариальная проверка spec/plan
-- `/spk-scope` — быстрая проверка границ фичи
-- `/spk-handoff` — handoff-документ сессии по одной фиче
-- `/spk-resume` — минимальное возобновление в сессии: пакет состояния + следующая задача (без артефакта)
-- `/spk-recap` — обзор проекта: активные фичи, фаза, следующий шаг
-- `/spk-rollback` — откат выполненных задач
-- `/spk-hotfix` — экстренное исправление вне цепочки фаз (≤ 3 файлов, без перепланирования)
+- `/spk-grill` — опциональный pre-flight: раскрыть design tree и рекомендовать `do` или `package`
+
+`research`, `diagnose` и `hotfix` — режимы `/spk-do` (их prompt-файлы остаются как reference). `handoff`, `resume`, `recap`, `rollback` — prompt/CLI references, а не generated slash skills.
 
 ## Закрытие (только CLI)
 

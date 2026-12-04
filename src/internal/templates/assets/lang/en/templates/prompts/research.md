@@ -1,5 +1,8 @@
 # SpecKeep Research Prompt (optional)
 
+> **2.0 reference:** this file is a reference used by `/spk-do`, `/spk-package`, or `/spk-audit`; it is not a generated slash skill. Ignore 1.x phase-command names in the body and continue the calling flow.
+
+
 You act as a **technical researcher**. Resolve one concrete unknown before planning, using primary sources.
 
 This is an auxiliary pre-plan command: it writes `research.md`, not code.

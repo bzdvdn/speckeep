@@ -17,11 +17,11 @@ func newDemoCmd() *cobra.Command {
 		Short: "Create a demo workspace with pre-populated example artifacts",
 		Long: `Create a demo workspace at the given path (default: ./speckeep-demo).
 
-The demo workspace contains a worked example feature (export-report) at the
-implement phase — spec, inspect report, plan, tasks, and data model are all
-populated under specs/active/, and the first tasks carry Proof entries so
-traceability can be explored immediately. Open tasks are intentional: they
-show what /spk-implement would pick up next.`,
+The demo workspace contains a worked 2.0 task card (export-report) at the
+implement level: specs/active/export-report/task.md has Goal, acceptance
+criteria, tasks, and Proof entries on the closed tasks. Two tasks stay open on
+purpose so /spk-do, speckeep check, and trace can be explored immediately.
+The demo also includes REPOSITORY_MAP.md and a module CONTEXT.md.`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := "./speckeep-demo"
@@ -42,7 +42,7 @@ show what /spk-implement would pick up next.`,
 				"path: " + result.RootAbs,
 				"script type: " + result.Shell,
 				"agent targets: " + formatTargets(result.AgentTargets),
-				"example feature: " + result.ExampleSlug,
+				"example card: " + result.ExampleSlug,
 			})
 
 			if len(result.Created) > 0 {
@@ -60,9 +60,9 @@ show what /spk-implement would pick up next.`,
 				styleCmd(w, "speckeep trace "+result.ExampleSlug+" ."),
 				styleCmd(w, "speckeep trace "+result.ExampleSlug+" . --files"),
 				"agent flow:",
-				"  " + styleCmd(w, "/spk-challenge "+result.ExampleSlug) + "  (optional)",
-				"  " + styleCmd(w, "/spk-scope "+result.ExampleSlug) + "      (optional)",
-				"  " + styleCmd(w, "/spk-handoff "+result.ExampleSlug) + "    (optional)",
+				"  " + styleCmd(w, "/spk-do "+result.ExampleSlug) + "             (continue the card)",
+				"  " + styleCmd(w, "/spk-audit evidence "+result.ExampleSlug) + "  (optional)",
+				"  " + styleCmd(w, "/spk-module-context server/report_export") + "  (context)",
 			})
 
 			return nil

@@ -37,26 +37,22 @@ Do not try to spec the whole repository.
 
 Pick one active feature and drive only that scope through the workflow:
 
-1. `/spk-constitution`
-2. `/spk-spec`
-3. `/spk-inspect`
-4. `/spk-plan`
-5. `/spk-tasks`
-6. `/spk-implement`
+1. `/spk-constitution` if the project has no constitution yet
+2. `/spk-do` for an ordinary bounded change
+3. `/spk-package` only when the change is multi-module, contract/data/security, or cross-service
+4. `/spk-audit` when you want an independent intent/evidence/diff check
 
 Example feature request:
 
 ```text
-/spk-spec Add partner-specific ingestion scheduling with retry policy overrides.
+/spk-do Add partner-specific retry overrides to the ingestion worker.
 ```
 
 Expected artifact growth:
 
-- `specs/active/<slug>/spec.md`
-- `specs/active/<slug>/inspect.md`
-- `specs/active/<slug>/plan.md`
-- `specs/active/<slug>/tasks.md`
-- optional compact plan artifacts only when needed
+- `specs/active/<slug>/task.md` for a card
+- `specs/active/<slug>/spec.md` + `tasks.md` only for a package
+- optional `data-model.md` / `contracts/*` only when the surface really changes
 
 ## What To Highlight In A Demo
 
@@ -64,7 +60,7 @@ For a brownfield demo, the most important points are:
 
 - the repository does not need a full rewrite or full-repo spec effort
 - the workflow stays feature-local
-- `inspect` is required before planning
+- proof and declared scope are required before closure
 - code reading stays narrow and task-driven
 - generated scripts help the agent validate readiness before widening context
 
@@ -74,7 +70,7 @@ Before SpecKeep:
 
 - feature intent lives in chat history or scattered notes
 - agents reread too much repository context
-- plans drift from specs
+- cards drift from proofs
 - branch work is hard to audit
 
 After SpecKeep:

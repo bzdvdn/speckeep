@@ -337,6 +337,23 @@ func Check(ctx context.Context, root string) (Result, error) {
 		}
 	}
 
+	legacySurfacePaths := agents.LegacySurfacePaths()
+	legacySurfaceSeen := make(map[string]struct{})
+	for _, relPath := range legacySurfacePaths {
+		normalized := filepath.FromSlash(relPath)
+		if _, seen := legacySurfaceSeen[normalized]; seen {
+			continue
+		}
+		legacySurfaceSeen[normalized] = struct{}{}
+		fullPath := filepath.Join(root, normalized)
+		if _, err := os.Stat(fullPath); err == nil {
+			findings = append(findings, Finding{
+				Level:   "warning",
+				Message: fmt.Sprintf("legacy 1.x phase skill is no longer part of the 2.0 surface; run `speckeep refresh .` to remove it: %s", fullPath),
+			})
+		}
+	}
+
 	legacyOpenCodePaths := agents.LegacyOpenCodeCommandPaths(agents.DefaultCommands(shell))
 	legacyOpenCodeSeen := make(map[string]struct{})
 	for _, relPath := range legacyOpenCodePaths {
@@ -556,6 +573,11 @@ func traceabilityChecks(ctx context.Context, root string) ([]Finding, error) {
 		}
 		specPath, _ := featurepaths.ResolveSpec(specsDir, slug)
 		specContent, _ := os.ReadFile(specPath)
+		if cardPath, ok := featurepaths.ResolveTaskCard(specsDir, slug); ok {
+			if cardContent, readErr := os.ReadFile(cardPath); readErr == nil {
+				specContent = cardContent
+			}
+		}
 
 		for _, entry := range grouped[slug] {
 			name := slug + "#" + entry.TaskID

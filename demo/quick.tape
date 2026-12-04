@@ -1,4 +1,4 @@
-# Quick SpecKeep terminal demo
+# Quick SpecKeep 2.0 terminal demo
 
 Output demo/speckeep-demo.gif
 
@@ -18,24 +18,27 @@ Set TypingSpeed 40ms
 Type "rm -rf demo/_work && mkdir -p demo/_work && cd demo/_work" Enter
 Sleep 700ms
 
-# Initialize a fresh SpecKeep workspace in an empty repo
-Type "../../bin/speckeep init . --lang en --shell sh --agents codex --agents claude --agents cursor" Enter
-Sleep 1200ms
+# Create the 2.0 demo: one task card + repository map + module context
+Type "../../bin/speckeep demo . --agents claude" Enter
+Sleep 1500ms
 
 Type "ls" Enter
-Sleep 400ms
+Sleep 500ms
 
-Type "ls -la .speckeep | sed -n '1,120p'" Enter
-Sleep 700ms
+Type "ls .claude/skills" Enter
+Sleep 500ms
 
-Type "sed -n '1,120p' AGENTS.md" Enter
+Type "sed -n '1,80p' specs/active/export-report/task.md" Enter
+Sleep 1200ms
+
+# Explore the card through the deterministic CLI
+Type "../../bin/speckeep check export-report ." Enter
 Sleep 900ms
 
-# Show health checks and a dry-run refresh
+Type "../../bin/speckeep trace export-report ." Enter
+Sleep 900ms
+
 Type "../../bin/speckeep doctor ." Enter
 Sleep 900ms
-
-Type "../../bin/speckeep refresh . --dry-run" Enter
-Sleep 1200ms
 
 Sleep 2s

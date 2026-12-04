@@ -50,6 +50,22 @@ const ruSidebar = [
   },
 ]
 
+const enV1Sidebar = enSidebar.map((group) => ({
+  ...group,
+  items: group.items.map((item) => ({
+    ...item,
+    link: item.link.replace(/^\/en\//, "/v1/en/"),
+  })),
+}))
+
+const ruV1Sidebar = ruSidebar.map((group) => ({
+  ...group,
+  items: group.items.map((item) => ({
+    ...item,
+    link: item.link.replace(/^\/ru\//, "/v1/ru/"),
+  })),
+}))
+
 export default defineConfig({
   base: "/speckeep/",
   title: "speckeep",
@@ -80,9 +96,19 @@ export default defineConfig({
           { text: "CLI", link: "/en/cli" },
           { text: "Examples", link: "/en/examples" },
           { text: "Agents", link: "/en/agents" },
+          {
+            text: "Version",
+            items: [
+              { text: "2.x (current)", link: "/en/" },
+              { text: "1.x (legacy)", link: "/v1/en/" },
+            ],
+          },
           { text: "GitHub", link: repo },
         ],
-        sidebar: enSidebar,
+        sidebar: {
+          "/en/": enSidebar,
+          "/v1/en/": enV1Sidebar,
+        },
         outline: { label: "On this page" },
         editLink: { pattern: `${repo}/edit/master/docs/:path`, text: "Edit this page on GitHub" },
       },
@@ -97,9 +123,19 @@ export default defineConfig({
           { text: "CLI", link: "/ru/cli" },
           { text: "Примеры", link: "/ru/examples" },
           { text: "Агенты", link: "/ru/agents" },
+          {
+            text: "Версия",
+            items: [
+              { text: "2.x (текущая)", link: "/ru/" },
+              { text: "1.x (legacy)", link: "/v1/ru/" },
+            ],
+          },
           { text: "GitHub", link: repo },
         ],
-        sidebar: ruSidebar,
+        sidebar: {
+          "/ru/": ruSidebar,
+          "/v1/ru/": ruV1Sidebar,
+        },
         outline: { label: "На этой странице" },
         editLink: { pattern: `${repo}/edit/master/docs/:path`, text: "Изменить страницу на GitHub" },
       },

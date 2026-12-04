@@ -53,6 +53,13 @@ func Tasks(specsDir, slug string) string {
 	return filepath.Join(SpecDir(specsDir, slug), "tasks.md")
 }
 
+// TaskCard is the one-file task artifact used by the one-pass /spk-do lane.
+// It carries Goal, acceptance criteria, tasks, and proofs without a separate
+// spec.md/plan.md/tasks.md package.
+func TaskCard(specsDir, slug string) string {
+	return filepath.Join(SpecDir(specsDir, slug), "task.md")
+}
+
 func DataModel(specsDir, slug string) string {
 	return filepath.Join(SpecDir(specsDir, slug), "data-model.md")
 }
@@ -139,7 +146,25 @@ func ResolvePlan(specsDir, slug string) (string, bool) {
 }
 
 func ResolveTasks(specsDir, slug string) (string, bool) {
+	if path, legacy := ResolveTasksOnly(specsDir, slug); fileExists(path) {
+		return path, legacy
+	}
+	if fileExists(TaskCard(specsDir, slug)) {
+		return TaskCard(specsDir, slug), false
+	}
+	return Tasks(specsDir, slug), false
+}
+
+// ResolveTasksOnly resolves the package task list without falling back to a
+// one-file task card. State uses it so CardExists and TasksExists stay
+// distinct.
+func ResolveTasksOnly(specsDir, slug string) (string, bool) {
 	return resolve(Tasks(specsDir, slug), LegacyTasks(specsDir, slug))
+}
+
+func ResolveTaskCard(specsDir, slug string) (string, bool) {
+	path := TaskCard(specsDir, slug)
+	return path, fileExists(path)
 }
 
 func ResolveDataModel(specsDir, slug string) (string, bool) {
@@ -175,7 +200,8 @@ func ListSpecSlugs(specsDir string) ([]string, error) {
 	for _, entry := range entries {
 		switch {
 		case entry.IsDir():
-			if fileExists(filepath.Join(specsDir, entry.Name(), "spec.md")) {
+			if fileExists(filepath.Join(specsDir, entry.Name(), "spec.md")) ||
+				fileExists(filepath.Join(specsDir, entry.Name(), "task.md")) {
 				slugSet[entry.Name()] = struct{}{}
 			}
 		default:

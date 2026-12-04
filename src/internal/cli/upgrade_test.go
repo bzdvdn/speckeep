@@ -26,6 +26,8 @@ func TestUpgradeFromLegacyLayout(t *testing.T) {
 		".opencode/commands/spk-spec.md",
 		".opencode/commands/spk-plan.md",
 		".claude/skills/sdd/phases/spec.md",
+		".claude/skills/spk-spec/SKILL.md",
+		".opencode/skills/spk-verify/SKILL.md",
 	}
 	for _, relPath := range legacyFiles {
 		full := filepath.Join(root, filepath.FromSlash(relPath))
@@ -64,9 +66,9 @@ func TestUpgradeFromLegacyLayout(t *testing.T) {
 	}
 
 	for _, relPath := range []string{
-		".claude/skills/spk-spec/SKILL.md",
-		".claude/skills/spk-plan/SKILL.md",
-		".opencode/skills/spk-spec/SKILL.md",
+		".claude/skills/spk-do/SKILL.md",
+		".claude/skills/spk-package/SKILL.md",
+		".opencode/skills/spk-audit/SKILL.md",
 	} {
 		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(relPath))); err != nil {
 			t.Fatalf("expected new artifact %s after refresh: %v", relPath, err)

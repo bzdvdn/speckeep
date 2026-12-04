@@ -10,17 +10,19 @@ SpecKeep должен и дальше занимать позицию между
 - легче, чем spec-kit
 - лучше приспособлен для agent-first workflow на реальных кодовых базах
 
-## Текущее состояние — v1.4.1
+## Текущее состояние — разработка 2.0
 
-Что уже есть:
+Что уже есть в срезе 2.0:
 
-- цепочка фаз: `constitution → spec → [inspect] → [plan] → tasks → implement → verify → archive`, `verify` по умолчанию опционален
-- быстрые полосы: `/spk-propose` (spec + tasks за проход, `data-model.md`/contracts при необходимости, без `plan.md`, эскалация только по жёстким сигналам) и `/spk-converge` (дешёвый цикл закрытия)
-- опциональные команды: grill, research, diagnose, hotfix, challenge, scope, resume, handoff, recap, rollback
-- двухосевой verify: AC evidence плюс ограниченное ревью diff (только затронутые файлы, ≤10 находок, гейт только по `blocker`)
-- status-aware archive: `completed` требует закрытых задач, `Proof:` и verify-policy; паркующие статусы требуют причину
+- дефолтная полоса: `/spk-do` → один `task.md` (Goal/AC/tasks/proof) и один проход; package — эскалация
+- package-полоса: `/spk-package` → spec + tasks + implement, где `propose`/`spec`/`plan`/`tasks`/`implement` — внутренние reference
+- audit: `/spk-audit` покрывает `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`; старые phase-скиллы остаются legacy-алиасами для миграции
+- pre-flight: `grill` раскрывает design tree и рекомендует `do` или `package`
+- контекст: `repo-map`, `module-context`, `constitution`, `glossary` остаются first-class
+- существующая диагностика: hotfix, diagnose, research, resume, handoff, recap, rollback доступны
+- archive: `completed` требует закрытых задач, `Proof:` и verify-policy; паркующие статусы требуют причину
 - закрытие: `archive` для PR/ручного merge и `finish` для локального `--no-ff` merge (без push и удаления remote-веток)
-- токен-футпринт: ~5.3 KB EN / ~6.9 KB RU always-on; `speckeep context <slug>` показывает стоимость артефактов
+- токен-футпринт: `speckeep context <slug>` показывает стоимость артефактов
 
 Итерации ниже описывают направление, а не контракт; фактическое поведение фиксируется в `CHANGELOG.md`.
 

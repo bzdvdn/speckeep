@@ -415,11 +415,11 @@ speckeep import openspec . --json
 
 ### `speckeep risk <slug> [path]`
 
-Assesses feature risk from spec/tasks signals and recommends spec rigor — for example whether `/spk-inspect` or `/spk-plan` is worth running. Read-only heuristic, not a gate.
+Assesses feature risk from spec/tasks signals and recommends rigor — for example whether `/spk-audit` or `/spk-package` is worth using. Read-only heuristic, not a gate.
 
 ### `speckeep explore [path]`
 
-Creates a lightweight exploration workspace for unstructured investigation before a spec exists. Flags: `--slug`, `--branch`, `--name`; the slug defaults to the current branch. Use it when requirements are unclear, then continue with `/spk-spec` or `/spk-propose`.
+Creates a lightweight exploration workspace for unstructured investigation before a pack exists. Flags: `--slug`, `--branch`, `--name`; the slug defaults to the current branch. Use it when requirements are unclear, then continue with `/spk-grill` or `/spk-package`.
 
 ### `speckeep schema`
 

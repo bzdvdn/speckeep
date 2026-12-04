@@ -18,6 +18,9 @@ func CheckVerifyReady(ctx context.Context, cfg config.Config, root, slug string)
 	}
 	result := CheckResult{}
 	specDisplay, specAbs := resolveSpecDisplayPath(root, cfg.Paths.SpecsDir, slug)
+	if cardExists(root, cfg.Paths.SpecsDir, slug) && !fileExists(specAbs) {
+		return CheckCardReady(ctx, cfg, root, slug, true)
+	}
 	tasksDisplay, tasksAbs := resolveTasksDisplayPath(root, cfg.Paths.SpecsDir, slug)
 	reportTemplateDisplay := joinDisplay(cfg.Paths.TemplatesDir, cfg.Templates.VerifyReport)
 	promptDisplay := joinDisplay(cfg.Paths.TemplatesDir, cfg.Templates.VerifyPrompt)
@@ -146,10 +149,12 @@ func VerifyTaskState(ctx context.Context, cfg config.Config, root, slug string) 
 		return result, summary, nil
 	}
 	if summary.CoverageLines == 0 {
-		result.AddWarn(fmt.Sprintf("no AC-to-task coverage lines found in %s", tasksDisplay))
+		result.AddStructuredWarn("coverage_lines_missing", CategoryTraceability, tasksDisplay,
+			fmt.Sprintf("no AC-to-task coverage lines found in %s", tasksDisplay))
 	}
 	if summary.Open > 0 {
-		result.AddWarn(fmt.Sprintf("open tasks remain in %s", tasksDisplay))
+		result.AddStructuredWarn("open_tasks_remain", CategoryReadiness, tasksDisplay,
+			fmt.Sprintf("open tasks remain in %s", tasksDisplay))
 		return result, summary, nil
 	}
 	result.AddOK(fmt.Sprintf("all tasks are marked complete in %s", tasksDisplay))

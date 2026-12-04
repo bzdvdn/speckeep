@@ -12,7 +12,7 @@ import (
 
 func expectedPathsForTarget(target string, commands []CommandDefinition) []string {
 	base := targetSkillDirs[target]
-	paths := []string{base + "/sdd/SKILL.md"}
+	paths := []string{}
 	for _, cmd := range commands {
 		paths = append(paths, base+"/spk-"+cmd.Name+"/SKILL.md")
 	}
@@ -137,17 +137,6 @@ func TestAgentArtifactMatrix(t *testing.T) {
 				}
 
 				base := targetSkillDirs[target]
-				root := byPath[base+"/sdd/SKILL.md"]
-				if frontmatterName(root) != "sdd" {
-					t.Fatalf("%s: root skill name=%q, want sdd", name, frontmatterName(root))
-				}
-				if !strings.Contains(root, checkReadyScript(shell)) {
-					t.Fatalf("%s: root skill must reference %s", name, checkReadyScript(shell))
-				}
-				if target == "opencode" && !strings.Contains(root, "Вспомогательные") && !strings.Contains(root, "Auxiliary") {
-					t.Fatalf("%s: root skill must separate auxiliary commands", name)
-				}
-
 				for _, cmd := range commands {
 					path := base + "/spk-" + cmd.Name + "/SKILL.md"
 					content := byPath[path]
@@ -184,7 +173,6 @@ func TestAgentArtifactMatrix(t *testing.T) {
 // stays a router, and each phase skill may add only a small scaffolding on top
 // of its inlined prompt body (frontmatter, readiness line, source pointer).
 func TestSkillFootprintBudgets(t *testing.T) {
-	const rootBudget = 1750
 	const scaffoldingBudget = 700
 
 	for _, lang := range []string{"en", "ru"} {
@@ -195,14 +183,6 @@ func TestSkillFootprintBudgets(t *testing.T) {
 		byPath := make(map[string]string, len(files))
 		for _, f := range files {
 			byPath[f.Path] = f.Content
-		}
-
-		root := byPath[".claude/skills/sdd/SKILL.md"]
-		if root == "" {
-			t.Fatalf("%s: root sdd skill missing", lang)
-		}
-		if len(root) > rootBudget {
-			t.Errorf("%s root sdd skill is %d bytes, over budget %d — keep it a router", lang, len(root), rootBudget)
 		}
 
 		for _, cmd := range DefaultCommands("sh") {
@@ -222,58 +202,57 @@ func TestSkillFootprintBudgets(t *testing.T) {
 	}
 }
 
-// TestRouterSendsDesignHeavyToSpec keeps the sdd router aligned with the
-// propose/spec split: design-heavy ideas go through /spk-spec, not straight to
-// /spk-plan.
-func TestRouterSendsDesignHeavyToSpec(t *testing.T) {
+// TestSurfaceHasNoRootRouter guards the 2.0 surface: there is no composite
+// sdd router; do is the default entry and each skill is independent.
+func TestSurfaceHasNoRootRouter(t *testing.T) {
 	for _, lang := range []string{"en", "ru"} {
 		files, err := FilesForTarget("claude", lang, "sh")
 		if err != nil {
 			t.Fatalf("%s: FilesForTarget returned error: %v", lang, err)
 		}
-		var root string
 		for _, f := range files {
-			if f.Path == ".claude/skills/sdd/SKILL.md" {
-				root = f.Content
-				break
+			if strings.Contains(f.Path, "/sdd/") {
+				t.Fatalf("%s: sdd router must not be generated, got %s", lang, f.Path)
 			}
-		}
-		if root == "" {
-			t.Fatalf("%s: root sdd skill missing", lang)
-		}
-		needles := map[string][]string{
-			"en": {"breaking", "/spk-spec", "small/medium"},
-			"ru": {"ломающее", "/spk-spec", "маленькая/средняя"},
-		}
-		for _, needle := range needles[lang] {
-			if !strings.Contains(root, needle) {
-				t.Errorf("%s: sdd router must send design-heavy ideas to /spk-spec (%q missing)", lang, needle)
-			}
-		}
-		banned := map[string]string{"en": "design → plan", "ru": "дизайн → plan"}
-		if strings.Contains(root, banned[lang]) {
-			t.Errorf("%s: sdd router still routes design straight to plan (%q)", lang, banned[lang])
 		}
 	}
 }
 
-// TestProposeMarkedAsDefaultEntry keeps the propose command description aligned
-// with the routing rule: agents pick propose for a new feature from this text.
-func TestProposeMarkedAsDefaultEntry(t *testing.T) {
-	var propose *CommandDefinition
+// TestSurfaceKeepsCoreAndContextSkills locks the 2.0 surface: do/package/audit
+// are the flow, grill is pre-flight, and context/governance stay first-class.
+func TestSurfaceKeepsCoreAndContextSkills(t *testing.T) {
+	commands := DefaultCommands("sh")
+	names := make(map[string]bool, len(commands))
+	for _, cmd := range commands {
+		names[cmd.Name] = true
+	}
+	for _, want := range []string{
+		"do", "package", "audit", "grill",
+		"repo-map", "module-context", "constitution", "glossary",
+	} {
+		if !names[want] {
+			t.Errorf("2.0 surface is missing %q", want)
+		}
+	}
+}
+
+// TestDoMarkedAsDefaultEntry keeps the do command description aligned with the
+// routing rule: agents pick the one-pass card for ordinary tasks.
+func TestDoMarkedAsDefaultEntry(t *testing.T) {
+	var do *CommandDefinition
 	for i := range DefaultCommands("sh") {
 		cmd := DefaultCommands("sh")[i]
-		if cmd.Name == "propose" {
-			propose = &cmd
+		if cmd.Name == "do" {
+			do = &cmd
 			break
 		}
 	}
-	if propose == nil {
-		t.Fatal("propose command not found")
+	if do == nil {
+		t.Fatal("do command not found")
 	}
-	for _, want := range []string{"Recommended default", "spec + tasks"} {
-		if !strings.Contains(propose.Description, want) {
-			t.Errorf("propose description %q missing %q", propose.Description, want)
+	for _, want := range []string{"Default one-pass", "task card"} {
+		if !strings.Contains(do.Description, want) {
+			t.Errorf("do description %q missing %q", do.Description, want)
 		}
 	}
 
@@ -282,12 +261,12 @@ func TestProposeMarkedAsDefaultEntry(t *testing.T) {
 		t.Fatalf("FilesForTarget returned error: %v", err)
 	}
 	for _, f := range files {
-		if f.Path == ".claude/skills/spk-propose/SKILL.md" {
-			if !strings.Contains(f.Content, "Recommended default") {
-				t.Errorf("generated spk-propose skill must advertise the default entry in its frontmatter")
+		if f.Path == ".claude/skills/spk-do/SKILL.md" {
+			if !strings.Contains(f.Content, "Default one-pass") {
+				t.Errorf("generated spk-do skill must advertise the default entry in its frontmatter")
 			}
 			return
 		}
 	}
-	t.Fatal("generated spk-propose skill not found")
+	t.Fatal("generated spk-do skill not found")
 }

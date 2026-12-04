@@ -125,6 +125,7 @@ func calculateContextBudget(root, slug string, state workflow.FeatureState, cfg 
 	draftspecDir, _ := cfg.DraftspecDir(root)
 
 	specPath, _ := featurepaths.ResolveSpec(specsDir, slug)
+	cardPath := featurepaths.TaskCard(specsDir, slug)
 	inspectPath, _ := featurepaths.ResolveInspect(specsDir, slug)
 	planPath, _ := featurepaths.ResolvePlan(specsDir, slug)
 	tasksPath, _ := featurepaths.ResolveTasks(specsDir, slug)
@@ -146,6 +147,13 @@ func calculateContextBudget(root, slug string, state workflow.FeatureState, cfg 
 				Exists:          state.SpecExists,
 				EstimatedTokens: estimateTokens(specPath),
 				Description:     "Feature requirements and acceptance criteria",
+			},
+			{
+				Name:            "Task Card",
+				Path:            relPath(root, cardPath),
+				Exists:          state.CardExists,
+				EstimatedTokens: estimateTokens(cardPath),
+				Description:     "One-pass task card: goal, acceptance, tasks, proof",
 			},
 			{
 				Name:            "Inspect Report",

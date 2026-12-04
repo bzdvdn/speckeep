@@ -48,7 +48,13 @@ speckeep dashboard ./my-demo
 speckeep init my-project --lang en --shell sh --agents claude
 ```
 
-That's it. You now have a project with constitution, spec, plan, tasks, inspect report, and data model — plus agent prompt files and `AGENTS.md`.
+That's it. You now have a project with the constitution, `task.md`/`spec.md`/`tasks.md` templates, agent prompt files, and `AGENTS.md`. In the agent, an ordinary task starts with:
+
+```
+/spk-do "add --json to export"
+```
+
+That is one pass and one `task.md` (Goal/AC/tasks/proof). The full `spec` + `tasks` package is only an escalation for large/risky work.
 
 ---
 
@@ -62,10 +68,10 @@ speckeep solves this with **discipline per token** — minimal file-based struct
 - **Tasks** with surface maps and phase grouping — agents execute in order, one phase at a time
 - **Traceability** (`Proof:` entries in `tasks.md`) — prove that every requirement is implemented and tested
 - **19 agent adapters** — Claude Code, Codex, Cursor, Copilot, OpenCode, aider, Amazon Q, Gemini, Jules, Cline, Devin, Goose, Refact, Windsurf, and more ([maintenance tiers](docs/en/agents.md#maintenance-tiers)) — Continue.dev support was dropped after reports the product was discontinued
-- **Fast closing loop** (`/spk-converge`) — turn implementation gaps into follow-up tasks and iterate until converged
+- **Independent audit** (`/spk-audit`) — one skill for intent, evidence, diff, loop, and scope; optional report
 - **CI gate** (`speckeep guard`) — machine-verifiable "is every feature closeable now?"
-- **Express lane** — tiny/low-risk features skip `plan.md`/`data-model.md` and close from `spec.md` + `tasks.md`
-- **Express propose** (`/spk-propose`) — default lane: spec + tasks (+ `data-model.md`/contracts when needed), straight to implement; only hard signals escalate to `/spk-spec`
+- **One-pass `/spk-do`** — an ordinary task closes with one `task.md` (Goal/AC/tasks/proof), no `spec`/`plan`/`tasks`
+- **Package `/spk-package`** — escalation for multi-surface/risky work: `spec` + `tasks` (+ `data-model.md`/contracts when needed); `propose`/`spec`/`plan`/`tasks`/`implement` remain internal prompt references
 - **Drop-in migration** (`speckeep import openspec|speckit`) — convert OpenSpec/Spec Kit feature packages into speckeep layout in seconds
 - **Local finish** (`speckeep finish`) — archive, merge `--no-ff`, and delete the local feature branch; `archive` remains for PR/manual merge
 - **Optional discipline loops** — `/spk-grill` (pre-spec design interview), `/spk-research` (cited `research.md`), `/spk-diagnose` (bounded bug diagnosis)
@@ -79,11 +85,13 @@ Results in practice: agents produce correct code on first try more often, handof
 ## Workflow
 
 ```
-constitution → spec → [inspect] → [plan] → tasks → implement → archive
+context → /spk-do (task.md) → archive          # default, one pass
+context → /spk-propose (spec + tasks) → ...    # package escalation
 ```
-`verify` is an optional on-demand audit; a `completed` archive requires every `[x]` task to carry a `Proof:` entry (or `verify: pass`), while `deferred`/`abandoned` can archive incomplete work with a reason. Start a small or medium, low-risk feature with `/spk-propose`: a natural-language request like "build X with SpecKeep" routes there, and it may add `data-model.md`/`contracts/api.md`. `/spk-spec` is only for several features, a breaking change/migration, or cross-service work; `/spk-plan` is opt-in after spec, and `propose` never writes a plan.
 
-Each phase loads only the minimum context. Optional workflow commands available at any phase: `/spk-grill`, `/spk-research`, `/spk-diagnose`, `/spk-challenge`, `/spk-handoff`, `/spk-resume`, `/spk-hotfix`, `/spk-scope`, `/spk-recap`.
+`/spk-do` is the default entry: one task, one `task.md`, `Proof:`, and `speckeep check`. `spec`/`plan`/`tasks` are created only on escalation: several modules, a public contract/API/schema/data change, security, or unclear intent. `verify` remains an optional audit; a `completed` archive requires `Proof:` for every `[x]`, while `deferred`/`abandoned` can archive incomplete work with a reason.
+
+Each phase loads only the minimum context. Optional skills: `/spk-grill` (pre-flight design tree), `/spk-audit` (independent audit), `/spk-repo-map`, `/spk-module-context`, `/spk-glossary`. `research`, `diagnose`, and `hotfix` are `/spk-do` modes; `handoff`, `resume`, `recap`, and `rollback` are prompt/CLI references.
 
 ---
 
@@ -91,12 +99,12 @@ Each phase loads only the minimum context. Optional workflow commands available 
 
 | Dimension         | speckeep                           | OpenSpec               | Spec Kit                   |
 | ----------------- | ---------------------------------- | ---------------------- | -------------------------- |
-| Workflow style    | Strict phase chain, narrow context | Fluid artifact-guided  | Thorough multi-step SDD    |
+| Workflow style    | Task-first: one-pass card, package on risk | Fluid artifact-guided  | Thorough multi-step SDD    |
 | Default context   | Smallest                           | Moderate               | Largest                    |
 | Artifact overhead | Low                                | Medium                 | High                       |
 | Brownfield        | High                               | High                   | Medium                     |
-| Collaboration     | Branch-first, feature-local        | Change-folder oriented | Branch-heavy               |
-| Best fit          | Lean strict SDD on real codebases  | Flexible SDD-lite      | Full-featured rigorous SDD |
+| Collaboration     | Branch-first for card/package      | Change-folder oriented | Branch-heavy               |
+| Best fit          | Strict one-pass workflow           | Flexible SDD-lite      | Full-featured rigorous SDD |
 
 ---
 
@@ -132,7 +140,7 @@ speckeep add-agent | list-agents | remove-agent | cleanup-agents [path]
 
 Custom layout: `speckeep init my-project --specs-root docs/specs` creates `docs/specs/active` and `docs/specs/archived`; `--specs-dir` / `--archive-dir` remain exact overrides.
 
-Agent support is **skills-first**: `speckeep init --agents opencode,claude` lays a composite SpecKeep `sdd` skill pack (a root `SKILL.md` plus one self-contained per-phase skill file, each inlining its full phase instructions) into each target's standard skills directory (`.opencode/skills/`, `.claude/skills/`, …). The CLI stays the deterministic spine that skills call as gates (`check`, `converge`, `guard`).
+Agent support is **skills-first**: `speckeep init --agents opencode,claude` lays the 2.0 skill pack (`do`, `package`, `audit`, `grill`, `repo-map`, `module-context`, `constitution`, `glossary`) into each target's standard skills directory (`.opencode/skills/`, `.claude/skills/`, …). Each skill inlines its full prompt. The CLI stays the deterministic spine that skills call as gates (`check`, `guard`, `archive`).
 
 ---
 
@@ -242,29 +250,14 @@ When the user clicks "Export CSV"
 Then a .csv with headers only downloads — no error shown
 ```
 
-### 3. Inspect
+### 3. Package
 
-Call `/spk-inspect csv-export-for-reports`. Produces `inspect.md` with verdict.
+Call `/spk-package csv-export-for-reports`. It writes `spec.md` + `tasks.md` and implements the phases internally. Key surfaces: `ReportsPage.tsx`, `useReportExport.ts`, `reports.test.ts`.
 
-### 4. Plan
-
-Call `/spk-plan csv-export-for-reports`. Surfaces: `ReportsPage.tsx`, `useReportExport.ts`, `reports.test.ts`.
-
-### 5. Tasks
-
-Call `/spk-tasks csv-export-for-reports`. Produces `tasks.md`:
-
-| Surface                    | Tasks |
-| -------------------------- | ----- |
-| hooks/useReportExport.ts   | T1.1  |
-| components/ReportsPage.tsx | T1.2  |
-| tests/reports.test.ts      | T2.1  |
-
-### 6. Implement, verify, archive
+### 4. Audit and archive
 
 ```
-/spk-implement csv-export-for-reports
-/spk-verify    csv-export-for-reports   # verdict: pass
+/spk-audit evidence csv-export-for-reports   # verdict: pass
 speckeep archive    csv-export-for-reports .
 ```
 
@@ -274,7 +267,7 @@ speckeep archive    csv-export-for-reports .
 speckeep check csv-export-for-reports
 # Phase:  tasks → implement
 # Tasks:  0 / 3 done
-# Next:   /spk-implement csv-export-for-reports
+# Next:   /spk-package csv-export-for-reports
 ```
 
 </details>
@@ -322,23 +315,32 @@ Change attribution is pinned when the feature branch is created (`speckeep trace
 Supported out of the box: `claude`, `codex`, `copilot`, `cursor`, `kilocode`, `opencode`, `trae`, `windsurf`, `roocode`, `aider`, `amazonq`, `gemini`, `jules`, `cline`, `devin`, `goose`, `refact`, `codiumate`, `qwen-code`.
 
 ```bash
-speckeep init my-project --agents opencode,claude    # lays the sdd skill pack
+speckeep init my-project --agents opencode,claude    # lays the 2.0 skill pack
 ```
 
-The skills live under the target's skills directory: a lightweight `sdd` overview skill plus one independent, directly slash-invocable skill per phase:
+The skills live under the target's skills directory — one independent, directly slash-invocable skill per core command:
 
 ```text
 .<target>/skills/
-  sdd/
-    SKILL.md          # overview: workflow chain, gates — reach for this when the phase isn't obvious
-  spk-spec/
-    SKILL.md           # each phase is its own top-level skill: /spk-spec, /spk-plan, /spk-implement, ...
-  spk-plan/
-    SKILL.md
-  ...
+  spk-do/
+    SKILL.md          # default entry: one-pass task card
+  spk-package/
+    SKILL.md          # escalation: spec + tasks + implement
+  spk-audit/
+    SKILL.md          # independent intent/evidence/diff/loop
+  spk-grill/
+    SKILL.md          # pre-flight design tree
+  spk-repo-map/
+    SKILL.md          # navigation index
+  spk-module-context/
+    SKILL.md          # module contract
+  spk-constitution/
+    SKILL.md          # governance
+  spk-glossary/
+    SKILL.md          # optional domain language
 ```
 
-Each phase skill is its own directory (not nested resource files) so it is directly slash-invocable — e.g. typing `/spk-spec` in Claude Code — instead of only reachable through the model deciding to open a linked file. Each one inlines the canonical prompt from `.speckeep/templates/prompts/` (kept in sync automatically) so an agent gets the full phase instructions from one file, and is gated by `speckeep check`; closing uses `speckeep converge` / `speckeep guard`. `aider` additionally gets a `.aider/CONVENTIONS.md` pointer because it has no skill loader.
+Legacy phase prompts (`spec`, `plan`, `tasks`, `implement`, `verify`, ...) stay in `.speckeep/templates/prompts/` as internal references for `package` and `audit`, but they are no longer generated as top-level skills. `aider` additionally gets a `.aider/CONVENTIONS.md` pointer because it has no skill loader.
 
 ### Module context for large repos
 
@@ -372,6 +374,7 @@ Extended docs in [`docs/`](docs/README.md):
 - [FAQ](docs/en/faq.md)
 - [Glossary](docs/en/glossary.md)
 - [Roadmap](docs/en/roadmap.md)
+- [1.x docs (legacy)](docs/v1/en/index.md)
 
 Project:
 

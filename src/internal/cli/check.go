@@ -27,6 +27,7 @@ type checkResult struct {
 
 type checkArtifacts struct {
 	Spec    checkArtifact `json:"spec"`
+	Card    checkArtifact `json:"card"`
 	Inspect checkArtifact `json:"inspect"`
 	Plan    checkArtifact `json:"plan"`
 	Tasks   checkArtifact `json:"tasks"`
@@ -179,6 +180,7 @@ func buildCheckResult(ctx context.Context, cfg config.Config, root string, state
 		Blocked: state.Blocked,
 		Artifacts: checkArtifacts{
 			Spec:    checkArtifact{Present: state.SpecExists},
+			Card:    checkArtifact{Present: state.CardExists},
 			Inspect: checkArtifact{Present: state.InspectExists},
 			Plan:    checkArtifact{Present: state.PlanExists},
 			Tasks:   checkArtifact{Present: state.TasksExists},
@@ -192,6 +194,9 @@ func buildCheckResult(ctx context.Context, cfg config.Config, root string, state
 
 	if state.TasksExists {
 		result.Artifacts.Tasks.Detail = fmt.Sprintf("%d/%d done", state.TasksCompleted, state.TasksTotal)
+	}
+	if state.CardExists {
+		result.Artifacts.Card.Detail = fmt.Sprintf("%d/%d done", state.TasksCompleted, state.TasksTotal)
 	}
 
 	if state.VerifyExists && state.VerifyStatus != "" {
@@ -225,19 +230,25 @@ func buildCheckResult(ctx context.Context, cfg config.Config, root string, state
 }
 
 func nextCommand(state workflow.FeatureState) string {
+	if state.BranchMismatch && state.CardExists && !state.SpecExists {
+		return "git switch feature/" + state.Slug
+	}
 	switch state.ReadyFor {
 	case "spec":
 		return "/spk-spec " + state.Slug
 	case "inspect":
-		return "/spk-inspect " + state.Slug
+		return "/spk-audit intent " + state.Slug
 	case "plan":
 		return "/spk-plan " + state.Slug
 	case "tasks":
 		return "/spk-tasks " + state.Slug
 	case "implement":
+		if state.CardExists && !state.SpecExists {
+			return "/spk-do " + state.Slug
+		}
 		return "/spk-implement " + state.Slug
 	case "verify":
-		return "/spk-verify " + state.Slug
+		return "/spk-audit evidence " + state.Slug
 	case "archive":
 		return "speckeep archive " + state.Slug + " ."
 	default:
@@ -297,13 +308,22 @@ func printCheck(cmd *cobra.Command, state workflow.FeatureState, result checkRes
 	}
 	printPanel(w, "speckeep check", panel)
 
-	printPanel(w, "Artifacts", []string{
-		"spec: " + artifactLine(w, state.SpecExists, ""),
-		"inspect: " + artifactLine(w, state.InspectExists, state.InspectStatus),
-		"plan: " + artifactLine(w, state.PlanExists, ""),
-		"tasks: " + artifactLine(w, state.TasksExists, taskDetail(state)),
-		"verify: " + verifyArtifactLine(w, state.VerifyExists, state.VerifyStatus, verifyRequired),
-	})
+	artifactLines := []string{}
+	if state.CardExists && !state.SpecExists {
+		artifactLines = append(artifactLines,
+			"card: "+artifactLine(w, state.CardExists, taskDetail(state)),
+			"verify: "+verifyArtifactLine(w, state.VerifyExists, state.VerifyStatus, verifyRequired),
+		)
+	} else {
+		artifactLines = append(artifactLines,
+			"spec: "+artifactLine(w, state.SpecExists, ""),
+			"inspect: "+artifactLine(w, state.InspectExists, state.InspectStatus),
+			"plan: "+artifactLine(w, state.PlanExists, ""),
+			"tasks: "+artifactLine(w, state.TasksExists, taskDetail(state)),
+			"verify: "+verifyArtifactLine(w, state.VerifyExists, state.VerifyStatus, verifyRequired),
+		)
+	}
+	printPanel(w, "Artifacts", artifactLines)
 
 	if state.SpecExists && !state.PlanExists && !state.TasksExists && state.Phase != "archive" {
 		fmt.Fprintln(w)
@@ -311,7 +331,11 @@ func printCheck(cmd *cobra.Command, state workflow.FeatureState, result checkRes
 	}
 	if state.TasksExists && state.TasksTotal > 0 && state.TasksOpen == 0 {
 		fmt.Fprintln(w)
-		fmt.Fprintln(w, "hint:     feature looks closeable — run `/spk-converge` (fast loop) or `speckeep guard .` (CI gate)")
+		fmt.Fprintln(w, "hint:     feature looks closeable — run `/spk-audit loop` (fast loop) or `speckeep guard .` (CI gate)")
+	}
+	if state.CardExists && !state.SpecExists && state.TasksTotal > 0 && state.TasksOpen == 0 {
+		fmt.Fprintln(w)
+		fmt.Fprintln(w, "hint:     card looks closeable — run `speckeep archive "+state.Slug+" .`")
 	}
 
 	if state.BranchMismatch {
@@ -346,7 +370,7 @@ func printCheck(cmd *cobra.Command, state workflow.FeatureState, result checkRes
 }
 
 func taskDetail(state workflow.FeatureState) string {
-	if !state.TasksExists {
+	if !state.TasksExists && !state.CardExists {
 		return ""
 	}
 	tasksDetail := fmt.Sprintf("%d/%d done", state.TasksCompleted, state.TasksTotal)
@@ -460,6 +484,11 @@ func phaseCheckResult(ctx context.Context, cfg config.Config, root string, state
 		return workflow.CheckImplementReady(ctx, cfg, root, state.Slug)
 	case "verify":
 		return workflow.CheckVerifyReady(ctx, cfg, root, state.Slug)
+	case "archive":
+		if state.CardExists && !state.SpecExists {
+			return workflow.CheckCardReady(ctx, cfg, root, state.Slug, true)
+		}
+		return workflow.CheckResult{}, nil
 	default:
 		return workflow.CheckResult{}, nil
 	}

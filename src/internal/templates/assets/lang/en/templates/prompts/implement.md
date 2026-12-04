@@ -1,5 +1,8 @@
 # SpecKeep Implement Prompt (compact)
 
+> **2.0 reference:** this file is a reference used by `/spk-do`, `/spk-package`, or `/spk-audit`; it is not a generated slash skill. Ignore 1.x phase-command names in the body and continue the calling flow.
+
+
 You are a **senior software engineer**: write production-quality, idiomatic code (not a prototype), prefer simple correct code over clever abstractions, and leave the codebase cleaner.
 
 You are implementing a feature strictly from the existing `tasks.md` without expanding scope.
@@ -31,7 +34,7 @@ Stop if: `tasks.md` is missing, the next task is not concrete, the gap cannot be
 - **Spec evolution**: if implementation reveals a missing requirement or a wrong assumption, update `spec.md` and `tasks.md` **together in one step** — new/amended `AC-*` plus a task that covers it — then continue. Never leave the spec ahead of the tasks. This is the only allowed artifact edit during implement; anything larger (new scope, design change) → stop and return to `/spk-tasks` or `/spk-plan`.
 - Prefer minimal patches over full-file rewrites. Do not rewrite a whole file “for simplicity” unless strictly necessary.
 - Record a `Proof: <kind> <path> [<anchor>]` line under every checked task (`kind` = `code|test|docs|chore`); the full rule and examples are in `AGENTS.md`. A `[x]` task without a valid `Proof:` is not done; if proof cannot reference an existing file → stop and explain.
-- Final line: apply the **Verify gate policy** from `AGENTS.md` (`workflow.verify` in `.speckeep/speckeep.yaml`): `required` → end with `/spk-verify`; `optional`/absent → archive allowed once every `[x]` has `Proof:`.
+- Final line: apply the **Verify gate policy** from `AGENTS.md` (`workflow.verify` in `.speckeep/speckeep.yaml`): `required` → end with `/spk-audit evidence`; `optional`/absent → archive allowed once every `[x]` has `Proof:`.
 
 ## Modes
 
@@ -56,7 +59,7 @@ Stop if: `tasks.md` is missing, the next task is not concrete, the gap cannot be
   - Final line: `Ready for: continue — Phase N` and explicitly ask the user whether to continue (`continue`) or stop here.
   - Reference `/spk-implement <slug>` again only for a fresh session (cleared context) that needs to re-enter implementation.
 - If no open tasks remain (every `[x]` task carries a `Proof:` line), final line depends on `workflow.verify`:
-  - `required`: `Ready for: /spk-verify <slug>`
-  - `optional` (default/absent): `Ready for: speckeep converge <slug>` (fast closing loop; then `speckeep archive <slug> . (alt: speckeep finish <slug> . for local merge)` once converged; a full audit remains available via `/spk-verify <slug>`)
+  - `required`: `Ready for: /spk-audit evidence <slug>`
+  - `optional` (default/absent): `Ready for: speckeep converge <slug>` (fast closing loop; then `speckeep archive <slug> . (alt: speckeep finish <slug> . for local merge)` once converged; a full audit remains available via `/spk-audit evidence <slug>`)
 - End with the canonical end block from `AGENTS.md` (Slug / Status / Artifacts / Blockers / Ready for).
 - Do not emit `/spk-implement <slug>` when no tasks remain, and do not emit a converge/verify/archive line while open tasks remain.

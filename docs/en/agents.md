@@ -1,5 +1,7 @@
 # Agents
 
+> **2.0 note:** the generated pack is now `spk-do`, `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-constitution`, `spk-glossary`. The `sdd` router and per-phase skills were removed; `refresh` cleans them up. The 1.x layout notes below are kept for migration context.
+
 ## Supported Agent Targets
 
 SpecKeep can generate project-local command or prompt files for:

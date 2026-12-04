@@ -99,6 +99,7 @@ func TestFilesBuildForSupportedLanguages(t *testing.T) {
 				"speckeep.yaml",
 				"constitution.md",
 				"templates/spec.md",
+				"templates/task.md",
 				"templates/plan.md",
 				"templates/research.md",
 				"templates/tasks.md",
@@ -107,6 +108,9 @@ func TestFilesBuildForSupportedLanguages(t *testing.T) {
 				"templates/verify.md",
 				"templates/archive/summary.md",
 				"templates/prompts/spec.md",
+				"templates/prompts/do.md",
+				"templates/prompts/package.md",
+				"templates/prompts/audit.md",
 				"templates/prompts/inspect.md",
 				"templates/prompts/plan.md",
 				"templates/prompts/tasks.md",
@@ -614,7 +618,7 @@ func TestSpecPromptDefinesDeterministicStagedMode(t *testing.T) {
 		"Do not pin technologies/versions unless required",
 		".speckeep/constitution.summary.md",
 		"/spk-tasks <slug>",
-		"/spk-inspect <slug>",
+		"/spk-audit intent <slug>",
 		"/spk-plan <slug>",
 		"Final line (mandatory): `Ready for:",
 		"End with the canonical end block from `AGENTS.md`",
@@ -643,7 +647,7 @@ func TestProposePromptDefinesOneShotLaneAndExpressDefault(t *testing.T) {
 		"one-shot",
 		"spec.md` + `tasks.md",
 		"check-ready.sh propose",
-		"express",
+		"package lane",
 		"Ready for: /spk-implement <slug>",
 		".speckeep/constitution.summary.md",
 	}
@@ -892,7 +896,7 @@ func TestPhasePromptsIncludeExplicitNextCommandGuidance(t *testing.T) {
 			want: []string{
 				".speckeep/constitution.summary.md",
 				"/spk-tasks <slug>",
-				"/spk-inspect <slug>",
+				"/spk-audit intent <slug>",
 				"/spk-plan <slug>",
 				"Final line (mandatory): `Ready for:",
 				"End with the canonical end block from `AGENTS.md`",
@@ -1330,13 +1334,13 @@ func languageAssetSet(t *testing.T, language string) []string {
 // phase prompts are loaded once per phase; silent growth here is the main
 // regression risk for token usage.
 func TestContextFootprintBudgets(t *testing.T) {
-	core := []string{"spec", "inspect", "plan", "tasks", "implement", "verify"}
+	core := []string{"do", "package", "audit", "grill", "repo-map", "module-context", "constitution", "glossary"}
 	budgets := map[string]struct {
 		snippet     int
 		corePrompts int
 	}{
-		"en": {snippet: 5500, corePrompts: 30500},
-		"ru": {snippet: 7200, corePrompts: 39700},
+		"en": {snippet: 5500, corePrompts: 23000},
+		"ru": {snippet: 7200, corePrompts: 35000},
 	}
 
 	for lang, budget := range budgets {
@@ -1362,30 +1366,29 @@ func TestContextFootprintBudgets(t *testing.T) {
 	}
 }
 
-// TestAgentsSnippetRoutesNewFeaturesToPropose guards the default entry point:
-// a new-feature request must route directly to /spk-propose, without first
-// loading the sdd router.
-func TestAgentsSnippetRoutesNewFeaturesToPropose(t *testing.T) {
+// TestAgentsSnippetRoutesTasksToDo guards the default entry point: an
+// ordinary task request must route to the one-pass card, not to a package.
+func TestAgentsSnippetRoutesTasksToDo(t *testing.T) {
 	wantByLang := map[string]string{
-		"en": "skip the `sdd` router",
-		"ru": "не грузи `sdd`-роутер",
+		"en": "default entry",
+		"ru": "дефолтный вход",
 	}
-	// The default entry is propose only for small/low-risk work; design-heavy
-	// ideas must be routed to /spk-spec, and propose must not claim to write plans.
+	// Package work must still route to /spk-spec on hard signals, and plan
+	// remains opt-in rather than the default.
 	designByLang := map[string][]string{
-		"en": {"several features", "never writes `plan.md`"},
-		"ru": {"несколько фич", "не пишет"},
+		"en": {"several features", "opt-in"},
+		"ru": {"нескольких фич", "opt-in"},
 	}
 	for lang, want := range wantByLang {
 		content, err := localizedFileContent(lang, "templates/agents-snippet.md")
 		if err != nil {
 			t.Fatalf("%s agents-snippet: %v", lang, err)
 		}
-		if !strings.Contains(content, "/spk-propose") {
-			t.Errorf("%s agents-snippet must route new features to /spk-propose", lang)
+		if !strings.Contains(content, "/spk-do") {
+			t.Errorf("%s agents-snippet must route tasks to /spk-do", lang)
 		}
 		if !strings.Contains(content, want) {
-			t.Errorf("%s agents-snippet must tell the agent to %q for a new feature", lang, want)
+			t.Errorf("%s agents-snippet must call /spk-do the %q", lang, want)
 		}
 		for _, needle := range designByLang[lang] {
 			if !strings.Contains(content, needle) {
@@ -1406,9 +1409,9 @@ func TestProposeExpressOnlyContract(t *testing.T) {
 		forbidden []string
 	}{
 		{
-			lang: "en", max: 6200,
+			lang: "en", max: 6600,
 			required: []string{
-				"Escalation (rare)", "default is to stay here", "breaking change or a schema migration",
+				"Escalation (rare)", "ordinary task starts with `/spk-do`", "breaking change or a schema migration",
 				"coordinated across services or repos", "If unsure",
 				"Not signals", "two endpoints", "data-model.md", "contracts/api.md",
 				"Return to: /spk-spec <slug>", "Ready for: /spk-plan <slug>",
@@ -1417,9 +1420,9 @@ func TestProposeExpressOnlyContract(t *testing.T) {
 			forbidden: []string{"planned"},
 		},
 		{
-			lang: "ru", max: 9600,
+			lang: "ru", max: 10000,
 			required: []string{
-				"Эскалация (редко)", "По умолчанию оставайся здесь", "ломающее изменение или миграция схемы",
+				"Эскалация (редко)", "Обычная задача сначала идёт через `/spk-do`", "ломающее изменение или миграция схемы",
 				"согласовывать между сервисами", "Если сомневаешься",
 				"Не сигналы", "две ручки", "data-model.md", "contracts/api.md",
 				"Вернуться к: /spk-spec <slug>", "Готово к: /spk-plan <slug>",
@@ -1499,32 +1502,32 @@ func TestPromptContracts(t *testing.T) {
 	common := []string{"## Phase Contract", "Stop if", "AGENTS.md"}
 	contracts := []contract{
 		{
-			name: "spec", maxEN: 5200, maxRU: 7300,
-			required:      append(append([]string{}, common...), "## Self-Check", "## Alignment Pass", "AC-", "/spk-inspect <slug>", "/spk-plan <slug>"),
+			name: "spec", maxEN: 5400, maxRU: 7500,
+			required:      append(append([]string{}, common...), "## Self-Check", "## Alignment Pass", "AC-", "/spk-audit intent <slug>", "/spk-plan <slug>"),
 			finalCommands: []string{"/spk-tasks <slug>"},
 		},
 		{
-			name: "inspect", maxEN: 4600, maxRU: 6150,
+			name: "inspect", maxEN: 4800, maxRU: 6350,
 			required:      append(append([]string{}, common...), "## Self-Check", "/spk-plan <slug>"),
 			finalCommands: []string{"/spk-tasks <slug>"},
 		},
 		{
-			name: "plan", maxEN: 4400, maxRU: 6000,
+			name: "plan", maxEN: 4600, maxRU: 6200,
 			required:      append(append([]string{}, common...), "## Self-Check", "DEC-", "data-model"),
 			finalCommands: []string{"/spk-tasks <slug>"},
 		},
 		{
-			name: "tasks", maxEN: 4100, maxRU: 5500,
+			name: "tasks", maxEN: 4300, maxRU: 5700,
 			required:      append(append([]string{}, common...), "## Self-Check", "Touches:", "Surface Map", "Implementation Context"),
 			finalCommands: []string{"/spk-implement <slug>"},
 		},
 		{
-			name: "implement", maxEN: 7000, maxRU: 7250,
+			name: "implement", maxEN: 7200, maxRU: 7500,
 			required:      append(append([]string{}, common...), "Proof:", "Touches:", "scope violation", "## Output expectations"),
-			finalCommands: []string{"speckeep converge <slug>", "/spk-verify <slug>"},
+			finalCommands: []string{"speckeep converge <slug>", "/spk-audit evidence <slug>"},
 		},
 		{
-			name: "verify", maxEN: 6700, maxRU: 8100,
+			name: "verify", maxEN: 6900, maxRU: 8400,
 			required:      append(append([]string{}, common...), "## Self-Check", "Proof:", "Verification Matrix", "## Review", "blocker", "Not Verified", "concerns", "blocked", "speckeep archive <slug>", "speckeep finish <slug>"),
 			finalCommands: []string{"speckeep archive <slug>", "speckeep finish <slug>"},
 		},
@@ -1573,7 +1576,7 @@ func TestGrillPromptContract(t *testing.T) {
 			required: []string{
 				"frontier", "Recommended", "3 rounds / 12 questions",
 				"no spec, tasks, or code", "Do not create `grill.md`",
-				"Stop if", "Ready for: /spk-propose <slug>",
+				"Stop if", "Ready for: /spk-do <slug>", "Ready for: /spk-package <slug>",
 			},
 		},
 		{
@@ -1581,7 +1584,7 @@ func TestGrillPromptContract(t *testing.T) {
 			required: []string{
 				"frontier", "Рекомендация", "3 раунда / 12 вопросов",
 				"без spec/tasks/code", "Не создавай `grill.md`",
-				"Stop if", "Готово к: /spk-propose <slug>",
+				"Stop if", "Готово к: /spk-do <slug>", "Готово к: /spk-package <slug>",
 			},
 		},
 	}
@@ -1649,28 +1652,28 @@ func TestResearchAndDiagnosePromptContracts(t *testing.T) {
 		required   []string
 	}{
 		{
-			lang: "en", name: "research", max: 2200,
+			lang: "en", name: "research", max: 2400,
 			required: []string{
 				"research.md", "primary source", "Source:", "1–5 specific unknowns",
 				"Do not implement code", "Stop if", "Ready for: /spk-plan <slug>",
 			},
 		},
 		{
-			lang: "ru", name: "research", max: 3300,
+			lang: "ru", name: "research", max: 3500,
 			required: []string{
 				"research.md", "primary source", "Источник:", "1–5 конкретных unknowns",
 				"Не реализуй код", "Stop if", "Готово к: /spk-plan <slug>",
 			},
 		},
 		{
-			lang: "en", name: "diagnose", max: 2900,
+			lang: "en", name: "diagnose", max: 3000,
 			required: []string{
 				"Reproduce", "Minimize", "Hypothesize", "Instrument", "Regression",
 				"3 hypotheses / 2 fix cycles", "Stop if", "/spk-hotfix <slug>",
 			},
 		},
 		{
-			lang: "ru", name: "diagnose", max: 4300,
+			lang: "ru", name: "diagnose", max: 4500,
 			required: []string{
 				"Reproduce", "Minimize", "Hypothesize", "Instrument", "Regression",
 				"3 гипотезы / 2 цикла фиксов", "Stop if", "/spk-hotfix <slug>",
@@ -1688,6 +1691,47 @@ func TestResearchAndDiagnosePromptContracts(t *testing.T) {
 		for _, want := range tc.required {
 			if !strings.Contains(content, want) {
 				t.Errorf("%s %s prompt missing %q", tc.lang, tc.name, want)
+			}
+		}
+	}
+}
+
+// TestPackageAndAuditPromptContracts keeps the 2.0 consolidation honest: one
+// package entry and one audit skill, not a second phase surface.
+func TestPackageAndAuditPromptContracts(t *testing.T) {
+	cases := []struct {
+		lang  string
+		pkg   []string
+		audit []string
+	}{
+		{
+			lang:  "en",
+			pkg:   []string{"single package entry", "Do not create a task card", "spec.md", "tasks.md", "/spk-audit evidence"},
+			audit: []string{"intent", "evidence", "diff", "loop", "scope", "pass | concerns | blocked", "No diff"},
+		},
+		{
+			lang:  "ru",
+			pkg:   []string{"единственный package-вход", "Не создавай task card", "spec.md", "tasks.md", "/spk-audit evidence"},
+			audit: []string{"intent", "evidence", "diff", "loop", "scope", "pass | concerns | blocked", "Нет diff"},
+		},
+	}
+	for _, tc := range cases {
+		pkgContent, err := localizedFileContent(tc.lang, "templates/prompts/package.md")
+		if err != nil {
+			t.Fatalf("%s package prompt: %v", tc.lang, err)
+		}
+		for _, want := range tc.pkg {
+			if !strings.Contains(pkgContent, want) {
+				t.Errorf("%s package prompt missing %q", tc.lang, want)
+			}
+		}
+		auditContent, err := localizedFileContent(tc.lang, "templates/prompts/audit.md")
+		if err != nil {
+			t.Fatalf("%s audit prompt: %v", tc.lang, err)
+		}
+		for _, want := range tc.audit {
+			if !strings.Contains(auditContent, want) {
+				t.Errorf("%s audit prompt missing %q", tc.lang, want)
 			}
 		}
 	}

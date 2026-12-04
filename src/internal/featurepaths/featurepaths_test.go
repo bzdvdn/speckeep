@@ -164,6 +164,36 @@ func TestResolveTasksFallsBackToLegacyPlanDir(t *testing.T) {
 	}
 }
 
+func TestResolveTasksFallsBackToTaskCard(t *testing.T) {
+	dir := t.TempDir()
+	specsDir := filepath.Join(dir, "specs")
+	if err := os.MkdirAll(filepath.Join(specsDir, "demo"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(TaskCard(specsDir, "demo"), []byte("# card"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	path, isLegacy := ResolveTasks(specsDir, "demo")
+	if path != TaskCard(specsDir, "demo") {
+		t.Errorf("expected task card path, got %q", path)
+	}
+	if isLegacy {
+		t.Error("task card is not a legacy package path")
+	}
+	if _, ok := ResolveTaskCard(specsDir, "demo"); !ok {
+		t.Error("ResolveTaskCard should report the card")
+	}
+
+	slugs, err := ListSpecSlugs(specsDir)
+	if err != nil {
+		t.Fatalf("ListSpecSlugs returned error: %v", err)
+	}
+	if len(slugs) != 1 || slugs[0] != "demo" {
+		t.Fatalf("expected card-only slug demo, got %v", slugs)
+	}
+}
+
 func TestListSpecSlugsFindsCanonicalDirs(t *testing.T) {
 	dir := t.TempDir()
 	specsDir := filepath.Join(dir, "specs")

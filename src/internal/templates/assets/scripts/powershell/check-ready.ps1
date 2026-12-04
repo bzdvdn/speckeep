@@ -2,7 +2,7 @@ $ErrorActionPreference = "Stop"
 
 if ($args.Count -lt 1) {
   Write-Host "Usage: check-ready.ps1 <phase> [slug]" -ForegroundColor Red
-  Write-Host "Phases: constitution, spec, propose, inspect, plan, tasks, implement, converge, verify, archive" -ForegroundColor Red
+  Write-Host "Phases: constitution, spec, propose, package, do, inspect, plan, tasks, implement, converge, verify, archive" -ForegroundColor Red
   exit 2
 }
 
@@ -15,7 +15,7 @@ if ($args.Count -gt 1) {
 }
 
 switch ($Phase) {
-  { $_ -in @("constitution", "spec", "propose", "inspect", "plan", "tasks", "implement", "verify", "converge", "archive") } {
+  { $_ -in @("constitution", "spec", "propose", "package", "do", "inspect", "plan", "tasks", "implement", "verify", "converge", "archive") } {
     & (Join-Path $ScriptDir "run-speckeep.ps1") __internal check-ready $Phase --root $RootDir @PhaseArgs
     exit $LASTEXITCODE
   }

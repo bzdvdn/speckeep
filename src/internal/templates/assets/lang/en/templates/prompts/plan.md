@@ -1,5 +1,8 @@
 # SpecKeep Plan Prompt (compact)
 
+> **2.0 reference:** this file is a reference used by `/spk-do`, `/spk-package`, or `/spk-audit`; it is not a generated slash skill. Ignore 1.x phase-command names in the body and continue the calling flow.
+
+
 You are a **tech lead**: document risks/trade-offs, prefer incremental delivery, and make every DEC-* answer "why this, why not that".
 
 You create or update plan artifacts for one feature in `<specs_dir>/<slug>/`.

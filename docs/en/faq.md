@@ -105,8 +105,7 @@ Identifiers such as `AC-001` make traceability cheaper and clearer across specs,
 Less than the code you read. Typical numbers in v1.4.1:
 
 - always-on guidance (`AGENTS.md`): ~5.3 KB EN / ~6.9 KB RU
-- one phase prompt: ~1–8 KB, plus ~0.4 KB of skill scaffolding
-- a full feature lifecycle (spec → tasks → implement → verify): ~22 KB EN / ~27 KB RU
-- the `sdd` router (only when the phase is unclear): ~1.2 KB
+- one skill prompt: ~2–5 KB
+- a package lifecycle (spec → tasks → implement): ~15–20 KB EN / ~20–27 KB RU
 
-That is roughly 1.3–1.5k tokens per session and 3–7k tokens per feature. The dominant cost is repository reading, not prompts, so the levers that matter are `REPOSITORY_MAP.md`, `Touches:`, `trace --files`, review scoped to `changes.json`, and `/spk-resume`. Run `speckeep context <slug>` to see what each artifact costs in a specific feature.
+That is roughly 1–1.5k tokens per session and 3–7k tokens per feature. The dominant cost is repository reading, not prompts, so the levers that matter are `REPOSITORY_MAP.md`, `Touches:`, `trace --files`, review scoped to `changes.json`, and `/spk-resume`. Run `speckeep context <slug>` to see what each artifact costs in a specific feature.

@@ -10,17 +10,19 @@ SpecKeep should continue to position itself between heavier spec-driven systems 
 - lighter than spec-kit
 - optimized for agent-first workflows on real codebases
 
-## Current State — v1.4.1
+## Current State — 2.0 development
 
-Shipped:
+Shipped in the 2.0 slice:
 
-- phase chain: `constitution → spec → [inspect] → [plan] → tasks → implement → verify → archive`, with `verify` optional by default
-- fast lanes: `/spk-propose` (spec + tasks in one pass, `data-model.md`/contracts when needed, no `plan.md`, hard-signal escalation only) and `/spk-converge` (cheap closing loop)
-- optional commands: grill, research, diagnose, hotfix, challenge, scope, resume, handoff, recap, rollback
-- two-axis verify: AC evidence plus a bounded diff review (touched files only, ≤10 findings, `blocker`-only gate)
-- status-aware archive: `completed` enforces closed tasks, `Proof:`, and the verify policy; parked statuses require a reason
+- default lane: `/spk-do` → one `task.md` (Goal/AC/tasks/proof) and one pass; package is an escalation
+- package lane: `/spk-package` → spec + tasks + implement, with `propose`/`spec`/`plan`/`tasks`/`implement` as internal references
+- audit: `/spk-audit` covers `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`; the old phase skills remain as legacy aliases for migration
+- pre-flight: `grill` resolves the design tree and recommends `do` or `package`
+- context: `repo-map`, `module-context`, `constitution`, `glossary` stay first-class
+- existing diagnostics: hotfix, diagnose, research, resume, handoff, recap, rollback remain available
+- archive: `completed` enforces closed tasks, `Proof:`, and the verify policy; parked statuses require a reason
 - closing: `archive` for PR/manual merge and `finish` for a local `--no-ff` merge (no push, no remote branch deletion)
-- token footprint: ~5.3 KB EN / ~6.9 KB RU always-on; `speckeep context <slug>` reports per-artifact cost
+- token footprint: `speckeep context <slug>` reports per-artifact cost
 
 The iterations below describe direction, not a contract; shipped behavior is tracked in `CHANGELOG.md`.
 

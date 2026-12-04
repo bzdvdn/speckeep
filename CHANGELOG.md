@@ -7,6 +7,24 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **`/spk-do` one-pass lane**: the new default entry for an ordinary task. It writes one `specs/active/<slug>/task.md` (Goal, acceptance criteria, tasks, proof, coverage) and closes through `speckeep check`/`archive` without `spec.md`, `plan.md`, or `tasks.md`. Full packages remain available as an escalation for multi-module, contract/data/security, cross-service, or unclear work.
+- **Card-aware CLI**: `check`, `trace`, `archive`, `status`, `export`, `context`, and `list-specs` now understand `task.md`; `speckeep check` validates the card structure, AC coverage, `Touches:`, `Proof:`, and branch policy.
+- **`check-ready do`**: readiness gate checks the constitution, `templates/task.md`, `templates/prompts/do.md`, optional `REPOSITORY_MAP.md`, and the `feature/<slug>` branch.
+- **`/spk-package`**: one package lane for multi-surface/risky work. It uses the existing `propose`/`spec`/`plan`/`tasks`/`implement` prompt files as internal references instead of requiring separate phase commands.
+- **`/spk-audit`**: one independent audit skill with `intent`, `evidence`, `diff`, `loop`, `scope`, and `challenge` modes; `verify`/`inspect`/`converge`/`challenge`/`scope` are now prompt references, not generated phase skills.
+- **`grill` 2.0**: pre-flight now reads the durable context, emits a compact `Grill Summary`, and recommends `do` or `package` instead of proposing a spec.
+- **`speckeep demo` 2.0**: the demo now lands a single `task.md` card, `REPOSITORY_MAP.md`, and a module `CONTEXT.md` instead of a 1.x spec/plan/tasks package. `demo/quick.tape` is updated; the checked-in GIF must be re-recorded where `vhs` is available.
+- **Prompt review**: active 2.0 prompts (`do`, `package`, `audit`, `grill`, context skills) no longer point at removed phase commands; legacy prompt files carry a `2.0 reference` banner and remain internal references for `package`/`audit`.
+- **Default skill pack reduced to the 2.0 surface**: `do`, `package`, `audit`, `grill`, `repo-map`, `module-context`, `constitution`, `glossary` (no `sdd` router). Legacy phase skills are no longer generated; `refresh`/`doctor` remove old 1.x skill files.
+
+### Changed
+
+- **Docs versioning for 2.0**: the 1.x documentation is preserved under `docs/v1/{en,ru}` and exposed in the VitePress site as a separate **1.x (legacy)** version tab. The main `docs/{en,ru}` tree is now the 2.0 documentation.
+- **Default routing moved from propose to do**: the `sdd` router, `AGENTS.md` guidance, command reference, and README now send ordinary tasks to `/spk-do`; `/spk-propose` is the package lane for multi-surface/risky work. `/spk-do` creates `feature/<slug>` for cards; `direct` is the only current-branch mode.
+- **Task cards keep the same proof contract**: `[x]` still requires `Proof: <kind> <path> [anchor]`; archive of a completed card is blocked by open tasks or missing proof.
+
 ## [v1.4.1] - 2026-11-22
 
 ### Changed

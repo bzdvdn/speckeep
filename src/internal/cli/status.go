@@ -42,7 +42,18 @@ func newStatusCmd() *cobra.Command {
 			w := cmd.OutOrStdout()
 			next := "-"
 			if result.ReadyFor != "" {
-				next = styleCmd(w, "/spk-"+result.ReadyFor+" "+result.Slug)
+				switch {
+				case result.CardExists && !result.SpecExists && result.ReadyFor == "implement":
+					next = styleCmd(w, "/spk-do "+result.Slug)
+				case result.ReadyFor == "inspect":
+					next = styleCmd(w, "/spk-audit intent "+result.Slug)
+				case result.ReadyFor == "verify":
+					next = styleCmd(w, "/spk-audit evidence "+result.Slug)
+				case result.ReadyFor == "archive":
+					next = styleCmd(w, "speckeep archive "+result.Slug+" .")
+				default:
+					next = styleCmd(w, "/spk-"+result.ReadyFor+" "+result.Slug)
+				}
 			}
 			blocked := styleOK(w, "false")
 			if result.Blocked {
@@ -59,6 +70,7 @@ func newStatusCmd() *cobra.Command {
 
 			printPanel(w, "Artifacts", []string{
 				"spec: " + boolArtifact(w, result.SpecExists),
+				"card: " + boolArtifact(w, result.CardExists),
 				"inspect: " + boolArtifact(w, result.InspectExists),
 				"plan: " + boolArtifact(w, result.PlanExists),
 				"tasks: " + boolArtifact(w, result.TasksExists),
@@ -66,7 +78,7 @@ func newStatusCmd() *cobra.Command {
 				"archived: " + boolArtifact(w, result.Archived),
 			})
 
-			if result.TasksExists {
+			if result.TasksExists || result.CardExists {
 				printPanel(w, "Tasks", []string{
 					fmt.Sprintf("total: %d", result.TasksTotal),
 					fmt.Sprintf("completed: %d", result.TasksCompleted),

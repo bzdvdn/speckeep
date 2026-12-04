@@ -332,6 +332,7 @@ func removeAgentFiles(root string, targets []string) []string {
 			messages = append(messages, fmt.Sprintf("skipped removing %s: %v", target, err))
 			continue
 		}
+		paths = append(paths, agents.LegacySurfacePathsForTarget(target)...)
 		for _, relPath := range paths {
 			fullPath := filepath.Join(root, filepath.FromSlash(relPath))
 			if err := os.Remove(fullPath); err != nil {

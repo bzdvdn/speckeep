@@ -18,6 +18,7 @@ type FeatureState struct {
 	Slug           string `json:"slug"`
 	Phase          string `json:"phase"`
 	SpecExists     bool   `json:"spec_exists"`
+	CardExists     bool   `json:"card_exists"`
 	HotfixExists   bool   `json:"hotfix_exists"`
 	InspectExists  bool   `json:"inspect_exists"`
 	PlanExists     bool   `json:"plan_exists"`
@@ -32,6 +33,7 @@ type FeatureState struct {
 	TasksTotal     int    `json:"tasks_total"`
 	TasksCompleted int    `json:"tasks_completed"`
 	TasksOpen      int    `json:"tasks_open"`
+	CardPath       string `json:"card_path,omitempty"`
 	ReadyFor       string `json:"ready_for,omitempty"`
 	Blocked        bool   `json:"blocked"`
 	CurrentBranch  string `json:"current_branch,omitempty"`
@@ -60,17 +62,20 @@ func State(ctx context.Context, root, slug string) (FeatureState, error) {
 	}
 
 	specPath, _ := featurepaths.ResolveSpec(specsDir, slug)
+	cardPath, cardExists := featurepaths.ResolveTaskCard(specsDir, slug)
 	hotfixPath, _ := featurepaths.ResolveHotfix(specsDir, slug)
 	inspectPath, inspectLegacyFlat := featurepaths.ResolveInspect(specsDir, slug)
 	legacyInspectPath := featurepaths.Inspect(specsDir, slug)
 	planPath, _ := featurepaths.ResolvePlan(specsDir, slug)
-	tasksPath, _ := featurepaths.ResolveTasks(specsDir, slug)
+	tasksPath, _ := featurepaths.ResolveTasksOnly(specsDir, slug)
 	verifyPath, _ := featurepaths.ResolveVerify(specsDir, slug)
 	archiveSlugDir := filepath.Join(archiveDir, slug)
 
 	state := FeatureState{
 		Slug:         slug,
 		SpecExists:   fileExists(specPath),
+		CardExists:   cardExists,
+		CardPath:     cardPath,
 		HotfixExists: fileExists(hotfixPath),
 		PlanExists:   fileExists(planPath),
 		TasksExists:  fileExists(tasksPath),
@@ -90,6 +95,14 @@ func State(ctx context.Context, root, slug string) (FeatureState, error) {
 		state.TasksTotal = total
 		state.TasksCompleted = completed
 		state.TasksOpen = open
+	} else if state.CardExists {
+		total, completed, open, err := taskCounts(cardPath)
+		if err != nil {
+			return FeatureState{}, err
+		}
+		state.TasksTotal = total
+		state.TasksCompleted = completed
+		state.TasksOpen = open
 	}
 
 	state.Archived = archiveExists(archiveSlugDir)
@@ -98,12 +111,15 @@ func State(ctx context.Context, root, slug string) (FeatureState, error) {
 
 	if branch, err := gitutil.CurrentBranch(context.Background(), root); err == nil {
 		state.CurrentBranch = branch
-		if !state.Archived && (state.SpecExists || state.HotfixExists) {
+		if !state.Archived && (state.SpecExists || state.HotfixExists || state.CardExists) {
 			expected := "feature/" + slug
 			if !state.SpecExists && state.HotfixExists {
 				expected = "hotfix/" + slug
 			}
 			if branch != expected && branch != "main" && branch != "master" {
+				state.BranchMismatch = true
+			}
+			if state.CardExists && !state.SpecExists && branch != expected {
 				state.BranchMismatch = true
 			}
 		}
@@ -158,6 +174,32 @@ func inferLifecycle(state *FeatureState, verifyRequired bool) {
 	switch {
 	case state.Archived:
 		state.Phase = "archive"
+	case state.CardExists && !state.SpecExists && !state.HotfixExists:
+		state.Phase = "card"
+		switch {
+		case state.TasksTotal == 0 || state.TasksOpen > 0:
+			state.ReadyFor = "implement"
+		case state.VerifyExists && state.VerifyStatus == StatusBlocked:
+			state.Phase = "verify"
+			state.ReadyFor = "verify"
+			state.Blocked = true
+		case state.VerifyExists && state.VerifyStatus == StatusConcerns:
+			state.Phase = "verify"
+			state.ReadyFor = "verify"
+		case state.VerifyExists && state.VerifyStatus == StatusPass:
+			state.ReadyFor = "archive"
+		case state.VerifyExists && !hasValidVerify:
+			state.Phase = "verify"
+			state.ReadyFor = "verify"
+		case !verifyRequired:
+			state.ReadyFor = "archive"
+		case !hasValidVerify:
+			state.Phase = "verify"
+			state.ReadyFor = "verify"
+		default:
+			state.Phase = "verify"
+			state.ReadyFor = "verify"
+		}
 	case !state.SpecExists && state.HotfixExists:
 		state.Phase = "hotfix"
 		switch {
@@ -324,7 +366,7 @@ func collectSpecSlugs(slugSet map[string]struct{}, dir string) {
 }
 
 func specDirHasArtifacts(dir string) bool {
-	for _, name := range []string{"spec.md", "inspect.md", "summary.md", "hotfix.md"} {
+	for _, name := range []string{"spec.md", "task.md", "inspect.md", "summary.md", "hotfix.md"} {
 		if fileExists(filepath.Join(dir, name)) {
 			return true
 		}

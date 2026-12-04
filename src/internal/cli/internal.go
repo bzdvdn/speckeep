@@ -118,6 +118,20 @@ func newInternalCheckReadyCmd() *cobra.Command {
 				}
 				result, err := workflow.CheckProposeReady(context.Background(), cfg, root, slug)
 				return renderCheckResult(cmd, result, err)
+			case "do":
+				slug := ""
+				if len(phaseArgs) >= 1 {
+					slug = phaseArgs[0]
+				}
+				result, err := workflow.CheckDoReady(context.Background(), cfg, root, slug)
+				return renderCheckResult(cmd, result, err)
+			case "package":
+				slug := ""
+				if len(phaseArgs) >= 1 {
+					slug = phaseArgs[0]
+				}
+				result, err := workflow.CheckPackageReady(context.Background(), cfg, root, slug)
+				return renderCheckResult(cmd, result, err)
 			case "inspect":
 				if len(phaseArgs) < 1 {
 					return fmt.Errorf("slug required for inspect")
@@ -165,7 +179,7 @@ func newInternalCheckReadyCmd() *cobra.Command {
 				result, err := workflow.CheckArchiveReady(context.Background(), cfg, root, phaseArgs[0], phaseArgs[1], reason)
 				return renderCheckResult(cmd, result, err)
 			default:
-				return fmt.Errorf("unknown phase %q, expected: constitution, spec, propose, inspect, plan, tasks, implement, converge, verify, archive", phase)
+				return fmt.Errorf("unknown phase %q, expected: constitution, spec, propose, package, do, inspect, plan, tasks, implement, converge, verify, archive", phase)
 			}
 		},
 	}

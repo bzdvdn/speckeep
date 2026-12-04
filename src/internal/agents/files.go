@@ -161,7 +161,7 @@ func commandWrapperDirPatterns() []struct {
 // refresh and cleanup remove.
 func LegacyPrefixPaths(commands []CommandDefinition) []string {
 	var paths []string
-	for _, cmd := range commands {
+	for _, cmd := range AllCommands("sh") {
 		for _, pattern := range commandWrapperDirPatterns() {
 			paths = append(paths, pattern.dir+"/"+"speckeep"+pattern.sep+cmd.Name+pattern.ext)
 		}
@@ -175,7 +175,7 @@ func LegacyPrefixPaths(commands []CommandDefinition) []string {
 // renamed, so refresh and cleanup remove them outright.
 func LegacyCommandWrapperPaths(commands []CommandDefinition) []string {
 	var paths []string
-	for _, cmd := range commands {
+	for _, cmd := range AllCommands("sh") {
 		for _, pattern := range commandWrapperDirPatterns() {
 			paths = append(paths, pattern.dir+"/"+"spk"+pattern.sep+cmd.Name+pattern.ext)
 		}

@@ -1,5 +1,7 @@
 # speckeep Docs
 
+> **Current docs: speckeep 2.0.** Looking for [1.x documentation](/v1/en/)?
+
 `speckeep` is a lightweight project context kit for development agents and humans.
 
 This documentation is organized into a few practical guides:

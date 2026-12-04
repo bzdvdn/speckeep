@@ -112,7 +112,7 @@ The intended agent workflow is strict:
 6. `implement`
 7. `archive`
 
-`inspect` and `verify` are optional on-demand audits (always available, skipped by default). `plan` is opt-in: small/medium low-risk features go straight to `tasks` from `spec.md`, and `/spk-propose` covers spec + tasks (plus `data-model.md`/contracts when needed) without ever writing `plan.md`.
+`inspect` and `verify` are optional on-demand audits (always available, skipped by default). `plan` is opt-in. The default lane is `/spk-do`: one `task.md` (Goal/AC/tasks/proof) and one pass, no `spec.md`/`plan.md`/`tasks.md`. `/spk-propose` is the package lane for multi-surface/risky work (spec + tasks, plus `data-model.md`/contracts when needed) and never writes `plan.md`.
 
 Dependency rules:
 
@@ -129,15 +129,14 @@ Dependency rules:
 
 Available at any phase:
 
-- `/spk-grill`: optional pre-spec interview — resolve the design tree before writing a spec
+- `/spk-grill`: optional pre-flight — resolve the design tree and recommend `do` or `package`
 - `/spk-research`: optional technical research — investigate a concrete unknown and write a cited `research.md`
 - `/spk-diagnose`: optional bug diagnosis loop — reproduce, minimize, hypothesize, fix, regression-test
-- `/spk-challenge`: adversarial review of spec or plan — finds weak assumptions, untestable AC, scope drift
-- `/spk-propose`: express lane — small/medium low-risk idea → `spec.md` + `tasks.md` (+ `data-model.md`/contracts when needed), straight to implement; falls back to `/spk-spec` only on several features, breaking/migration, or cross-service work, and never writes `plan.md`
-- `/spk-converge`: fast closing loop — re-checks an implemented feature cheaply, appends follow-up tasks, repeats until converged (lighter than verify)
+- `/spk-do`: default one-pass lane — one `task.md` (Goal/AC/tasks/proof) and one pass; package is only an escalation for multi-module, contract/data/security, cross-service, or unclear work
+- `/spk-package`: package lane — multi-surface/risky idea → `spec.md` + `tasks.md` + implement (+ `data-model.md`/contracts when needed); `/spk-propose` and `/spk-spec` remain internal references
+- `/spk-audit`: one independent audit skill — `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`; `inspect`/`verify`/`converge`/`challenge`/`scope` remain legacy aliases
 - `/spk-handoff`: compact session handoff document for new sessions
 - `/spk-hotfix`: emergency fix outside standard chain (≤3 files, known root cause)
-- `/spk-scope`: quick scope boundary check (inline only, no file)
 - `/spk-recap`: project-level overview of all active features
 - `/spk-module-context <path>`: document a module/app — the agent writes/refreshes `<path>/CONTEXT.md` (purpose, how it works, contracts, gotchas); `REPOSITORY_MAP.md` carries the `## Modules & Context` pointer index
 

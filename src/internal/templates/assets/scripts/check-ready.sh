@@ -16,7 +16,7 @@ PHASE="$1"
 shift
 
 case "$PHASE" in
-  constitution|spec|propose|inspect|plan|tasks|implement|verify|converge|archive)
+  constitution|spec|propose|package|do|inspect|plan|tasks|implement|verify|converge|archive)
     exec "$SCRIPT_DIR/run-speckeep.sh" __internal check-ready "$PHASE" --root "$ROOT_DIR" "$@"
     ;;
   *)

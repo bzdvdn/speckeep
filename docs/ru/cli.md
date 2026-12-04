@@ -423,11 +423,11 @@ speckeep import openspec . --json
 
 ### `speckeep risk <slug> [path]`
 
-Оценивает риск фичи по сигналам spec/tasks и рекомендует строгость spec — например, стоит ли запускать `/spk-inspect` или `/spk-plan`. Read-only эвристика, не гейт.
+Оценивает риск фичи по сигналам spec/tasks и рекомендует строгость — например, стоит ли использовать `/spk-audit` или `/spk-package`. Read-only эвристика, не гейт.
 
 ### `speckeep explore [path]`
 
-Создаёт лёгкое exploration-workspace для неструктурированного исследования до появления spec. Флаги: `--slug`, `--branch`, `--name`; slug по умолчанию берётся из текущей ветки. Используйте, когда требования неясны, затем переходите к `/spk-spec` или `/spk-propose`.
+Создаёт лёгкое exploration-workspace для неструктурированного исследования до появления package. Флаги: `--slug`, `--branch`, `--name`; slug по умолчанию берётся из текущей ветки. Используйте, когда требования неясны, затем переходите к `/spk-grill` или `/spk-package`.
 
 ### `speckeep schema`
 

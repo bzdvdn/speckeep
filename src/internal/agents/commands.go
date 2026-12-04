@@ -9,10 +9,71 @@ type CommandDefinition struct {
 	Category    string
 }
 
+// coreCommandOrder is the 2.0 default skill surface. Legacy phase prompts
+// remain generated as files (package/audit/do reference them), but they are no
+// longer top-level skills.
+var coreCommandOrder = []string{
+	"do",
+	"package",
+	"audit",
+	"grill",
+	"repo-map",
+	"module-context",
+	"constitution",
+	"glossary",
+}
+
+// DefaultCommands returns the 2.0 skill surface: the flow, pre-flight, and
+// durable-context skills. Legacy phase commands are intentionally not
+// generated; AllCommands still exposes them for cleanup/tests.
 func DefaultCommands(shell string) []CommandDefinition {
+	all := allCommands(shell)
+	byName := make(map[string]CommandDefinition, len(all))
+	for _, cmd := range all {
+		byName[cmd.Name] = cmd
+	}
+	out := make([]CommandDefinition, 0, len(coreCommandOrder))
+	for _, name := range coreCommandOrder {
+		if cmd, ok := byName[name]; ok {
+			out = append(out, cmd)
+		}
+	}
+	return out
+}
+
+// AllCommands returns every known command, including legacy phase aliases.
+// Only cleanup/migration paths should iterate it; generation uses
+// DefaultCommands.
+func AllCommands(shell string) []CommandDefinition {
+	return allCommands(shell)
+}
+
+func allCommands(shell string) []CommandDefinition {
 	normalizedShell := normalizeShell(shell)
 
 	return []CommandDefinition{
+		{
+			Name:        "do",
+			Description: "Default one-pass lane: one task card, proof, and gate; no spec/tasks unless escalated",
+			PromptPath:  ".speckeep/templates/prompts/do.md",
+			Extras:      []string{scriptPath("check-ready", normalizedShell) + " do"},
+			Category:    "workflow",
+		},
+		{
+			Name:        "package",
+			Description: "Package lane: multi-surface/risky work → spec + tasks + implement (+ optional audit)",
+			PromptPath:  ".speckeep/templates/prompts/package.md",
+			Extras:      nil,
+			Category:    "workflow",
+		},
+		{
+			Name:        "audit",
+			Description: "Independent audit in one skill: intent, evidence, diff, loop, scope",
+			PromptPath:  ".speckeep/templates/prompts/audit.md",
+			Extras:      nil,
+			Optional:    true,
+			Category:    "workflow",
+		},
 		{
 			Name:        "constitution",
 			Description: "Create or update the project constitution",
@@ -22,21 +83,21 @@ func DefaultCommands(shell string) []CommandDefinition {
 		},
 		{
 			Name:        "spec",
-			Description: "Create or update one feature spec",
+			Description: "Package internal: create/update one full spec (prefer /spk-package)",
 			PromptPath:  ".speckeep/templates/prompts/spec.md",
 			Extras:      []string{scriptPath("check-ready", normalizedShell) + " spec"},
 			Category:    "workflow",
 		},
 		{
 			Name:        "propose",
-			Description: "Recommended default for a small/medium low-risk feature: idea → spec + tasks in one pass (design-heavy → /spk-spec)",
+			Description: "Package internal: idea → spec + tasks (prefer /spk-package)",
 			PromptPath:  ".speckeep/templates/prompts/propose.md",
 			Extras:      []string{scriptPath("check-ready", normalizedShell) + " propose"},
 			Category:    "workflow",
 		},
 		{
 			Name:        "inspect",
-			Description: "Inspect one feature for consistency and quality",
+			Description: "Legacy audit mode: inspect intent/clarity (prefer /spk-audit intent)",
 			PromptPath:  ".speckeep/templates/prompts/inspect.md",
 			Extras: []string{
 				scriptPath("check-ready", normalizedShell) + " inspect",
@@ -78,7 +139,7 @@ func DefaultCommands(shell string) []CommandDefinition {
 		},
 		{
 			Name:        "verify",
-			Description: "Verify one implemented feature package",
+			Description: "Legacy audit mode: verify AC/proof (prefer /spk-audit evidence)",
 			PromptPath:  ".speckeep/templates/prompts/verify.md",
 			Extras: []string{
 				scriptPath("check-ready", normalizedShell) + " verify",
@@ -88,7 +149,7 @@ func DefaultCommands(shell string) []CommandDefinition {
 		},
 		{
 			Name:        "converge",
-			Description: "Close a feature fast: re-check tasks/proofs, append follow-up tasks, repeat until converged",
+			Description: "Legacy audit mode: fast closing loop (prefer /spk-audit loop)",
 			PromptPath:  ".speckeep/templates/prompts/converge.md",
 			Extras:      []string{scriptPath("check-ready", normalizedShell) + " converge"},
 			Optional:    true,
@@ -111,7 +172,7 @@ func DefaultCommands(shell string) []CommandDefinition {
 		},
 		{
 			Name:        "challenge",
-			Description: "Adversarial review of a feature spec or plan",
+			Description: "Legacy audit mode: adversarial review (prefer /spk-audit challenge)",
 			PromptPath:  ".speckeep/templates/prompts/challenge.md",
 			Extras:      nil,
 			Optional:    true,
@@ -119,7 +180,7 @@ func DefaultCommands(shell string) []CommandDefinition {
 		},
 		{
 			Name:        "grill",
-			Description: "Optional pre-spec interview: resolve the design tree before writing a spec",
+			Description: "Optional pre-flight: resolve the design tree and recommend do or package",
 			PromptPath:  ".speckeep/templates/prompts/grill.md",
 			Extras:      nil,
 			Optional:    true,
@@ -127,7 +188,7 @@ func DefaultCommands(shell string) []CommandDefinition {
 		},
 		{
 			Name:        "scope",
-			Description: "Quick scope boundary check for a feature",
+			Description: "Legacy audit mode: scope boundary check (prefer /spk-audit scope)",
 			PromptPath:  ".speckeep/templates/prompts/scope.md",
 			Extras:      nil,
 			Optional:    true,

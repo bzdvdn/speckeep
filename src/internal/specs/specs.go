@@ -62,6 +62,11 @@ func Show(ctx context.Context, root, name string) (string, error) {
 	specPath, _ := featurepaths.ResolveSpec(specsDir, name)
 	content, err := os.ReadFile(specPath)
 	if err != nil {
+		if cardPath, ok := featurepaths.ResolveTaskCard(specsDir, name); ok {
+			if cardContent, cardErr := os.ReadFile(cardPath); cardErr == nil {
+				return string(cardContent), nil
+			}
+		}
 		return "", fmt.Errorf("read spec %q: %w", name, err)
 	}
 

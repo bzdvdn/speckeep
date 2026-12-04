@@ -170,9 +170,9 @@ func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch st
 		DryRun:        dryRun,
 	}
 
-	needArchive := state.SpecExists || state.HotfixExists
+	needArchive := state.SpecExists || state.HotfixExists || state.CardExists
 	if !needArchive && !state.Archived {
-		return FinishResult{}, fmt.Errorf("no active spec/hotfix and no archive found for %s", slug)
+		return FinishResult{}, fmt.Errorf("no active spec, hotfix, or task card and no archive found for %s", slug)
 	}
 
 	if needArchive {

@@ -2,7 +2,7 @@
 
 Контекст: `.speckeep/`. Языки: docs=[DOCS_LANGUAGE], agent=[AGENT_LANGUAGE], comments=[COMMENTS_LANGUAGE]
 
-Цепочка: `constitution → spec → [inspect, опц.] → [plan, опц.] → tasks → implement → archive`; `verify` — опц. аудит (по умолчанию пропускается). `/spk-propose` — дефолтный вход для маленькой/средней низкорисковой фичи (spec+tasks, плюс `data-model.md`/contracts при необходимости): не грузи `sdd`-роутер; `/spk-spec` — только если несколько фич, ломает контракт/данные или нужно межсервисное согласование; propose — дефолт для маленьких/средних низкорисковых фич, `plan.md` не пишет, сомнения — в `## Open Questions`; plan — opt-in после spec. `workflow.verify: required` = обязательный гейт перед archive.
+Цепочка: `context → do (card) → archive` по умолчанию; `package` (`/spk-package` → spec/tasks/implement) — только для крупного/риска. `audit` — опциональная независимая проверка. `/spk-do` — дефолтный вход: одна задача → `task.md` (Goal/AC/tasks/proof), без spec/plan/tasks; `/spk-package` — package для multi-surface; `/spk-spec` остаётся внутренним reference для нескольких фич, ломающего/миграции, межсервисного; `plan.md` — opt-in. `workflow.verify: required` = обязательный гейт перед archive.
 
 Базовые правила:
 
@@ -10,13 +10,13 @@
 - Пути/конфиг: `.speckeep/speckeep.yaml` читай ≤ 1 раза за сессию: `<specs_dir>`, `<archive_dir>`, `project.constitution_file`. Нет конфига → `specs/active`, `specs/archived`, `CONSTITUTION.md`.
 - Конституция: сначала `.speckeep/constitution.summary.md`, если есть; иначе `project.constitution_file` из конфига.
 - Доменный язык: `.speckeep/glossary.md` — раз за сессию, если есть; переиспользуй термины, синонимы не вводи. Создаётся только `/spk-glossary`.
-- Ветки: только `/spk-spec`/`/spk-propose` переключают/создают `feature/<slug>` (или `--branch`); остальные фазы уже должны быть на нужной ветке.
-- Скрипты: `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>` — только для гейтируемых фаз (`constitution`, `spec`, `propose`, `inspect`, `plan`, `tasks`, `implement`, `verify`, `converge`); aux-командам гейт не нужен. Доверяй exit code; исходники `.speckeep/scripts/*` не читай.
-- Скиллы: workflow — skill-pack (`sdd`-роутер + `spk-<phase>/SKILL.md` на фазу). Грузи только нужный фазовый скилл; `sdd` — когда фаза неочевидна.
+- Ветки: `/spk-do` и `/spk-package` переключают/создают `feature/<slug>` (или `--branch`); остальные фазы уже должны быть на нужной ветке.
+- Скрипты: `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>` — только для `do` и `package`; aux-командам гейт не нужен. Доверяй exit code; исходники `.speckeep/scripts/*` не читай.
+- Скиллы: `spk-do` (дефолт), `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-constitution`, `spk-glossary`. Грузи только нужный; legacy phase prompts — это reference, а не сгенерированные скиллы.
 - Scope/load: только текущий slug; без широких сканов и чужих артефактов; surfaces из `Touches:`. Формы — из `.speckeep/templates/*`.
 - Git: без `commit/push/tag` и PR без явной просьбы.
 - Done: задача закрыта только с observable proof (файл, тест, вывод команды); артефакт должен быть понятен коллеге без пояснений.
-- Proof: под каждой `[x]` задачей в `tasks.md` — строка `Proof: <kind> <path> [<anchor>]` (`code|test|docs|chore`). Без `Proof:` задача не закрыта; `trace`, `doctor` и archive читают только эти строки.
+- Proof: под каждой `[x]` задачей в `tasks.md` или `task.md` — строка `Proof: <kind> <path> [<anchor>]` (`code|test|docs|chore`). Без `Proof:` задача не закрыта; `trace`, `doctor` и archive читают только эти строки.
 - Trace: после `feature/<slug>` выполни `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] trace init <slug>`. `Touches:` — план; `trace <slug> --files` — факт (`Unmapped` = drift); `trace --file <path>` — кто менял файл.
 - Токен-дисциплина: та же фаза → продолжай в сессии (`continue`); не перевызывай skill (перезагрузка промпта). Переход фазы — одна загрузка; `Готово к` называет следующий шаг, а не повтор.
 - End block: каждая фаза завершается каноническим блоком ниже (`Вернуться к` при blocked).
