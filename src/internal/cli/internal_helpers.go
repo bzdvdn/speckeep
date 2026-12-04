@@ -151,7 +151,7 @@ func newInternalLinkAgentsCmd() *cobra.Command {
 			if len(args) >= 1 {
 				agentsFile = args[0]
 			}
-			snippetFile := ".speckeep/templates/agents-snippet.md"
+			snippetFile := ".speckeep/templates/agents-core.md"
 			if len(args) == 2 {
 				snippetFile = args[1]
 			}

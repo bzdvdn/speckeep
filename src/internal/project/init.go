@@ -236,7 +236,7 @@ func Initialize(root string, options InitOptions) (InitResult, error) {
 	messages = append(messages, fmt.Sprintf("configured languages: docs=%s agent=%s comments=%s", cfg.Language.Docs, cfg.Language.Agent, cfg.Language.Comments))
 	messages = append(messages, fmt.Sprintf("configured shell: %s", cfg.Runtime.Shell))
 	agentsPath := filepath.Join(root, "AGENTS.md")
-	snippetPath := filepath.Join(templatesDir, "agents-snippet.md")
+	snippetPath := filepath.Join(templatesDir, "agents-core.md")
 	changed, err := ensureAgentsSnippet(root, agentsPath, snippetPath)
 	if err != nil {
 		return InitResult{}, err

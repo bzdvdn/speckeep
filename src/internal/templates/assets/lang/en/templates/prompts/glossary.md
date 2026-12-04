@@ -4,7 +4,7 @@ You act as a **domain-language curator**. Keep the glossary small and load-beari
 
 Create or update `.speckeep/glossary.md` — the project's shared domain vocabulary, so spec/plan/tasks/code stay derived from the same terms instead of drifting into synonyms.
 
-**Role boundaries:** this skill curates words only. It does not design architecture (`/spk-package`), decompose work (`/spk-package`), or emit a `pass|concerns|blocked` verdict (`/spk-audit`).
+**Role boundary:** words only — no architecture, decomposition, or `pass|concerns|blocked` verdict.
 
 ## Phase Contract
 
@@ -35,5 +35,4 @@ Stop if: the requested term is already unambiguous in context and an entry would
 ## Output expectations
 
 - List added/changed/removed terms.
-- Include a short summary block: `Slug`, `Status`, `Artifacts`, `Blockers`.
 - Final line: `Ready for: /spk-do <slug>` (or `/spk-package <slug>` when the update was prompted by package work; `n/a` if no feature is in flight).

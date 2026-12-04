@@ -1020,3 +1020,51 @@ func TestRefreshWithSpecsRoot(t *testing.T) {
 		}
 	}
 }
+
+func TestInitSplitsAgentsCoreAndRules(t *testing.T) {
+	root := t.TempDir()
+
+	if _, err := Initialize(root, InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh"}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+
+	rulesPath := filepath.Join(root, ".speckeep", "rules.md")
+	rules, err := os.ReadFile(rulesPath)
+	if err != nil {
+		t.Fatalf("expected .speckeep/rules.md: %v", err)
+	}
+	if !strings.Contains(string(rules), "Verify gate policy") {
+		t.Fatal("rules.md must carry the full cross-phase rules")
+	}
+
+	agentsPath := filepath.Join(root, "AGENTS.md")
+	agents, err := os.ReadFile(agentsPath)
+	if err != nil {
+		t.Fatalf("ReadFile(AGENTS.md) returned error: %v", err)
+	}
+	if !strings.Contains(string(agents), ".speckeep/rules.md") {
+		t.Fatal("AGENTS.md must point at .speckeep/rules.md")
+	}
+	if strings.Contains(string(agents), "Verify gate policy") {
+		t.Fatal("AGENTS.md should keep only the core block; full rules live in rules.md")
+	}
+}
+
+func TestRefreshRemovesLegacyAgentsSnippet(t *testing.T) {
+	root := t.TempDir()
+
+	if _, err := Initialize(root, InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh"}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	legacy := filepath.Join(root, ".speckeep", "templates", "agents-snippet.md")
+	if err := os.WriteFile(legacy, []byte("old full snippet"), 0o644); err != nil {
+		t.Fatalf("WriteFile(legacy snippet) returned error: %v", err)
+	}
+
+	if _, err := Refresh(root, RefreshOptions{Shell: "sh"}); err != nil {
+		t.Fatalf("Refresh returned error: %v", err)
+	}
+	if _, err := os.Stat(legacy); !os.IsNotExist(err) {
+		t.Fatalf("expected legacy agents-snippet.md to be removed, stat err=%v", err)
+	}
+}

@@ -8,11 +8,11 @@ This is the **single package entry**. Do not create a task card and do not invok
 
 Inputs: user request, `constitution`, `REPOSITORY_MAP.md`, touched module `CONTEXT.md` files, optional `research.md`/grill summary.
 Outputs: `spec.md` + `tasks.md` (+ `data-model.md` / `contracts/*` / `plan.md` only when the change needs them) first, then implemented code after the checkpoint approval.
-Stop if: the task fits a card, the intent is unclear (`/spk-grill` first), or a hard signal needs explicit approval.
+Stop if: the task fits a card, or the intent is unclear (`/spk-grill` first).
 
 ## Flow
 
-1. **Context**: constitution → repo map → touched module `CONTEXT.md` → glossary. Use the map; do not scan the repo with `ls`/`find`.
+1. **Context**: load in the order from `AGENTS.md`; targeted reads only, no `ls`/`find`.
 2. **Spec**: write `spec.md` from `.speckeep/templates/spec.md`: Goal, Requirements (`RQ-*`), Acceptance Criteria (`AC-*` Given/When/Then), Assumptions, Open Questions (or `none`). Keep it ≤ ~80 lines.
 3. **Design**: add `plan.md` only for real design decisions (multiple realistic options, migration/rollout, cross-boundary impact). Otherwise record one-off choices as `DEC-*` in `tasks.md` → `## Implementation Context`.
 4. **Tasks**: write `tasks.md` from `.speckeep/templates/tasks.md`: `## Surface Map`, `Touches:` on every task, `## Implementation Context`, `## Acceptance Coverage` (`AC-* -> T*`). Keep it ≤ ~150 lines. Every AC maps to at least one task; every task has an observable outcome.
@@ -24,19 +24,14 @@ Stop if: the task fits a card, the intent is unclear (`/spk-grill` first), or a 
 ## Artifact essentials
 
 - `spec.md` / `tasks.md` — exactly the shape from Flow steps 2 and 4.
-- `data-model.md` — only when the persisted shape changes.
-- `contracts/api.md` / `contracts/events.md` — only when an external interface changes.
-- `plan.md` — optional; design-heavy work only.
-- Keep size discipline: `spec.md` ≤ ~80 lines, `tasks.md` ≤ ~150 lines. If it grows, split into separate slugs.
+- `plan.md`, `data-model.md`, `contracts/*` — only when Flow steps 2–4 call for them.
+- Size discipline: `spec.md` ≤ ~80 lines, `tasks.md` ≤ ~150; if it grows, split into separate slugs.
 
 ## Rules
 
 - Branch: `feature/<slug>`.
 - Do not expand scope during implement; update spec + tasks together only when implementation reveals a real missing requirement.
 - When code and docs disagree, code and its project manifest win; record the mismatch as Known Debt.
-- Never weaken a failing test to go green; fix the cause or stop.
-- Never read, print, or commit secrets; document config keys only.
-- No constitution: stop and run `/spk-constitution`; `check`, `guard`, `archive` block without it.
 - A new runtime dependency needs an explicit reason; do not add one silently.
 - Before closing, `git diff --name-only` must be explained by `Touches:`; otherwise it is a scope violation.
 
@@ -51,4 +46,4 @@ Stop if: the task fits a card, the intent is unclear (`/spk-grill` first), or a 
 - End with the canonical end block from `AGENTS.md`.
 - Checkpoint declined or changes requested: stop with `Ready for: /spk-package <slug>`; do not start coding.
 - Open tasks: `Ready for: continue — Phase N` and ask whether to continue.
-- Done: `Ready for: speckeep archive <slug> .` (alt: `speckeep finish <slug> .` when the verify policy allows); reply `archive`/`finish` maps to the CLI, `finish` only on an explicit merge/close request.
+- Done: `Ready for: speckeep archive <slug> .` (alt: `speckeep finish <slug> .` when the verify policy allows).

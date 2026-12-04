@@ -40,12 +40,4 @@
 
 - Запиши/patch `<path>/CONTEXT.md`; существующую прозу и любой узнаваемый секционированный/сгенерированный блок сохрани.
 - Кратко (несколько пунктов) перескажи, что задокументировал (purpose, ключевые потоки, контракты).
-- Заверши стандартным end block (см. AGENTS.md); вернись в вызвавшую фазу:
-  ```
-  Slug: <slug>
-  Status: module-context
-  Artifacts: <path>/CONTEXT.md
-  Blockers: <none | причина>
-  Готово к: /spk-do <slug>   (или "/spk-package <slug>"; "speckeep archive <slug> ." когда простаиваешь; alt: "speckeep finish <slug> ." для локального merge)
-  ```
-- Финальная строка: `Готово к: /spk-do <slug>` (или `/spk-package <slug>`, если вызвавшая полоса — package).
+- Заверши end block из `AGENTS.md` (Status `module-context`, Artifacts `<path>/CONTEXT.md`); вернись в вызвавшую фазу. Финальная строка: `Готово к: /spk-do <slug>` (или `/spk-package <slug>`, если вызвавшая полоса — package).

@@ -67,6 +67,7 @@ func Files(settings LanguageSettings) ([]File, error) {
 	}{
 		{RelativePath: "constitution.md", TargetPath: "constitution.md", Mode: 0o644, Language: settings.Docs},
 		{RelativePath: "templates/constitution.md", TargetPath: "templates/constitution.md", Mode: 0o644, Language: settings.Docs},
+		{RelativePath: "templates/constitution-summary.md", TargetPath: "templates/constitution-summary.md", Mode: 0o644, Language: settings.Docs},
 		{RelativePath: "templates/spec.md", TargetPath: "templates/spec.md", Mode: 0o644, Language: settings.Docs},
 		{RelativePath: "templates/do.md", TargetPath: "templates/do.md", Mode: 0o644, Language: settings.Docs},
 		{RelativePath: "templates/plan.md", TargetPath: "templates/plan.md", Mode: 0o644, Language: settings.Docs},
@@ -78,7 +79,8 @@ func Files(settings LanguageSettings) ([]File, error) {
 		{RelativePath: "templates/archive/summary.md", TargetPath: "templates/archive/summary.md", Mode: 0o644, Language: settings.Docs},
 		{RelativePath: "templates/inspect.md", TargetPath: "templates/inspect.md", Mode: 0o644, Language: settings.Docs},
 		{RelativePath: "templates/verify.md", TargetPath: "templates/verify.md", Mode: 0o644, Language: settings.Docs},
-		{RelativePath: "templates/agents-snippet.md", TargetPath: "templates/agents-snippet.md", Mode: 0o644, Language: settings.Agent},
+		{RelativePath: "templates/agents-core.md", TargetPath: "templates/agents-core.md", Mode: 0o644, Language: settings.Agent},
+		{RelativePath: "templates/agents-snippet.md", TargetPath: "rules.md", Mode: 0o644, Language: settings.Agent},
 		{RelativePath: "templates/commands.md", TargetPath: "templates/commands.md", Mode: 0o644, Language: settings.Agent},
 		{RelativePath: "templates/prompts/constitution.md", TargetPath: "templates/prompts/constitution.md", Mode: 0o644, Language: settings.Agent},
 		{RelativePath: "templates/prompts/do.md", TargetPath: "templates/prompts/do.md", Mode: 0o644, Language: settings.Agent},

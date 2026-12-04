@@ -57,14 +57,4 @@ Grill Summary
 
 By default keep the summary in chat. If the user explicitly asks to persist it, write `specs/active/<slug>/grill.md` in the same compact format.
 
-End with the canonical end block from `AGENTS.md`:
-
-```text
-Slug: <slug | n/a>
-Status: grill
-Artifacts: none
-Blockers: <none | open questions>
-Ready for: /spk-do <slug>   (or /spk-package <slug>)
-```
-
-Final line: `Ready for: /spk-do <slug>` or `Ready for: /spk-package <slug>`.
+End with the canonical end block from `AGENTS.md` (Status `grill`, Artifacts `none`). Final line: `Ready for: /spk-do <slug>` or `Ready for: /spk-package <slug>`.

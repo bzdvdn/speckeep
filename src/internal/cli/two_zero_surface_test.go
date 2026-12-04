@@ -171,7 +171,48 @@ func TestGuardTreatsArchivedFeaturesAsClosed(t *testing.T) {
 	if err != nil {
 		t.Fatalf("guard must pass once the only feature is archived, got error %v\n%s", err, stdout)
 	}
-	if !strings.Contains(stdout, "pass") {
-		t.Fatalf("guard verdict should be pass, got:\n%s", stdout)
+	if !strings.Contains(stdout, "pass") || !strings.Contains(stdout, "no active features") {
+		t.Fatalf("guard verdict should be pass with no active features, got:\n%s", stdout)
+	}
+}
+
+func TestContextProjectReportsAlwaysOnFootprint(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+
+	stdout, _, err := executeRoot(t, "context", "--project", root)
+	if err != nil {
+		t.Fatalf("context --project returned error: %v", err)
+	}
+	for _, want := range []string{"Always-on", "rules.md", "Total always-on", "prompts/do.md"} {
+		if !strings.Contains(stdout, want) {
+			t.Fatalf("context --project missing %q, got:\n%s", want, stdout)
+		}
+	}
+
+	jsonOut, _, err := executeRoot(t, "context", "--project", root, "--json")
+	if err != nil {
+		t.Fatalf("context --project --json returned error: %v", err)
+	}
+	var payload struct {
+		AlwaysOnTokens int `json:"always_on_tokens"`
+		OnDemand       []struct {
+			Name string `json:"name"`
+		} `json:"on_demand"`
+	}
+	if err := json.Unmarshal([]byte(jsonOut), &payload); err != nil {
+		t.Fatalf("decode context project json: %v\n%s", err, jsonOut)
+	}
+	if payload.AlwaysOnTokens <= 0 {
+		t.Fatalf("always_on_tokens = %d, want > 0", payload.AlwaysOnTokens)
+	}
+	foundRules := false
+	for _, entry := range payload.OnDemand {
+		if entry.Name == "rules.md" {
+			foundRules = true
+		}
+	}
+	if !foundRules {
+		t.Fatalf("on_demand must include rules.md, got %+v", payload.OnDemand)
 	}
 }

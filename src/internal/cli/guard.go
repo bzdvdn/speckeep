@@ -160,8 +160,12 @@ reading spec prose — only structure and deterministic proof.`,
 func printGuard(cmd *cobra.Command, result guardResult) {
 	w := cmd.OutOrStdout()
 	if result.Passed {
+		verdict := fmt.Sprintf("verdict: %s — all %d features are closeable", styleOK(w, "pass"), len(result.Features))
+		if len(result.Features) == 0 {
+			verdict = fmt.Sprintf("verdict: %s — no active features", styleOK(w, "pass"))
+		}
 		printPanel(w, "speckeep guard", []string{
-			fmt.Sprintf("verdict: %s — all %d features are closeable", styleOK(w, "pass"), len(result.Features)),
+			verdict,
 		})
 		return
 	}

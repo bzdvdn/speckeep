@@ -8,11 +8,11 @@
 
 Вход: запрос пользователя, `constitution`, `REPOSITORY_MAP.md`, `CONTEXT.md` затронутых модулей, опционально `research.md`/grill summary.
 Выход: сначала `spec.md` + `tasks.md` (+ `data-model.md` / `contracts/*` / `plan.md` только когда реально нужно), затем реализованный код после подтверждения на чекпоинте.
-Стоп, если: задача влезает в card, intent неясен (сначала `/spk-grill`) или жёсткий сигнал требует явного подтверждения.
+Стоп, если: задача влезает в card или intent неясен (сначала `/spk-grill`).
 
 ## Поток
 
-1. **Контекст**: constitution → repo map → `CONTEXT.md` затронутых модулей → glossary. Используй карту; не сканируй репозиторий через `ls`/`find`.
+1. **Контекст**: загружай в порядке из `AGENTS.md`; только точечные чтения, без `ls`/`find`.
 2. **Spec**: запиши `spec.md` по `.speckeep/templates/spec.md`: Goal, Requirements (`RQ-*`), Acceptance Criteria (`AC-*` Given/When/Then), Assumptions, Open Questions (или `none`). Держи ≤ ~80 строк.
 3. **Design**: `plan.md` — только для настоящих design decisions (несколько реалистичных вариантов, migration/rollout, cross-boundary impact). Иначе фиксируй разовые решения как `DEC-*` в `tasks.md` → `## Implementation Context`.
 4. **Tasks**: запиши `tasks.md` по `.speckeep/templates/tasks.md`: `## Surface Map`, `Touches:` у каждой задачи, `## Implementation Context`, `## Acceptance Coverage` (`AC-* -> T*`). Держи ≤ ~150 строк. Каждый AC покрыт ≥ 1 задачей; у каждой задачи есть наблюдаемый outcome.
@@ -24,19 +24,14 @@
 ## Artifact essentials
 
 - `spec.md` / `tasks.md` — ровно по шагам 2 и 4 Flow.
-- `data-model.md` — только если меняется хранимая форма.
-- `contracts/api.md` / `contracts/events.md` — только если меняется внешний интерфейс.
-- `plan.md` — опционально; только для design-heavy работы.
-- Size discipline: `spec.md` ≤ ~80 строк, `tasks.md` ≤ ~150 строк. Если растёт — раздели на отдельные slug.
+- `plan.md`, `data-model.md`, `contracts/*` — только когда этого требуют шаги 2–4.
+- Size discipline: `spec.md` ≤ ~80 строк, `tasks.md` ≤ ~150; если растёт — раздели на отдельные slug.
 
 ## Правила
 
 - Ветка: `feature/<slug>`.
 - Не расширяй scope во время implement; обновляй spec + tasks вместе только если реализация вскрыла реальное отсутствующее требование.
 - При расхождении кода и docs побеждают код и его проектный манифест; расхождение фиксируй как Known Debt.
-- Никогда не ослабляй падающий тест ради зелёного прогона; исправь причину или остановись.
-- Никогда не читай, не печатай и не коммить секреты; документируй только ключи конфигов.
-- Нет конституции — остановись и запусти `/spk-constitution`; `check`, `guard`, `archive` без неё блокируются.
 - Новая runtime-зависимость требует явной причины; не добавляй её молча.
 - Перед закрытием `git diff --name-only` должен объясняться `Touches:`; иначе это scope violation.
 
@@ -51,4 +46,4 @@
 - Заверши каноническим end block из `AGENTS.md`.
 - Чекпоинт отклонён или просят правки: остановись с `Готово к: /spk-package <slug>`; код не начинай.
 - Открытые задачи: `Готово к: continue — Phase N` и спроси, продолжать ли.
-- Всё закрыто: `Готово к: speckeep archive <slug> .` (alt: `speckeep finish <slug> .`, если позволяет verify-политика); ответ `archive`/`finish` переведи в CLI, `finish` — только по явной просьбе merge/close.
+- Всё закрыто: `Готово к: speckeep archive <slug> .` (alt: `speckeep finish <slug> .`, если позволяет verify-политика).

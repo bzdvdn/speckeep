@@ -16,8 +16,10 @@ import (
 )
 
 const (
-	agentsBlockStart = "<!-- speckeep:start -->"
-	agentsBlockEnd   = "<!-- speckeep:end -->"
+	// AgentsBlockStart and AgentsBlockEnd delimit the managed guide block.
+	// Exported so other packages (context --project) never re-hardcode them.
+	AgentsBlockStart = "<!-- speckeep:start -->"
+	AgentsBlockEnd   = "<!-- speckeep:end -->"
 )
 
 type RefreshOptions struct {
@@ -143,7 +145,7 @@ func Refresh(root string, options RefreshOptions) (RefreshResult, error) {
 		return RefreshResult{}, err
 	}
 	agentsPath := filepath.Join(root, cfg.Agents.AgentsFile)
-	snippetPath := filepath.Join(templatesDir, "agents-snippet.md")
+	snippetPath := filepath.Join(templatesDir, "agents-core.md")
 	if err := syncAgentsSnippet(root, agentsPath, snippetPath, options.DryRun, &result); err != nil {
 		return RefreshResult{}, err
 	}
@@ -639,14 +641,14 @@ func syncAgentsSnippet(root, path, snippetPath string, dryRun bool, result *Refr
 
 func renderManagedAgentsBlock(snippet string) string {
 	trimmed := strings.TrimSpace(snippet)
-	return agentsBlockStart + "\n" + trimmed + "\n" + agentsBlockEnd + "\n"
+	return AgentsBlockStart + "\n" + trimmed + "\n" + AgentsBlockEnd + "\n"
 }
 
 func upsertManagedAgentsBlock(current, block string) string {
-	start := strings.Index(current, agentsBlockStart)
-	end := strings.Index(current, agentsBlockEnd)
+	start := strings.Index(current, AgentsBlockStart)
+	end := strings.Index(current, AgentsBlockEnd)
 	if start >= 0 && end > start {
-		end += len(agentsBlockEnd)
+		end += len(AgentsBlockEnd)
 		updated := current[:start] + block + current[end:]
 		return normalizeTrailingWhitespace(updated)
 	}
@@ -780,6 +782,7 @@ var legacyPromptFiles = []string{
 func removeLegacyManagedArtifacts(root string, dryRun bool, result *RefreshResult) error {
 	legacyPaths := append([]string{
 		filepath.ToSlash(filepath.Join(".speckeep", "templates", "prompts", "archive.md")),
+		filepath.ToSlash(filepath.Join(".speckeep", "templates", "agents-snippet.md")),
 	}, agents.LegacyArchivePaths()...)
 	for _, name := range legacyPromptFiles {
 		legacyPaths = append(legacyPaths, filepath.ToSlash(filepath.Join(".speckeep", "templates", "prompts", name)))

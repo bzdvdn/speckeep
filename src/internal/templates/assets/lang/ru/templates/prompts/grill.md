@@ -57,14 +57,4 @@ Grill Summary
 
 По умолчанию держи summary в чате. Если пользователь явно просит сохранить — запиши `specs/active/<slug>/grill.md` в том же компактном формате.
 
-Заверши каноническим end block из `AGENTS.md`:
-
-```text
-Slug: <slug | n/a>
-Status: grill
-Artifacts: none
-Blockers: <none | открытые вопросы>
-Готово к: /spk-do <slug>   (или /spk-package <slug>)
-```
-
-Финальная строка: `Готово к: /spk-do <slug>` или `Готово к: /spk-package <slug>`.
+Заверши каноническим end block из `AGENTS.md` (Status `grill`, Artifacts `none`). Финальная строка: `Готово к: /spk-do <slug>` или `Готово к: /spk-package <slug>`.

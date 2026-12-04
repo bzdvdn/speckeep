@@ -1312,9 +1312,9 @@ func TestInternalLinkAgentsCommandUsesCLIBackend(t *testing.T) {
 	}
 
 	agentsPath := filepath.Join(root, "CUSTOM_AGENTS.md")
-	snippetPath := filepath.Join(root, ".speckeep", "templates", "agents-snippet.md")
+	snippetPath := filepath.Join(root, ".speckeep", "templates", "agents-core.md")
 
-	stdout, _, err := executeRoot(t, "__internal", "link-agents", "--root", root, "CUSTOM_AGENTS.md", ".speckeep/templates/agents-snippet.md")
+	stdout, _, err := executeRoot(t, "__internal", "link-agents", "--root", root, "CUSTOM_AGENTS.md", ".speckeep/templates/agents-core.md")
 	if err != nil {
 		t.Fatalf("internal link-agents command returned error: %v", err)
 	}

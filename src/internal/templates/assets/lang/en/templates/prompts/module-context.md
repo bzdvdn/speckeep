@@ -40,12 +40,4 @@ Stop if: the path is outside the repository, or documenting would require specul
 
 - Write/patch `<path>/CONTEXT.md`; preserve existing prose and any recognizable sectioned/generated block.
 - Summarize what you documented (purpose, key flows, contracts) in a few bullets.
-- End with the standard end block (see AGENTS.md); resume the calling phase:
-  ```
-  Slug: <slug>
-  Status: module-context
-  Artifacts: <path>/CONTEXT.md
-  Blockers: <none | reason>
-  Ready for: /spk-do <slug>   (or "/spk-package <slug>"; "speckeep archive <slug> ." when idle; alt: "speckeep finish <slug> ." for local merge)
-  ```
-- Final line: `Ready for: /spk-do <slug>` (or `/spk-package <slug>` when the calling flow is package).
+- End with the end block from `AGENTS.md` (Status `module-context`, Artifacts `<path>/CONTEXT.md`); resume the calling phase. Final line: `Ready for: /spk-do <slug>` (or `/spk-package <slug>` when the calling flow is package).

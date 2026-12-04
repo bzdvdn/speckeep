@@ -19,14 +19,9 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 - Конкретный технический unknown → research: 1–5 конкретных unknowns, primary sources, cited `research.md`; без кода.
 - Неясная идея или конкурирующие трактовки → `/spk-grill`, затем возвращайся сюда.
 
-## Контекст (загрузить один раз, по порядку)
+## Контекст
 
-1. `.speckeep/constitution.summary.md`, иначе конституция.
-2. `REPOSITORY_MAP.md`.
-3. `<module>/CONTEXT.md` для каждого затронутого модуля.
-4. `.speckeep/glossary.md`, если есть.
-
-Используй карту и точечные чтения; не сканируй репозиторий через `ls`/`find`. Для card: если у модуля нет `CONTEXT.md`, добавь в карточку одну строку `Context debt: <module> — missing CONTEXT.md | stale CONTEXT.md`. Context-задачу добавляй только когда меняются поведение, контракты или инварианты.
+Загружай в порядке из `AGENTS.md` (constitution summary → карта → `CONTEXT.md` модуля → glossary). Только точечные чтения; без `ls`/`find`. Если у затронутого модуля нет `CONTEXT.md`, добавь в карточку строку `Context debt: <module> — missing CONTEXT.md | stale CONTEXT.md`.
 
 ## Контракт до кода
 
@@ -40,19 +35,15 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 ## Guardrails
 
 - Выбери короткий kebab-case slug (2–5 слов).
-- Не выдумывай требования. Если AC/scope требует продуктового решения — задай один точечный вопрос; если всё ещё неясно, `/spk-grill`.
+- Если AC/scope требует продуктового решения — задай один точечный вопрос; если всё ещё неясно, `/spk-grill`.
 - Если `direct` proof не получается — повышай до card; не подменяй доказательство словами.
-- Никогда не ослабляй падающий тест ради зелёного прогона; исправь причину или остановись.
-- Никогда не читай, не печатай и не коммить секреты; документируй только ключи конфигов.
-- Нет конституции — остановись и запусти `/spk-constitution`; `check`, `guard`, `archive` без неё блокируются.
-- Перед закрытием `git diff --name-only` должен объясняться `Touches:`; иначе это scope violation.
 - Если card вырос больше 10 задач — повышай до package.
 - Ставь `Status: done` только когда у каждой задачи есть proof.
 - Ставь `Baseline` в текущий `HEAD` SHA перед proof; если затронутые файлы изменились позже — перезапусти proof или обнови baseline.
 
 ## Квитанция по карточке до кода
 
-- По умолчанию (`workflow.approvals: package`): запиши `do.md`, затем напечатай одну компактную квитанцию: путь `do.md`, Goal, список AC, задачи с планируемым `Proof:` и покрытие `AC-* -> T*`. После этого продолжай в том же проходе — это не гейт.
+- По умолчанию (`workflow.approvals: package`): запиши `do.md`, затем напечатай одну компактную квитанцию: путь `do.md`, Goal, список AC, задачи с планируемым `Proof:`, покрытие `AC-* -> T*` и reverse brief на 2–3 пункта (как будешь делать). После этого продолжай в том же проходе — это не гейт.
 - `workflow.approvals: all`: остановись после квитанции и жди явного «да». Отказ или правки → `Готово к: /spk-do <slug>`; код не пиши.
 
 ## Выполнение
@@ -68,5 +59,4 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 - Запусти `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug>`; исправь findings.
 - Открытые задачи: `Готово к: continue — Phase N` и спроси, продолжать ли.
 - Всё закрыто: `Готово к: speckeep archive <slug> .` (alt: `speckeep finish <slug> .`, если позволяет verify-политика). Для рискованной работы предложи `/spk-audit evidence <slug>`.
-- Ответ `archive`/`finish` переведи в CLI: `archive` — дефолт, `finish` — только по явной просьбе merge/close.
 - Заверши каноническим end block из `AGENTS.md`.

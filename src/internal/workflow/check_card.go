@@ -42,9 +42,25 @@ func InspectCard(ctx context.Context, cfg config.Config, root, cardPath string) 
 
 	checkRequiredHeading(&result, text, goal)
 	checkRequiredHeading(&result, text, acceptance)
-	checkOptionalHeading(&result, text, scope)
 	checkRequiredHeading(&result, text, tasks)
 	checkRequiredHeading(&result, text, coverage)
+
+	// Definition of Ready: a card must say what it does, what it explicitly
+	// does not do, and stay narrow enough to verify in one pass. A missing
+	// required heading is already an error above; these warnings cover an
+	// empty body and the missing optional Scope section.
+	if hasHeading(text, goal) && strings.TrimSpace(markdownSection(text, goal)) == "" {
+		result.AddStructuredWarn("card_goal_missing", CategoryReadiness, "card",
+			"card Goal is empty — state the outcome in one or two lines")
+	}
+	scopeBody := markdownSection(text, scope)
+	if !hasHeading(text, scope) || strings.TrimSpace(scopeBody) == "" {
+		result.AddStructuredWarn("card_scope_missing", CategoryReadiness, "card",
+			"card has no Scope — add In/Out before implementation")
+	} else if !strings.Contains(strings.ToLower(scopeBody), "out:") {
+		result.AddStructuredWarn("card_out_of_scope_missing", CategoryReadiness, "card",
+			"Scope has no Out: line — name what this task does not do")
+	}
 
 	if needsClarificationPattern.MatchString(text) {
 		result.AddStructuredError("needs_clarification_marker", CategoryReadiness, "card",
@@ -88,6 +104,10 @@ func InspectCard(ctx context.Context, cfg config.Config, root, cardPath string) 
 	if hasDuplicateTaskDefinitionIDs(text) {
 		result.AddStructuredWarn("duplicate_task_ids", CategoryTraceability, "card",
 			"task card contains duplicate task IDs")
+	}
+	if touches := uniqueStrings(extractTouchesRefs(text)); len(touches) > 8 {
+		result.AddStructuredWarn("card_touches_wide", CategoryReadiness, "card",
+			fmt.Sprintf("card touches %d paths; split it when the diff keeps growing", len(touches)))
 	}
 	if missing := countTasksWithoutTouches(text); missing > 0 {
 		result.AddStructuredWarn("task_touches_missing", CategoryTraceability, "card",

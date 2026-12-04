@@ -27,7 +27,7 @@ Core rules:
 - CLI: `run-speckeep[SCRIPT_EXT]` only for real commands (`doctor`, `check`, `trace`, `export`, `refresh`); phases are slash commands, never `run-speckeep <phase>`.
 - Close: `archive` by default (PR/manual merge, parked work); `finish` only on an explicit local merge/close request (`--into <branch>`, must exist locally). A reply of `archive`/`finish` maps to the CLI. Never push or delete remote branches; `deferred`/`abandoned` never bypass `Proof:`.
 - Output: no large diffs/full files/logs; concise summary + touched files, small snippets only on request.
-- Don't invent: do not introduce requirements, dependencies, scope, or passing criteria absent from current phase inputs.
+- Don't invent: do not introduce requirements, dependencies, scope, or passing criteria absent from current phase inputs. Never weaken a failing test or an acceptance criterion to go green; fix the cause or stop.
 - Escalation: if a phase cannot be completed honestly (missing artifact, ambiguous intent, unsafe change, blocked gate), STOP and report `Return to: /spk-<phase> <slug>` or ask one targeted question. Never invent a pass, hide a gap, or guess.
 
 Command reference: `.speckeep/templates/commands.md` when the phase did not name the command; `/spk-repo-map` triggers: `.speckeep/templates/prompts/repo-map.md`.

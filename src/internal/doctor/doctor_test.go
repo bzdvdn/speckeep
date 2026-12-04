@@ -858,3 +858,65 @@ func TestCheckReportsMissingCardTemplate(t *testing.T) {
 		t.Fatalf("expected an error about the missing card template, got %+v", result.Findings)
 	}
 }
+
+func TestCheckReportsMissingRulesFile(t *testing.T) {
+	root := t.TempDir()
+
+	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh"}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	if err := os.Remove(filepath.Join(root, ".speckeep", "rules.md")); err != nil {
+		t.Fatalf("Remove(rules.md) returned error: %v", err)
+	}
+
+	result, err := Check(context.Background(), root)
+	if err != nil {
+		t.Fatalf("Check returned error: %v", err)
+	}
+	found := false
+	for _, finding := range result.Findings {
+		if finding.Level == "error" && strings.Contains(finding.Message, "rules.md") {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("expected an error about the missing rules file, got %+v", result.Findings)
+	}
+	hinted := false
+	for _, finding := range result.Findings {
+		if finding.Level == "error" && strings.Contains(finding.Message, "rules.md") && strings.Contains(finding.Message, "speckeep refresh") {
+			hinted = true
+			break
+		}
+	}
+	if !hinted {
+		t.Fatalf("missing managed file should point at speckeep refresh, got %+v", result.Findings)
+	}
+}
+
+func TestCheckWarnsWhenAgentsLacksRulesPointer(t *testing.T) {
+	root := t.TempDir()
+
+	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh"}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "AGENTS.md"), []byte("## SpecKeep\n\nUse /spk-repo-map for navigation.\n"), 0o644); err != nil {
+		t.Fatalf("WriteFile(AGENTS.md) returned error: %v", err)
+	}
+
+	result, err := Check(context.Background(), root)
+	if err != nil {
+		t.Fatalf("Check returned error: %v", err)
+	}
+	found := false
+	for _, finding := range result.Findings {
+		if finding.Level == "warning" && strings.Contains(finding.Message, ".speckeep/rules.md") {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("expected a warning about the missing rules pointer, got %+v", result.Findings)
+	}
+}

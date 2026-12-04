@@ -107,6 +107,9 @@ func TestFilesBuildForSupportedLanguages(t *testing.T) {
 				"templates/inspect.md",
 				"templates/verify.md",
 				"templates/archive/summary.md",
+				"templates/constitution-summary.md",
+				"templates/agents-core.md",
+				"rules.md",
 				"templates/prompts/do.md",
 				"templates/prompts/package.md",
 				"templates/prompts/audit.md",
@@ -454,7 +457,7 @@ func TestGeneratedAgentSnippetMentionsDraftspecLauncher(t *testing.T) {
 		t.Fatalf("Files() returned error: %v", err)
 	}
 
-	content := fileContentByTarget(t, files, "templates/agents-snippet.md")
+	content := fileContentByTarget(t, files, "rules.md")
 	requiredSnippets := []string{
 		"./.speckeep/scripts/run-speckeep.ps1",
 	}
@@ -727,7 +730,7 @@ func TestRepoAgentsMdTracksSnippetCanon(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Files() returned error: %v", err)
 	}
-	snippet := fileContentByTarget(t, files, "templates/agents-snippet.md")
+	snippet := fileContentByTarget(t, files, "rules.md")
 
 	_, filename, _, ok := runtime.Caller(0)
 	if !ok {
@@ -841,8 +844,8 @@ func TestContextFootprintBudgets(t *testing.T) {
 		snippet     int
 		corePrompts int
 	}{
-		"en": {snippet: 4900, corePrompts: 25500},
-		"ru": {snippet: 6500, corePrompts: 39100},
+		"en": {snippet: 4900, corePrompts: 25000},
+		"ru": {snippet: 6650, corePrompts: 38200},
 	}
 
 	for lang, budget := range budgets {
@@ -1017,6 +1020,73 @@ func TestPackageAndAuditPromptContracts(t *testing.T) {
 		for _, want := range tc.audit {
 			if !strings.Contains(auditContent, want) {
 				t.Errorf("%s audit prompt missing %q", tc.lang, want)
+			}
+		}
+	}
+}
+
+// TestRulesKeepSafetyAnchors keeps the canonical rules honest after compression:
+// proof, don't-invent, no test weakening, and secret handling must survive in
+// either the always-on core or the on-demand rules.
+func TestRulesKeepSafetyAnchors(t *testing.T) {
+	cases := map[string][]string{
+		"en": {"Proof:", "Don't invent", "weaken a failing test"},
+		"ru": {"Proof:", "Don't invent", "ослабляй падающий тест"},
+	}
+	for lang, wants := range cases {
+		rules, err := localizedFileContent(lang, "templates/agents-snippet.md")
+		if err != nil {
+			t.Fatalf("%s rules: %v", lang, err)
+		}
+		core, err := localizedFileContent(lang, "templates/agents-core.md")
+		if err != nil {
+			t.Fatalf("%s core: %v", lang, err)
+		}
+		combined := rules + core
+		for _, want := range wants {
+			if !strings.Contains(combined, want) {
+				t.Errorf("%s rules/core lost safety anchor %q", lang, want)
+			}
+		}
+	}
+}
+
+// TestAgentsCoreStaysLean guards the split: AGENTS.md is a navigator, the full
+// rules live in .speckeep/rules.md and are loaded on demand.
+func TestAgentsCoreStaysLean(t *testing.T) {
+	budgets := map[string]int{"en": 1500, "ru": 2000}
+	for lang, max := range budgets {
+		content, err := localizedFileContent(lang, "templates/agents-core.md")
+		if err != nil {
+			t.Fatalf("%s agents-core: %v", lang, err)
+		}
+		if len(content) > max {
+			t.Errorf("%s agents-core is %d bytes, over budget %d", lang, len(content), max)
+		}
+		for _, want := range []string{"Proof:", ".speckeep/rules.md", "/spk-repo-map", "Blockers"} {
+			if !strings.Contains(content, want) {
+				t.Errorf("%s agents-core missing %q", lang, want)
+			}
+		}
+	}
+}
+
+// TestConstitutionInterview guards the constitution lane: project-specific
+// agent rules are extracted by one interview round and live in the constitution,
+// not in a separate rules file.
+func TestConstitutionInterview(t *testing.T) {
+	cases := map[string][]string{
+		"en": {"Interview first", "recommended answer", "\"skip\"", "do not re-interview", "never propose a separate rules file", "≤120 words", "`Checks:`"},
+		"ru": {"Сначала интервью", "рекомендуемый ответ", "«skip»", "не интервьюируй заново", "не предлагай отдельный rules-файл", "≤120 слов", "`Checks:`"},
+	}
+	for lang, wants := range cases {
+		content, err := localizedFileContent(lang, "templates/prompts/constitution.md")
+		if err != nil {
+			t.Fatalf("%s constitution prompt: %v", lang, err)
+		}
+		for _, want := range wants {
+			if !strings.Contains(content, want) {
+				t.Errorf("%s constitution prompt missing %q", lang, want)
 			}
 		}
 	}
