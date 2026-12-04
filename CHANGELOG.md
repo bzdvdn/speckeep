@@ -33,7 +33,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- **`workflow.approvals`**: `package` (default) keeps `/spk-do` one-pass and asks only in `/spk-package`; `all` also stops the card after `do.md` for an explicit yes before code. The card prints its plan (Goal, AC, tasks, planned `Proof:`) in both modes. Generated config carries the key, `doctor` rejects unknown values, and the AGENTS snippet defines it once.
+- **`workflow.approvals`**: `package` (default) keeps `/spk-do` one-pass and asks only in `/spk-package`; `all` also stops the card after `do.md` for an explicit yes before code. In both modes the card writes `do.md` and prints a short receipt (path, Goal, AC, tasks, planned `Proof:`, coverage) before code. Generated config carries the key, `doctor` rejects unknown values, and the AGENTS snippet defines it once.
 
 ### Changed
 

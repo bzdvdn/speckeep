@@ -2,7 +2,7 @@
 
 ## Default: one-pass
 
-An ordinary task goes through `/spk-do`: one `specs/active/<slug>/do.md` (Goal, AC, tasks, proof, coverage), one pass, then `speckeep check` and `archive`. No `spec.md`, `plan.md`, or `tasks.md`. The card lives on `feature/<slug>`; `direct` (no file) is only for trivial edits on the current branch. Before code the agent prints the card plan (Goal, AC, tasks with planned `Proof:`) and keeps going; `workflow.approvals: all` turns that block into a stop that waits for an explicit yes.
+An ordinary task goes through `/spk-do`: one `specs/active/<slug>/do.md` (Goal, AC, tasks, proof, coverage), one pass, then `speckeep check` and `archive`. No `spec.md`, `plan.md`, or `tasks.md`. The card lives on `feature/<slug>`; `direct` (no file) is only for trivial edits on the current branch. Before code the agent writes `do.md`, prints a short receipt (path, Goal, AC, tasks with planned `Proof:`, coverage), and keeps going; `workflow.approvals: all` turns that block into a stop that waits for an explicit yes.
 
 The package lane below is an **escalation**, not the default. Use it for several modules, a public contract/API/schema/data change, security, cross-service coordination, or unclear intent. The constitution is mandatory: `speckeep check`, `guard`, and `archive` block if it is missing or empty.
 

@@ -35,7 +35,7 @@ The archive keeps historical context without bloating the active workspace.
 
 ## Why did the agent start coding without asking?
 
-`/spk-do` is a one-pass lane by design: it writes `do.md` and implements without a pause. The agent still prints the card plan (Goal, AC, tasks, planned `Proof:`) before touching code. Set `workflow.approvals: all` in `.speckeep/speckeep.yaml` to make the card stop after `do.md` and wait for an explicit yes. `/spk-package` always stops at its checkpoint.
+`/spk-do` is a one-pass lane by design: it writes `do.md` and implements without a pause. The agent still writes `do.md` and prints a short receipt (path, Goal, AC, tasks, planned `Proof:`, coverage) before touching code. Set `workflow.approvals: all` in `.speckeep/speckeep.yaml` to make the card stop after `do.md` and wait for an explicit yes. `/spk-package` always stops at its checkpoint.
 
 ## When should I escalate from `/spk-do` to `/spk-package`?
 

@@ -1027,8 +1027,8 @@ func TestPackageAndAuditPromptContracts(t *testing.T) {
 // waits for an explicit yes before code.
 func TestCardPromptApprovalGate(t *testing.T) {
 	cases := map[string][]string{
-		"en": {"workflow.approvals: package", "workflow.approvals: all", "explicit yes", "Ready for: /spk-do"},
-		"ru": {"workflow.approvals: package", "workflow.approvals: all", "явного «да»", "Готово к: /spk-do"},
+		"en": {"workflow.approvals: package", "workflow.approvals: all", "receipt", "explicit yes", "Ready for: /spk-do"},
+		"ru": {"workflow.approvals: package", "workflow.approvals: all", "квитанцию", "явного «да»", "Готово к: /spk-do"},
 	}
 	for lang, wants := range cases {
 		content, err := localizedFileContent(lang, "templates/prompts/do.md")
