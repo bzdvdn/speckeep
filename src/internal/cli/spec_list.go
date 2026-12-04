@@ -11,7 +11,7 @@ import (
 func newListSpecsCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "list-specs [path]",
-		Short: "List available specifications",
+		Short: "List active features (cards and packages)",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := "."

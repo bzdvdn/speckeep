@@ -11,7 +11,7 @@ import (
 func newShowSpecCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "show-spec <name> [path]",
-		Short: "Show a specification by slug",
+		Short: "Show one feature and its artifacts",
 		Args:  cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := "."

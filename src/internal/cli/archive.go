@@ -42,7 +42,7 @@ func newArchiveCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "archive <slug> [path]",
-		Short: "Archive or restore a feature package",
+		Short: "Archive or restore a feature",
 		Long: `Archive a completed feature to the configured archive directory or restore from archive.
 
 Archive mode (default):
