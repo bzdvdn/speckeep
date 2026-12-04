@@ -43,6 +43,9 @@ func TestCheckCardProofMessageNamesCardFile(t *testing.T) {
 	if strings.Contains(combined, "line to tasks.md") {
 		t.Fatalf("message must not point a card at tasks.md, got:\n%s", combined)
 	}
+	if strings.Contains(combined, "next:     speckeep archive") || strings.Contains(combined, "reply:") {
+		t.Fatalf("a blocked check must not advertise a close intent, got:\n%s", combined)
+	}
 }
 
 func TestExportKeepsArtifactPathWithRelativeRoot(t *testing.T) {
@@ -152,5 +155,23 @@ func TestContextReportsCardTasksOnce(t *testing.T) {
 	}
 	if strings.Contains(stdout, "Tasks ") {
 		t.Fatalf("context must not repeat a separate Tasks row for a card, got:\n%s", stdout)
+	}
+}
+
+func TestGuardTreatsArchivedFeaturesAsClosed(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	writeCardFeature(t, root, "demo", completedCard)
+
+	if _, _, err := executeRoot(t, "archive", "demo", root); err != nil {
+		t.Fatalf("archive returned error: %v", err)
+	}
+
+	stdout, _, err := executeRoot(t, "guard", root)
+	if err != nil {
+		t.Fatalf("guard must pass once the only feature is archived, got error %v\n%s", err, stdout)
+	}
+	if !strings.Contains(stdout, "pass") {
+		t.Fatalf("guard verdict should be pass, got:\n%s", stdout)
 	}
 }

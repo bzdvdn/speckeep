@@ -32,8 +32,9 @@ Converge is lighter than the evidence audit: it is the "implement ->
 assessed -> fixed" loop that closes features fast without producing a report.`,
 		Example: `  speckeep converge my-feature .
   speckeep converge my-feature . --json`,
-		SilenceUsage: true,
-		Args:         cobra.RangeArgs(1, 2),
+		SilenceUsage:  true,
+		SilenceErrors: true,
+		Args:          cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := "."
 			if len(args) == 2 {

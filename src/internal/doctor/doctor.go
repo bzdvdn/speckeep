@@ -204,7 +204,7 @@ func Check(ctx context.Context, root string) (Result, error) {
 			if _, err := os.Stat(summaryPath); os.IsNotExist(err) {
 				findings = append(findings, Finding{
 					Level:   "warning",
-					Message: "constitution.summary.md not found — run /spk-constitution to generate the compact summary used by spec, inspect, plan, tasks, implement, verify, and hotfix phases",
+					Message: "constitution.summary.md not found — run /spk-constitution to generate the compact summary that /spk-do, /spk-package, and /spk-audit load instead of the full file",
 				})
 			}
 		}

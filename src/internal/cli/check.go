@@ -62,7 +62,8 @@ func newCheckCmd() *cobra.Command {
 		Short: "Check feature readiness and show next action",
 		// The check command is often used for scripting/agents. When it exits non-zero
 		// (blocked), it must not append usage text to stdout/stderr, especially in --json mode.
-		SilenceUsage: true,
+		SilenceUsage:  true,
+		SilenceErrors: true,
 		Args: func(cmd *cobra.Command, args []string) error {
 			all, _ := cmd.Flags().GetBool("all")
 			if all {
@@ -236,6 +237,13 @@ func buildCheckResult(ctx context.Context, cfg config.Config, root string, state
 
 	if result.Blocked {
 		result.Verdict = "blocked"
+		// A failing gate must not advertise a close; lane steps stay useful.
+		if result.NextAction == "archive" || result.NextAction == "finish" {
+			result.NextCommand = ""
+			result.NextAction = ""
+		}
+		result.AltCommand = ""
+		result.AltAction = ""
 	} else {
 		result.Verdict = "ready"
 	}
@@ -373,11 +381,11 @@ func printCheck(cmd *cobra.Command, state workflow.FeatureState, result checkRes
 		fmt.Fprintln(w)
 		fmt.Fprintln(w, "hint:     plan.md is optional — /spk-package continues from spec.md; use plan only for design-heavy work")
 	}
-	if state.TasksExists && state.TasksTotal > 0 && state.TasksOpen == 0 {
+	if !result.Blocked && state.TasksExists && state.TasksTotal > 0 && state.TasksOpen == 0 {
 		fmt.Fprintln(w)
 		fmt.Fprintln(w, "hint:     feature looks closeable — run `/spk-audit loop` (fast loop) or `speckeep guard .` (CI gate)")
 	}
-	if state.CardExists && !state.SpecExists && state.TasksTotal > 0 && state.TasksOpen == 0 {
+	if !result.Blocked && state.CardExists && !state.SpecExists && state.TasksTotal > 0 && state.TasksOpen == 0 {
 		fmt.Fprintln(w)
 		fmt.Fprintln(w, "hint:     card looks closeable — run `speckeep archive "+state.Slug+" .`")
 	}

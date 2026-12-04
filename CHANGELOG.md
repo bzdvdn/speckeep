@@ -24,6 +24,9 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Blocked checks no longer advertise a close**: a failing gate keeps lane steps (`/spk-do`, `/spk-package`, a branch switch) but drops `archive`/`finish` and the `reply:` hint; the close hint line is suppressed too.
+- **`guard` ignores archived features**: after a successful archive the CI gate returned exit 1 forever; archived features are now treated as closed.
+- **No duplicate cobra error line**: `check`, `guard`, and `converge` silence cobra's `Error:` echo and keep their own verdict panels; the doctor summary hint no longer lists retired phase names.
 - **Card display details**: `context` reports a card's tasks once instead of adding an absent `Tasks` row for the same `do.md`; `feature` shows card task progress; the dashboard legend names `do.md`. The unused 1.x `workflowChainHint` was removed and `explore --help` no longer promises a "full spec".
 - **Card-aware CLI surfaces**: `check` names the card file in the missing-`Proof:` message; `export` keeps the artifact path when the root is relative; `risk` reads `do.md` and recommends the `card` or `package` lane (and now supports `--json`); `feature`/`features` show the card; `doctor` validates `templates/do.md`, which is now a first-class `templates.do` config key.
 - **Retired commands no longer advertised**: `speckeep --help`, the `init` next-steps panel, the dashboard empty state, `explore`, `import`, and the propose/plan check messages now point at `do`/`package`/`audit` instead of `propose`/`spec`/`plan`/`tasks`/`implement`/`verify`/`handoff`/`recap`. The canonical `agents-snippet` and `commands.md` route the verify gate to `/spk-audit evidence` and describe `/spk-package` as the full-spec escalation. New tests guard the root help and `init` output against retired names.

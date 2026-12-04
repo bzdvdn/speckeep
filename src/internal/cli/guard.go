@@ -48,8 +48,9 @@ reading spec prose — only structure and deterministic proof.`,
 		Example: `  speckeep guard .
   speckeep guard . --slug my-feature
   speckeep guard . --json`,
-		SilenceUsage: true,
-		Args:         cobra.MaximumNArgs(1),
+		SilenceUsage:  true,
+		SilenceErrors: true,
+		Args:          cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := "."
 			if len(args) == 1 {
@@ -95,6 +96,9 @@ reading spec prose — only structure and deterministic proof.`,
 
 			out := guardResult{}
 			for _, state := range states {
+				if state.Archived {
+					continue
+				}
 				if slugFilter != "" && state.Slug != slugFilter {
 					continue
 				}
