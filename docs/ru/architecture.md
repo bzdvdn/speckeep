@@ -59,7 +59,8 @@ SpecKeep генерирует файлы из локализованных asset
 - `constitution.md`
 - шаблоны spec, plan, tasks и archive
 - промпты для `do`, `package`, `audit`, `grill`, `repo-map`, `module-context`, `constitution` и `glossary`
-- локализованный `agents-snippet.md` (always-on блок `AGENTS.md`)
+- локализованный `agents-core.md` (короткий always-on блок `AGENTS.md`)
+- локализованный `agents-snippet.md` (полные правила, генерируются в `.speckeep/rules.md` и читаются по требованию)
 - локализованный `commands.md` (on-demand справочник команд, читается только при необходимости)
 
 Общие shell scripts лежат в:

@@ -172,7 +172,7 @@ Removes orphaned agent artifacts that no longer match enabled targets in config.
 If your active feature folders still contain `summary.md`, `spec.digest.md`, or `plan.digest.md`:
 
 - you can keep them temporarily; current prompts and checks ignore them by default
-- treat `tasks.md` as the main operational entrypoint for `implement` and `verify`
+- treat the card (`do.md`) as the default unit; `spec.md` + `tasks.md` belong to the package lane
 - move the important recap material into `tasks.md` `## Implementation Context`
 - keep `.speckeep/constitution.summary.md` as the compact policy layer
 - run `speckeep refresh . --dry-run` first to preview managed guidance changes before normalizing older feature packages
@@ -311,7 +311,11 @@ Shows the estimated context budget for one feature: how many tokens each artifac
 ```bash
 speckeep context export-report
 speckeep context export-report --json
+speckeep context --project .            # always-on block + prompt footprint
+speckeep context --project . --json
 ```
+
+`--project` is the comparison view: it reports the managed `AGENTS.md` block, `constitution.summary.md`, `.speckeep/rules.md`, `commands.md`, and every prompt, in bytes and rough tokens. Use it to prove the workspace footprint before and after a change.
 
 ### `speckeep trace [slug] [path]`
 

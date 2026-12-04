@@ -9,7 +9,7 @@
 
 **Строгая, лёгкая spec-driven разработка для кодинг-агентов.** `speckeep` хранит specs, планы, задачи и traceability в простых файлах, чтобы агенты и люди работали согласованно — без тяжеловесного процесса.
 
-[English](README.md) · Русский · [Документация](https://bzdvdn.github.io/speckeep/ru/) · [Roadmap](docs/ru/roadmap.md) · [Releases](https://github.com/bzdvdn/speckeep/releases)
+[English](README.md) · Русский · [Документация](https://bzdvdn.github.io/speckeep/ru/) · [Подход: proof-driven development](docs/ru/positioning.md) · [Roadmap](docs/ru/roadmap.md) · [Releases](https://github.com/bzdvdn/speckeep/releases)
 
 ![speckeep demo: init → карточка do → check → archive](demo/speckeep-demo.gif)
 
@@ -71,6 +71,7 @@ speckeep решает это через **discipline per token** — миним�
 - **Независимый аудит** (`/spk-audit`) — один скилл для intent, evidence, diff, loop и scope; отчёт опционален
 - **CI-гейт** (`speckeep guard`) — машино-проверяемый ответ «можно ли прямо сейчас закрыть каждую фичу?»
 - **One-pass `/spk-do`** — обычная задача закрывается одним `do.md` (Goal/AC/tasks/proof), без `spec`/`plan`/`tasks`
+- **Лёгкий always-on** — `AGENTS.md` остаётся ~1.3 KB; полные правила лежат в `.speckeep/rules.md` и читаются по требованию (`speckeep context --project .` покажет footprint)
 - **Package `/spk-package`** — эскалация для multi-surface/риска: `spec` + `tasks` (+ `data-model.md`/contracts при необходимости), затем чекпоинт с подтверждением артефактов до кода; package самодостаточен (без legacy phase prompts)
 - **Миграция на лету** (`speckeep import openspec|speckit`) — конвертация feature packages из OpenSpec/Spec Kit в наш layout за секунды
 - **Локальное закрытие** (`speckeep finish`) — archive, merge `--no-ff` и удаление локальной feature-ветки; `archive` остаётся для PR/ручного merge

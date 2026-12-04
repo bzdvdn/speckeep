@@ -92,6 +92,10 @@ Every target receives the same eight self-contained skills at `<target-skills-di
 
 There is no router skill: each `<target>/spk-*/SKILL.md` is its own top-level skill — directly slash-invocable (e.g. `/spk-do`) rather than only reachable through the model opening a linked file — inlining the canonical prompt body from `.speckeep/templates/prompts/` plus only a one-line `AGENTS.md` pointer, readiness line, and source reference. The full command reference lives in `.speckeep/templates/commands.md` and is loaded only when a prompt did not name the command. The CLI remains the deterministic verification spine — a skill alone never replaces `check`/`guard` verdicts. Tools that do not auto-index a skills directory (e.g. Aider) get a single loader pointer; the managed `AGENTS.md` block always points at the skills as well.
 
+## Always-on vs on-demand
+
+The managed `AGENTS.md` block is deliberately short (~1.3 KB EN): lanes, the read order, the non-negotiables, and a pointer. Everything else — verify-gate policy, close rules, scripts, trace, escalation, end-block details — lives in `.speckeep/rules.md` and is read only when the work needs it. `speckeep context --project .` reports both footprints in bytes and rough tokens.
+
 ## Agent Discipline
 
 The generated surface is eight skills:

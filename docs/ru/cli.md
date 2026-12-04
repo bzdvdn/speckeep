@@ -172,7 +172,7 @@ speckeep add-agent my-project --agents claude --agents codex
 Если в активных feature folders у вас ещё лежат `summary.md`, `spec.digest.md` или `plan.digest.md`:
 
 - их можно временно оставить; текущие prompts и checks по умолчанию их игнорируют
-- считайте `tasks.md` главным operational entrypoint для `implement` и `verify`
+- считайте карточку (`do.md`) дефолтной единицей; `spec.md` + `tasks.md` — package-полоса
 - важный recap-контекст лучше перенести в `tasks.md` `## Implementation Context`
 - `.speckeep/constitution.summary.md` стоит сохранить как компактный policy layer
 - перед нормализацией старых feature packages сначала выполните `speckeep refresh . --dry-run`, чтобы увидеть managed changes без записи
@@ -311,7 +311,11 @@ speckeep check my-project --all --json
 ```bash
 speckeep context export-report
 speckeep context export-report --json
+speckeep context --project .            # always-on блок + размеры промтов
+speckeep context --project . --json
 ```
+
+`--project` — режим сравнения: показывает managed-блок `AGENTS.md`, `constitution.summary.md`, `.speckeep/rules.md`, `commands.md` и все промты в байтах и примерных токенах. Удобно, чтобы замерить footprint до и после изменения.
 
 ### `speckeep trace [slug] [path]`
 

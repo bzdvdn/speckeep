@@ -18,7 +18,7 @@ speckeep doctor .
 /spk-constitution
 ```
 
-Answer for the stack you actually ship. The constitution is short and testable: purpose, non-negotiables, stack/architecture, workflow/DoD, branching, languages. The phase also writes a ≤200-word `.speckeep/constitution.summary.md`, which later phases load instead of the full file.
+Answer for the stack you actually ship. The constitution is short and testable: purpose, non-negotiables, stack/architecture, workflow/DoD, branching, languages. The phase also writes a ≤120-word `.speckeep/constitution.summary.md` — project-specific rules only (MUST/MUST NOT, checks, docs sync); speckeep mechanics stay out of it because `AGENTS.md` and `rules.md` already carry them.
 
 Then start the first task:
 

@@ -7,7 +7,7 @@
 ## Core Ideas
 
 - The constitution is the highest-priority project document.
-- Every feature starts as a spec and evolves through a strict workflow.
+- An ordinary task starts as a card (`do.md`); a package (`spec.md` + `tasks.md`) is an escalation.
 - Each feature should be developed in its own git branch so teams can collaborate without shared-memory merge churn.
 - Generated docs and prompts can use English or Russian.
 - Agent workflows should load only the minimum context needed.
@@ -18,20 +18,25 @@
 ```text
 .speckeep/
   speckeep.yaml
+  rules.md            # full cross-phase rules (on demand)
   templates/
+    agents-core.md    # the always-on AGENTS.md block
+    constitution-summary.md
+    commands.md
   scripts/
 CONSTITUTION.md
+REPOSITORY_MAP.md
 specs/
   active/
     <slug>/
-      spec.md
-      inspect.md
-      hotfix.md
-      plan.md
+      do.md           # card: the default unit
+      spec.md         # package lane
       tasks.md
+      plan.md         # opt-in
       data-model.md
       verify.md
       research.md
+      hotfix.md
       contracts/
         api.md
         events.md
@@ -39,20 +44,15 @@ specs/
     <slug>/
       <YYYY-MM-DD>/
         summary.md
-        spec.md
-        plan.md
-        tasks.md
-        data-model.md
-        research.md
-        contracts/
+        ...
 AGENTS.md
 ```
 
-`tasks.md` is the main operational entrypoint for `implement` and `verify`; `spec.md` and `plan.md` remain source artifacts, while `.speckeep/constitution.summary.md` is the preferred compact policy context when constitution rules are needed.
+The card (`do.md`) is the default unit; `spec.md` + `tasks.md` appear only when a package is warranted. `AGENTS.md` is the ~1.3 KB navigator, `.speckeep/rules.md` holds the full rules and loads on demand, and `.speckeep/constitution.summary.md` is read first each session as the project policy layer.
 
 ## Public CLI Surface
 
-The CLI is intentionally operational: workspace management, inspection, traceability, and closing. Day-to-day spec/plan/tasks/implement work stays agent-facing.
+The CLI is intentionally operational: workspace management, readiness checks, traceability, and closing. Day-to-day card/package work stays agent-facing.
 
 - **Workspace**: `init`, `refresh`, `add-agent`, `list-agents`, `remove-agent`, `cleanup-agents`, `doctor`, `migrate`, `import`
 - **Features**: `list-specs`, `show-spec`, `features`, `feature`, `feature repair`, `status`, `check`, `risk`, `export`, `context`

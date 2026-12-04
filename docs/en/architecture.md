@@ -59,7 +59,8 @@ These include:
 - `constitution.md`
 - spec, plan, tasks, and archive templates
 - prompts for `do`, `package`, `audit`, `grill`, `repo-map`, `module-context`, `constitution`, and `glossary`
-- localized `agents-snippet.md` (the always-on `AGENTS.md` block)
+- localized `agents-core.md` (the short always-on `AGENTS.md` block)
+- localized `agents-snippet.md` (the full rules, generated to `.speckeep/rules.md` and loaded on demand)
 - localized `commands.md` (on-demand command reference, loaded only when needed)
 
 Shared shell scripts live in:

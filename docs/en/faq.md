@@ -35,7 +35,7 @@ The archive keeps historical context without bloating the active workspace.
 
 ## Why did the agent start coding without asking?
 
-`/spk-do` is a one-pass lane by design: it writes `do.md` and implements without a pause. The agent still writes `do.md` and prints a short receipt (path, Goal, AC, tasks, planned `Proof:`, coverage) before touching code. Set `workflow.approvals: all` in `.speckeep/speckeep.yaml` to make the card stop after `do.md` and wait for an explicit yes. `/spk-package` always stops at its checkpoint.
+`/spk-do` is a one-pass lane by design: it writes `do.md` and implements without a pause. The agent still writes `do.md` and prints a short receipt (path, Goal, AC, tasks, planned `Proof:`, coverage, and a 2–3 bullet plan) before touching code. Set `workflow.approvals: all` in `.speckeep/speckeep.yaml` to make the card stop after `do.md` and wait for an explicit yes. `/spk-package` always stops at its checkpoint.
 
 ## When should I escalate from `/spk-do` to `/spk-package`?
 
@@ -102,8 +102,8 @@ Identifiers such as `AC-001` make traceability cheaper and clearer across specs,
 
 Less than the code you read. Typical numbers in v2.0:
 
-- always-on guidance (`AGENTS.md`): ~4.6 KB EN / ~6.1 KB RU
-- one lane prompt: `/spk-do` ~4.2 KB EN / ~6.8 KB RU, `/spk-package` ~4.2 KB EN / ~6.3 KB RU
+- always-on guidance: `AGENTS.md` block ~1.3 KB EN / ~1.8 KB RU plus `constitution.summary.md` (~0.3–0.6 KB)
+- on demand: `.speckeep/rules.md` ~4.8 KB EN / ~6.5 KB RU, one lane prompt `/spk-do` ~3.8 KB EN / ~5.9 KB RU
 - a package lifecycle (spec → tasks → implement): ~15–20 KB EN / ~20–27 KB RU
 
 That is roughly 1–1.5k tokens per session and 3–7k tokens per feature. The dominant cost is repository reading, not prompts, so the levers that matter are `REPOSITORY_MAP.md`, `Touches:`, `trace --files`, review scoped to `changes.json`, and `/spk-do` to resume. Run `speckeep context <slug>` to see what each artifact costs in a specific feature.

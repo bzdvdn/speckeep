@@ -7,6 +7,7 @@ const enSidebar = [
     text: "Guide",
     items: [
       { text: "Overview", link: "/en/overview" },
+      { text: "Proof-driven development", link: "/en/positioning" },
       { text: "Workflow Model", link: "/en/workflow" },
       { text: "CLI Reference", link: "/en/cli" },
       { text: "Examples & Recipes", link: "/en/examples" },
@@ -31,6 +32,7 @@ const ruSidebar = [
     text: "Руководство",
     items: [
       { text: "Обзор", link: "/ru/overview" },
+      { text: "Proof-driven development", link: "/ru/positioning" },
       { text: "Модель workflow", link: "/ru/workflow" },
       { text: "Справочник CLI", link: "/ru/cli" },
       { text: "Примеры и рецепты", link: "/ru/examples" },

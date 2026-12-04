@@ -9,7 +9,7 @@
 
 **Strict, lightweight spec-driven development for coding agents.** `speckeep` keeps specs, plans, tasks, and traceability in plain files so agents and people stay aligned — without heavy process.
 
-English · [Русский](README.ru.md) · [Docs](https://bzdvdn.github.io/speckeep/) · [Roadmap](docs/en/roadmap.md) · [Releases](https://github.com/bzdvdn/speckeep/releases)
+English · [Русский](README.ru.md) · [Docs](https://bzdvdn.github.io/speckeep/) · [Approach: proof-driven development](docs/en/positioning.md) · [Roadmap](docs/en/roadmap.md) · [Releases](https://github.com/bzdvdn/speckeep/releases)
 
 ![speckeep demo: init → do card → check → archive](demo/speckeep-demo.gif)
 
@@ -71,6 +71,7 @@ speckeep solves this with **discipline per token** — minimal file-based struct
 - **Independent audit** (`/spk-audit`) — one skill for intent, evidence, diff, loop, and scope; optional report
 - **CI gate** (`speckeep guard`) — machine-verifiable "is every feature closeable now?"
 - **One-pass `/spk-do`** — an ordinary task closes with one `do.md` (Goal/AC/tasks/proof), no `spec`/`plan`/`tasks`
+- **Lean always-on** — `AGENTS.md` stays ~1.3 KB; full rules live in `.speckeep/rules.md` and load on demand (`speckeep context --project .` proves the footprint)
 - **Package `/spk-package`** — escalation for multi-surface/risky work: `spec` + `tasks` (+ `data-model.md`/contracts when needed), then a checkpoint for your approval before any code; package is self-contained (no legacy phase prompts)
 - **Drop-in migration** (`speckeep import openspec|speckit`) — convert OpenSpec/Spec Kit feature packages into speckeep layout in seconds
 - **Local finish** (`speckeep finish`) — archive, merge `--no-ff`, and delete the local feature branch; `archive` remains for PR/manual merge

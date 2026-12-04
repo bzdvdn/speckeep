@@ -2,7 +2,7 @@
 
 ## Default: one-pass
 
-An ordinary task goes through `/spk-do`: one `specs/active/<slug>/do.md` (Goal, AC, tasks, proof, coverage), one pass, then `speckeep check` and `archive`. No `spec.md`, `plan.md`, or `tasks.md`. The card lives on `feature/<slug>`; `direct` (no file) is only for trivial edits on the current branch. Before code the agent writes `do.md`, prints a short receipt (path, Goal, AC, tasks with planned `Proof:`, coverage), and keeps going; `workflow.approvals: all` turns that block into a stop that waits for an explicit yes.
+An ordinary task goes through `/spk-do`: one `specs/active/<slug>/do.md` (Goal, AC, tasks, proof, coverage), one pass, then `speckeep check` and `archive`. No `spec.md`, `plan.md`, or `tasks.md`. The card lives on `feature/<slug>`; `direct` (no file) is only for trivial edits on the current branch. Before code the agent writes `do.md`, prints a short receipt (path, Goal, AC, tasks with planned `Proof:`, coverage, plus a 2–3 bullet plan), and keeps going; `workflow.approvals: all` turns that block into a stop that waits for an explicit yes.
 
 The package lane below is an **escalation**, not the default. Use it for several modules, a public contract/API/schema/data change, security, cross-service coordination, or unclear intent. The constitution is mandatory: `speckeep check`, `guard`, and `archive` block if it is missing or empty.
 
@@ -33,7 +33,7 @@ After a feature is archived and merged, start the next one in a fresh session. A
 
 ### `constitution`
 
-Defines the non-negotiable rules of the project.
+Defines the non-negotiable rules of the project. The phase starts with one short interview (4–6 questions, recommended answers, skip allowed) so project-specific agent rules — required checks, forbidden edits, generated code, docs sync, attribution — land in `Constraints` / `Development Workflow` instead of a separate rules file. Re-running it asks only what changed.
 
 For from-scratch projects (Greenfield), the constitution is extended with **Tech Stack** and **Core Architecture** sections, replacing the need for a separate "zero" feature design. This creates a unified, non-archived source of truth for the entire project.
 
