@@ -306,7 +306,7 @@ speckeep check my-project --all --json
 
 ### `speckeep context <slug> [path]`
 
-Shows the estimated context budget for one feature: how many tokens each artifact contributes (constitution summary, spec, inspect, plan, tasks, data model, verify), the total, and a warning above 50k tokens. Use it to catch an oversized spec or an over-detailed plan before it costs tokens in every session.
+Shows the estimated context budget for one feature: how many tokens each artifact contributes (constitution summary, spec, card, inspect, plan, tasks, data model, verify), the total, and a warning above 50k tokens. A card feature reports its tasks once, through the card row. Use it to catch an oversized spec or an over-detailed plan before it costs tokens in every session.
 
 ```bash
 speckeep context export-report

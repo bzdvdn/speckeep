@@ -20,8 +20,8 @@ func newExploreCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "explore [path]",
 		Short: "Create an exploration workspace for unstructured investigation",
-		Long: `Create a lightweight exploration workspace before committing to a full spec.
-Use this when requirements are unclear and you need to investigate before writing a spec.
+		Long: `Create a lightweight exploration workspace before committing to a card.
+Use this when requirements are unclear and you need to investigate before writing a card or package.
 
 Examples:
   speckeep explore .

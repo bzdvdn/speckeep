@@ -206,13 +206,6 @@ func scriptPath(name, shell string) string {
 	return "./.speckeep/scripts/" + name + ext
 }
 
-func workflowChainHint(lang string) string {
-	if lang == "ru" {
-		return "Цепочка workflow: constitution → spec → [inspect, опционально] → [plan, опционально] → tasks → implement → archive; propose — рекомендуемый дефолтный вход; plan — opt-in для дизайна; verify — опциональный on-demand аудит; converge — быстрый цикл закрытия. Уважайте `workflow.verify` в `.speckeep/speckeep.yaml`. Archive — CLI-only: `speckeep archive <slug> .`."
-	}
-	return "Workflow chain: constitution → spec → [inspect, optional] → [plan, optional] → tasks → implement → archive; propose is the recommended default entry; plan is opt-in for design; verify is an optional on-demand audit; converge is the fast closing loop. Respect `workflow.verify` in `.speckeep/speckeep.yaml`. Archive is CLI-only: `speckeep archive <slug> .`."
-}
-
 func titleCase(value string) string {
 	if value == "" {
 		return value

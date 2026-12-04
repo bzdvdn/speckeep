@@ -132,7 +132,7 @@ func calculateContextBudget(root, slug string, state workflow.FeatureState, cfg 
 	dataModelPath, _ := featurepaths.ResolveDataModel(specsDir, slug)
 	constitutionSummaryPath := filepath.Join(draftspecDir, "constitution.summary.md")
 
-	return ContextBudget{
+	budget := ContextBudget{
 		Phases: []PhaseContext{
 			{
 				Name:            "Constitution Summary",
@@ -185,6 +185,21 @@ func calculateContextBudget(root, slug string, state workflow.FeatureState, cfg 
 			},
 		},
 	}
+
+	// A card carries its tasks inside do.md; the separate Tasks row would
+	// point at the same file while reporting it as absent.
+	if state.CardExists && !state.TasksExists {
+		filtered := make([]PhaseContext, 0, len(budget.Phases))
+		for _, phase := range budget.Phases {
+			if phase.Name == "Tasks" {
+				continue
+			}
+			filtered = append(filtered, phase)
+		}
+		budget.Phases = filtered
+	}
+
+	return budget
 }
 
 func estimateTokens(path string) int {

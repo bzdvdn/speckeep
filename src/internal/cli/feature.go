@@ -82,7 +82,7 @@ func newFeatureCmd() *cobra.Command {
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "plan: %t\n", state.PlanExists)
 			fmt.Fprintf(cmd.OutOrStdout(), "tasks: %t\n", state.TasksExists)
-			if state.TasksExists {
+			if state.TasksExists || state.CardExists {
 				fmt.Fprintf(cmd.OutOrStdout(), "tasks_progress: %d/%d complete (%d open)\n", state.TasksCompleted, state.TasksTotal, state.TasksOpen)
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "verify: %t\n", state.VerifyExists)

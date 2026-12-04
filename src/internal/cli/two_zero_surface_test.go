@@ -137,3 +137,20 @@ func TestFeatureAndFeaturesShowTheCard(t *testing.T) {
 		t.Fatalf("features table must include the card column, got:\n%s", featuresOut)
 	}
 }
+
+func TestContextReportsCardTasksOnce(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	writeCardFeature(t, root, "demo", completedCard)
+
+	stdout, _, err := executeRoot(t, "context", "demo", root)
+	if err != nil {
+		t.Fatalf("context returned error: %v", err)
+	}
+	if !strings.Contains(stdout, "Task Card") {
+		t.Fatalf("context must show the card, got:\n%s", stdout)
+	}
+	if strings.Contains(stdout, "Tasks ") {
+		t.Fatalf("context must not repeat a separate Tasks row for a card, got:\n%s", stdout)
+	}
+}
