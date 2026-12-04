@@ -25,9 +25,6 @@ func TestDefaultAppliesExpectedDefaults(t *testing.T) {
 	if cfg.Paths.ArchiveDir != "specs/archived" {
 		t.Fatalf("ArchiveDir = %q, want %q", cfg.Paths.ArchiveDir, "specs/archived")
 	}
-	if cfg.Templates.SpecPrompt != "prompts/spec.md" {
-		t.Fatalf("SpecPrompt = %q, want %q", cfg.Templates.SpecPrompt, "prompts/spec.md")
-	}
 	if cfg.Scripts.CheckReady != "check-ready.sh" {
 		t.Fatalf("CheckReady = %q, want %q", cfg.Scripts.CheckReady, "check-ready.sh")
 	}

@@ -134,6 +134,7 @@ func CleanupAgents(root string) (CleanupAgentsResult, error) {
 		if err != nil {
 			return CleanupAgentsResult{}, err
 		}
+		paths = append(paths, agents.LegacySurfacePathsForTarget(target)...)
 		for _, relPath := range paths {
 			fullPath := filepath.Join(root, filepath.FromSlash(relPath))
 			if _, err := os.Stat(fullPath); errors.Is(err, os.ErrNotExist) {
@@ -144,6 +145,7 @@ func CleanupAgents(root string) (CleanupAgentsResult, error) {
 			if err := os.Remove(fullPath); err != nil {
 				return CleanupAgentsResult{}, err
 			}
+			pruneEmptySkillDir(root, relPath)
 			messages = append(messages, fmt.Sprintf("removed orphaned agent artifact %s", rel(root, fullPath)))
 			removedAny = true
 		}
@@ -155,6 +157,7 @@ func CleanupAgents(root string) (CleanupAgentsResult, error) {
 	commands := agents.DefaultCommands(cfg.Runtime.Shell)
 	oldPaths := append(agents.LegacyPrefixPaths(commands), agents.LegacyCommandWrapperPaths(commands)...)
 	oldPaths = append(oldPaths, agents.LegacySkillPhasePaths(commands)...)
+	oldPaths = append(oldPaths, agents.LegacySurfacePaths()...)
 	oldPaths = append(oldPaths, agents.LegacyOpenCodeCommandPaths(commands)...)
 	oldPaths = append(oldPaths, agents.LegacyAmazonQSkillPaths(commands)...)
 	oldPaths = append(oldPaths, agents.LegacyContinueSkillPaths(commands)...)
@@ -171,6 +174,7 @@ func CleanupAgents(root string) (CleanupAgentsResult, error) {
 		if err := os.Remove(fullPath); err != nil {
 			return CleanupAgentsResult{}, err
 		}
+		pruneEmptySkillDir(root, relPath)
 		messages = append(messages, fmt.Sprintf("removed orphaned agent artifact %s", rel(root, fullPath)))
 		removedAny = true
 	}

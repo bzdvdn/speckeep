@@ -41,10 +41,11 @@ powershell -ExecutionPolicy Bypass -c "iwr -useb https://raw.githubusercontent.c
 
 `speckeep self upgrade` (или `npm install -g speckeep@latest`) заменяет только бинарник. Промпты фаз, шаблоны и сгенерированные скиллы живут в проекте, поэтому после обновления выполните `speckeep refresh .` — иначе проект продолжит работать по старым правилам.
 
-Это важно для **1.4.1**: `/spk-propose` изменился (нет полосы `planned`, `plan.md` не пишется, эскалация только по жёстким сигналам). Проект, инициализированный на 1.4.0, сохраняет старый промпт до refresh. Проверка:
+Это важно для **2.0**: skill pack и набор промптов изменились (8 активных скиллов, без legacy phase prompts). Проект, инициализированный в 1.x, сохранит старые промпты до refresh. После `speckeep refresh .` проверьте:
 
 ```bash
-grep -n "Escalation (rare)" .speckeep/templates/prompts/propose.md
+ls .speckeep/templates/prompts
+# audit.md constitution.md do.md glossary.md grill.md module-context.md package.md repo-map.md
 ```
 
 `refresh` перезаписывает управляемые шаблоны — сохраните локальные правки промптов заранее.

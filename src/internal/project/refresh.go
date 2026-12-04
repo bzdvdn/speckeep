@@ -475,6 +475,16 @@ func removeEmptyDir(path string) error {
 	return os.Remove(path)
 }
 
+// pruneEmptySkillDir removes the now-empty `<target>/skills/spk-*` (or
+// `sdd`) directory after its SKILL.md was deleted. It intentionally keeps the
+// parent skills directory and ignores non-skill files.
+func pruneEmptySkillDir(root, relPath string) {
+	if !strings.HasSuffix(filepath.ToSlash(relPath), "/SKILL.md") {
+		return
+	}
+	_ = removeEmptyDir(filepath.Join(root, filepath.Dir(filepath.FromSlash(relPath))))
+}
+
 func copyDir(src, dst string) error {
 	return filepath.WalkDir(src, func(path string, entry os.DirEntry, err error) error {
 		if err != nil {
@@ -717,6 +727,7 @@ func removeOldPrefixAgentArtifacts(root, shell string, dryRun bool, result *Refr
 		if err := os.Remove(fullPath); err != nil {
 			return err
 		}
+		pruneEmptySkillDir(root, relPath)
 	}
 	if !dryRun {
 		pruneEmptyOpenCodeCommandsDir(root)
@@ -753,15 +764,26 @@ func removeDisabledAgentArtifacts(root string, enabled []string, dryRun bool, re
 			if err := os.Remove(fullPath); err != nil {
 				return err
 			}
+			pruneEmptySkillDir(root, relPath)
 		}
 	}
 	return nil
+}
+
+var legacyPromptFiles = []string{
+	"spec.md", "propose.md", "inspect.md", "plan.md", "tasks.md",
+	"implement.md", "verify.md", "converge.md", "challenge.md", "scope.md",
+	"research.md", "diagnose.md", "hotfix.md", "handoff.md", "resume.md",
+	"recap.md", "rollback.md",
 }
 
 func removeLegacyManagedArtifacts(root string, dryRun bool, result *RefreshResult) error {
 	legacyPaths := append([]string{
 		filepath.ToSlash(filepath.Join(".speckeep", "templates", "prompts", "archive.md")),
 	}, agents.LegacyArchivePaths()...)
+	for _, name := range legacyPromptFiles {
+		legacyPaths = append(legacyPaths, filepath.ToSlash(filepath.Join(".speckeep", "templates", "prompts", name)))
+	}
 
 	for _, relPath := range legacyPaths {
 		fullPath := filepath.Join(root, filepath.FromSlash(relPath))

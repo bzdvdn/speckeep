@@ -125,7 +125,7 @@ func calculateContextBudget(root, slug string, state workflow.FeatureState, cfg 
 	draftspecDir, _ := cfg.DraftspecDir(root)
 
 	specPath, _ := featurepaths.ResolveSpec(specsDir, slug)
-	cardPath := featurepaths.TaskCard(specsDir, slug)
+	cardPath, _ := featurepaths.ResolveTaskCard(specsDir, slug)
 	inspectPath, _ := featurepaths.ResolveInspect(specsDir, slug)
 	planPath, _ := featurepaths.ResolvePlan(specsDir, slug)
 	tasksPath, _ := featurepaths.ResolveTasks(specsDir, slug)

@@ -79,7 +79,7 @@ The `templates` package assembles these assets into the generated `.speckeep/` w
 
 All targets share one renderer (`skill_pack.go`): the 2.0 skill pack (`do`, `package`, `audit`, `grill`, `repo-map`, `module-context`, `constitution`, `glossary`) laid into each target's skills directory (`targetSkillDirs`). Each skill inlines the canonical prompt body from `.speckeep/templates/prompts/` at render time (via `templates.PromptContent`), so an agent reads full instructions from a single file while the prompt file remains the single authored source. Skills add only a one-line `AGENTS.md` pointer, readiness line, and source reference — no duplicated rule blocks — so each load stays lean. The deterministic CLI (`check`/`guard`/`archive`) is the verification spine that skills call as gates.
 
-There is no composite root skill and no per-phase skill directory in 2.0: `do` is the default entry, `package` is the escalation, and legacy phase prompts remain reference files. `agents.LegacySurfacePaths` covers cleanup of the old `sdd` router and per-phase skills for any workspace refreshed from 1.x.
+There is no composite root skill and no per-phase skill directory in 2.0: `do` is the default entry, `package` is the escalation, and `audit` is the independent check. Their prompts are self-contained; legacy phase prompt files are no longer generated. `agents.LegacySurfacePaths` covers cleanup of the old `sdd` router and per-phase skills for any workspace refreshed from 1.x.
 
 This keeps one main source of truth for workflow prompts while still supporting multiple agent ecosystems.
 

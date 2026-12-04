@@ -99,6 +99,36 @@ func CheckConstitution(ctx context.Context, cfg config.Config, root, constitutio
 	return result, nil
 }
 
+// CheckConstitutionPresent is the hard requirement shared by check, guard, and
+// archive: a project cannot operate without a non-empty constitution.
+func CheckConstitutionPresent(cfg config.Config, root string) (CheckResult, error) {
+	root, err := filepath.Abs(root)
+	if err != nil {
+		return CheckResult{}, err
+	}
+	result := CheckResult{}
+	display := cfg.Project.ConstitutionFile
+	abs := absFromRoot(root, display)
+	info, err := os.Stat(abs)
+	if err != nil {
+		result.AddStructuredError("constitution_missing", CategoryReadiness, display,
+			fmt.Sprintf("constitution file not found: %s — run /spk-constitution before any work", display))
+		return result, nil
+	}
+	if info.IsDir() {
+		result.AddStructuredError("constitution_not_file", CategoryReadiness, display,
+			fmt.Sprintf("constitution path is a directory, not a file: %s", display))
+		return result, nil
+	}
+	if info.Size() == 0 {
+		result.AddStructuredError("constitution_empty", CategoryReadiness, display,
+			fmt.Sprintf("constitution file is empty: %s — run /spk-constitution", display))
+		return result, nil
+	}
+	result.AddOK(display)
+	return result, nil
+}
+
 func CheckConstitutionReady(ctx context.Context, cfg config.Config, root string) (CheckResult, error) {
 	root, err := filepath.Abs(root)
 	if err != nil {
@@ -110,7 +140,7 @@ func CheckConstitutionReady(ctx context.Context, cfg config.Config, root string)
 		checkFile(&result, ".speckeep/speckeep.yaml", configPath)
 	}
 	templateDisplay := joinDisplay(cfg.Paths.TemplatesDir, cfg.Templates.Constitution)
-	promptDisplay := joinDisplay(cfg.Paths.TemplatesDir, cfg.Templates.ConstitutionPrompt)
+	promptDisplay := joinDisplay(cfg.Paths.TemplatesDir, "prompts", "constitution.md")
 	agentsDisplay := cfg.Agents.AgentsFile
 	checkFile(&result, templateDisplay, absFromRoot(root, templateDisplay))
 	checkFile(&result, promptDisplay, absFromRoot(root, promptDisplay))

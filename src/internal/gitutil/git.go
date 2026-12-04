@@ -142,6 +142,50 @@ type DiffFile struct {
 	Binary    bool
 }
 
+// DiffPaths returns paths changed since `from`, restricted to the given
+// repo-relative paths. An empty path list means the whole tree. It is used to
+// check whether a task card's proof baseline still covers the touched files.
+func DiffPaths(ctx context.Context, root, from string, paths []string) ([]string, error) {
+	args := []string{"diff", "--name-only", "--no-ext-diff", from}
+	if len(paths) > 0 {
+		args = append(args, "--")
+		args = append(args, paths...)
+	}
+	out, _, err := run(ctx, root, "git", args...)
+	if err != nil {
+		return nil, err
+	}
+	seen := map[string]struct{}{}
+	var changed []string
+	add := func(line string) {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			return
+		}
+		line = filepath.ToSlash(line)
+		if _, ok := seen[line]; ok {
+			return
+		}
+		seen[line] = struct{}{}
+		changed = append(changed, line)
+	}
+	for _, line := range strings.Split(out, "\n") {
+		add(line)
+	}
+	if len(paths) > 0 {
+		untrackedArgs := []string{"ls-files", "--others", "--exclude-standard", "--"}
+		untrackedArgs = append(untrackedArgs, paths...)
+		untrackedOut, _, untrackedErr := run(ctx, root, "git", untrackedArgs...)
+		if untrackedErr == nil {
+			for _, line := range strings.Split(untrackedOut, "\n") {
+				add(line)
+			}
+		}
+	}
+	sort.Strings(changed)
+	return changed, nil
+}
+
 // DiffFiles returns the changed files between from and to, preserving renames.
 // An empty to means the working tree.
 func DiffFiles(ctx context.Context, root, from, to string) ([]DiffFile, error) {

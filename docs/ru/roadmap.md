@@ -14,7 +14,7 @@ SpecKeep должен и дальше занимать позицию между
 
 Что уже есть в срезе 2.0:
 
-- дефолтная полоса: `/spk-do` → один `task.md` (Goal/AC/tasks/proof) и один проход; package — эскалация
+- дефолтная полоса: `/spk-do` → один `do.md` (Goal/AC/tasks/proof) и один проход; package — эскалация
 - package-полоса: `/spk-package` → spec + tasks + implement, где `propose`/`spec`/`plan`/`tasks`/`implement` — внутренние reference
 - audit: `/spk-audit` покрывает `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`; старые phase-скиллы остаются legacy-алиасами для миграции
 - pre-flight: `grill` раскрывает design tree и рекомендует `do` или `package`

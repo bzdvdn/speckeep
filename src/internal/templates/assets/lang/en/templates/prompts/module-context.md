@@ -16,14 +16,18 @@ Stop if: the path is outside the repository, or documenting would require specul
 - Read `REPOSITORY_MAP.md` for the module's place in the repo, then inspect the folder directly — entry points, key types, tests. Gather the facts yourself; no generated scaffold is required.
 - If `<path>/CONTEXT.md` exists, read it first; keep the existing prose and any generated/sectioned block you recognize; update only what changed.
 
-## CONTEXT.md structure (keep compact, ≤ ~60 lines)
+## CONTEXT.md structure (keep compact, ≤ ~70 lines)
 
 - `## Purpose` — why the code here exists; the problem it solves (1–3 lines).
 - `## Responsibilities` — what it owns and explicitly does not own.
 - `## How it works` — the main flow/architecture in ~5–10 bullets (key types, services, entrypoints).
 - `## Key files` — 3–6 paths with a one-line role each (repo-root-relative).
 - `## Public contracts` — interfaces/events/DTOs other parts rely on (stability matters most).
+- `## Source of Truth` — precedence when docs disagree: code and its project manifest (`go.mod`, `pyproject.toml`, `package.json`/`tsconfig.json`, `*.csproj`, `Cargo.toml` — whichever applies) > this CONTEXT > dependency/README > history.
+- `## Verify` — the exact minimal build/test command for this module.
+- `## Boundaries` — allowed/forbidden dependency directions (from the project manifest, imports, or module graph).
 - `## Dependencies` / `## Consumed by` — the direct deps and dependents you verified by reading code; do not pad.
+- `## Known Debt` — known doc/code mismatches; `none` if clean.
 - `## Gotchas` — invariants, hidden coupling, config keys, migrations, common mistakes.
 
 ## Policy

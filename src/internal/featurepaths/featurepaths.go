@@ -53,11 +53,23 @@ func Tasks(specsDir, slug string) string {
 	return filepath.Join(SpecDir(specsDir, slug), "tasks.md")
 }
 
-// TaskCard is the one-file task artifact used by the one-pass /spk-do lane.
+// DoCard is the one-file task artifact used by the one-pass /spk-do lane.
 // It carries Goal, acceptance criteria, tasks, and proofs without a separate
 // spec.md/plan.md/tasks.md package.
-func TaskCard(specsDir, slug string) string {
+func DoCard(specsDir, slug string) string {
+	return filepath.Join(SpecDir(specsDir, slug), "do.md")
+}
+
+// LegacyTaskCard is the pre-2.0 name for the same artifact. It is read as a
+// fallback so existing workspaces keep working after the rename.
+func LegacyTaskCard(specsDir, slug string) string {
 	return filepath.Join(SpecDir(specsDir, slug), "task.md")
+}
+
+// TaskCard is kept as a compatibility alias for callers written before the
+// task.md -> do.md rename.
+func TaskCard(specsDir, slug string) string {
+	return DoCard(specsDir, slug)
 }
 
 func DataModel(specsDir, slug string) string {
@@ -149,8 +161,8 @@ func ResolveTasks(specsDir, slug string) (string, bool) {
 	if path, legacy := ResolveTasksOnly(specsDir, slug); fileExists(path) {
 		return path, legacy
 	}
-	if fileExists(TaskCard(specsDir, slug)) {
-		return TaskCard(specsDir, slug), false
+	if cardPath, ok := ResolveTaskCard(specsDir, slug); ok {
+		return cardPath, false
 	}
 	return Tasks(specsDir, slug), false
 }
@@ -163,8 +175,13 @@ func ResolveTasksOnly(specsDir, slug string) (string, bool) {
 }
 
 func ResolveTaskCard(specsDir, slug string) (string, bool) {
-	path := TaskCard(specsDir, slug)
-	return path, fileExists(path)
+	if fileExists(DoCard(specsDir, slug)) {
+		return DoCard(specsDir, slug), true
+	}
+	if fileExists(LegacyTaskCard(specsDir, slug)) {
+		return LegacyTaskCard(specsDir, slug), true
+	}
+	return DoCard(specsDir, slug), false
 }
 
 func ResolveDataModel(specsDir, slug string) (string, bool) {
@@ -201,6 +218,7 @@ func ListSpecSlugs(specsDir string) ([]string, error) {
 		switch {
 		case entry.IsDir():
 			if fileExists(filepath.Join(specsDir, entry.Name(), "spec.md")) ||
+				fileExists(filepath.Join(specsDir, entry.Name(), "do.md")) ||
 				fileExists(filepath.Join(specsDir, entry.Name(), "task.md")) {
 				slugSet[entry.Name()] = struct{}{}
 			}

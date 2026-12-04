@@ -24,6 +24,9 @@ func setupCompactFeature(t *testing.T, root, slug string) {
 	} else if !ok {
 		t.Logf("git repo already present")
 	}
+	if err := runGit(root, "checkout", "-b", "feature/"+slug); err != nil {
+		t.Fatalf("create feature branch: %v", err)
+	}
 	specDir := ensureSpecDir(t, root, slug)
 	specContent := "# " + slug + "\n\n## Goal\nx\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
 	if err := os.WriteFile(filepath.Join(specDir, "spec.md"), []byte(specContent), 0o644); err != nil {

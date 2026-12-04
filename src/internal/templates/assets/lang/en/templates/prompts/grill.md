@@ -55,7 +55,7 @@ Grill Summary
 - Next: /spk-do <slug> | /spk-package <slug>
 ```
 
-By default keep the summary in chat. Write it to a file only if the user explicitly asks.
+By default keep the summary in chat. If the user explicitly asks to persist it, write `specs/active/<slug>/grill.md` in the same compact format.
 
 End with the canonical end block from `AGENTS.md`:
 

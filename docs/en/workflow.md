@@ -2,9 +2,9 @@
 
 ## Default: one-pass
 
-An ordinary task goes through `/spk-do`: one `specs/active/<slug>/task.md` (Goal, AC, tasks, proof, coverage), one pass, then `speckeep check` and `archive`. No `spec.md`, `plan.md`, or `tasks.md`. The card lives on `feature/<slug>`; `direct` (no file) is only for trivial edits on the current branch.
+An ordinary task goes through `/spk-do`: one `specs/active/<slug>/do.md` (Goal, AC, tasks, proof, coverage), one pass, then `speckeep check` and `archive`. No `spec.md`, `plan.md`, or `tasks.md`. The card lives on `feature/<slug>`; `direct` (no file) is only for trivial edits on the current branch.
 
-The package lane below is an **escalation**, not the default. Use it for several modules, a public contract/API/schema/data change, security, cross-service coordination, or unclear intent.
+The package lane below is an **escalation**, not the default. Use it for several modules, a public contract/API/schema/data change, security, cross-service coordination, or unclear intent. The constitution is mandatory: `speckeep check`, `guard`, and `archive` block if it is missing or empty.
 
 ## Package lane (escalation)
 
@@ -16,7 +16,7 @@ constitution -> spec -> [inspect, optional] -> [plan, optional] -> tasks -> impl
 
 Two lighter lanes keep package features closing fast without artifact bloat:
 
-- **Package** (`/spk-package`): a multi-surface or risky idea → `spec.md` + `tasks.md` in one pass, straight to `implement`, plus `data-model.md` or `contracts/api.md` when the change really touches them. Ordinary tasks stay in `/spk-do` (one `task.md`). It never writes `plan.md`. It escalates to the full spec reference only on hard signals — the request spans several features, a breaking change or schema migration with backfill, cross-service coordination or a security boundary, ACs that cannot be written without inventing decisions, or spec overflow. Uncertainty is recorded in `## Open Questions` and stays in package.
+- **Package** (`/spk-package`): a multi-surface or risky idea → `spec.md` + `tasks.md` in one pass, straight to `implement`, plus `data-model.md` or `contracts/api.md` when the change really touches them. Ordinary tasks stay in `/spk-do` (one `do.md`). It never writes `plan.md`. It escalates to the full spec reference only on hard signals — the request spans several features, a breaking change or schema migration with backfill, cross-service coordination or a security boundary, ACs that cannot be written without inventing decisions, or spec overflow. Uncertainty is recorded in `## Open Questions` and stays in package.
 - **Audit loop** (`/spk-audit loop` / `speckeep converge <slug>`): after `implement`, re-checks task/proof/surface/AC coverage cheaply and reports gaps. The agent appends follow-up tasks and repeats until `converged` (hard stop after 2 fix rounds). `/spk-audit evidence` is the optional full evidence/diff report.
 
 `speckeep guard .` is the machine gate variant: exit 0 only when every active feature is archive-ready. Features living in an OpenSpec or Spec Kit workspace can be brought in with `speckeep import openspec|speckit .`.
@@ -27,7 +27,7 @@ SpecKeep assumes branch-based delivery: each active feature should be developed 
 
 ### Starting the next feature
 
-After a feature is archived and merged, start the next one in a fresh session. An ordinary task starts with `/spk-do` (one `task.md`); use `/spk-propose` as the package lane for multi-surface/risky work (`spec.md` + `tasks.md` in one pass, then `/spk-implement`). Stay in propose when unsure and record open questions. Escalate to `/spk-spec` only on hard signals: several features in one request, a breaking change or schema migration with backfill, cross-service coordination or a security boundary, ACs that need invented decisions, or spec overflow. A natural-language request such as "build X" starts with `/spk-do`; name `/spk-propose` or `/spk-spec` explicitly to override. `plan` is opt-in and always comes after spec: `/spk-plan` only for real design work (architectural choices that are hard to reverse, migration/rollout, or cross-service impact), and `/spk-propose` never writes it. A new feature legitimately re-loads its phase skills; within one session, never re-run a phase you are already in.
+After a feature is archived and merged, start the next one in a fresh session. An ordinary task starts with `/spk-do` (one `do.md`); use `/spk-package` as the package lane for multi-surface/risky work (`spec.md` + `tasks.md`, then implementation inside package). Stay in package when unsure and record open questions. The full-spec path is internal to package and applies only on hard signals: several features in one request, a breaking change or schema migration with backfill, cross-service coordination or a security boundary, ACs that need invented decisions, or spec overflow. A natural-language request such as "build X" starts with `/spk-do`; name `/spk-package` explicitly to override. `plan` is opt-in and always comes after spec: the package plan reference is only for real design work (architectural choices that are hard to reverse, migration/rollout, or cross-service impact). A new feature legitimately re-loads its skills; within one session, never re-run a lane you are already in.
 
 ## Phase Responsibilities
 
@@ -333,7 +333,7 @@ These commands sit beside the phase chain. None of them is a gate and none is re
 | `recap` | you want a project-wide status board | none |
 | `rollback` | completed tasks must return to unfinished | `tasks.md` |
 
-`/spk-grill` and `do:research` end by pointing at `/spk-do` or `/spk-package`; they never write a spec themselves. `resume` writes nothing and is deliberately thinner than `handoff`. Legacy `/spk-inspect`, `/spk-verify`, `/spk-converge`, `/spk-challenge`, and `/spk-scope` are prompt references for `/spk-audit` modes, not generated skills.
+`/spk-grill` and `do:research` end by pointing at `/spk-do` or `/spk-package`; they never write a spec themselves. `resume` writes nothing and is deliberately thinner than `handoff`. Legacy phase names (`inspect`, `verify`, `converge`, `challenge`, `scope`) are audit modes inside `/spk-audit`; their prompt files are no longer generated.
 
 ## Closing a Feature
 

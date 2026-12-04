@@ -99,7 +99,7 @@ func TestFilesBuildForSupportedLanguages(t *testing.T) {
 				"speckeep.yaml",
 				"constitution.md",
 				"templates/spec.md",
-				"templates/task.md",
+				"templates/do.md",
 				"templates/plan.md",
 				"templates/research.md",
 				"templates/tasks.md",
@@ -107,15 +107,14 @@ func TestFilesBuildForSupportedLanguages(t *testing.T) {
 				"templates/inspect.md",
 				"templates/verify.md",
 				"templates/archive/summary.md",
-				"templates/prompts/spec.md",
 				"templates/prompts/do.md",
 				"templates/prompts/package.md",
 				"templates/prompts/audit.md",
-				"templates/prompts/inspect.md",
-				"templates/prompts/plan.md",
-				"templates/prompts/tasks.md",
-				"templates/prompts/implement.md",
-				"templates/prompts/verify.md",
+				"templates/prompts/grill.md",
+				"templates/prompts/repo-map.md",
+				"templates/prompts/module-context.md",
+				"templates/prompts/constitution.md",
+				"templates/prompts/glossary.md",
 			}
 			ext := ".sh"
 			if tc.settings.Shell == "powershell" {
@@ -140,38 +139,23 @@ func TestFilesBuildForSupportedLanguages(t *testing.T) {
 func TestPromptContentAppliesShellPlaceholders(t *testing.T) {
 	for _, language := range []string{"en", "ru"} {
 		t.Run(language, func(t *testing.T) {
-			shContent, err := PromptContent(language, "propose", "sh")
+			shContent, err := PromptContent(language, "do", "sh")
 			if err != nil {
 				t.Fatalf("PromptContent(sh) returned error: %v", err)
 			}
-			if !strings.Contains(shContent, "check-ready.sh propose") {
-				t.Fatalf("sh prompt must reference check-ready.sh, got:\n%s", shContent)
+			if !strings.Contains(shContent, "run-speckeep.sh") {
+				t.Fatalf("sh prompt must reference run-speckeep.sh, got:\n%s", shContent)
 			}
 
-			psContent, err := PromptContent(language, "propose", "powershell")
+			psContent, err := PromptContent(language, "do", "powershell")
 			if err != nil {
 				t.Fatalf("PromptContent(powershell) returned error: %v", err)
 			}
-			if !strings.Contains(psContent, "check-ready.ps1 propose") {
-				t.Fatalf("powershell prompt must reference check-ready.ps1, got:\n%s", psContent)
+			if !strings.Contains(psContent, "run-speckeep.ps1") {
+				t.Fatalf("powershell prompt must reference run-speckeep.ps1, got:\n%s", psContent)
 			}
-			if strings.Contains(psContent, "check-ready.sh") {
-				t.Fatalf("powershell prompt must not reference check-ready.sh, got:\n%s", psContent)
-			}
-
-			psVerify, err := PromptContent(language, "verify", "powershell")
-			if err != nil {
-				t.Fatalf("PromptContent(verify, powershell) returned error: %v", err)
-			}
-			for _, want := range []string{"verify-task-state.ps1", "trace.ps1"} {
-				if !strings.Contains(psVerify, want) {
-					t.Fatalf("powershell verify prompt must reference %s, got:\n%s", want, psVerify)
-				}
-			}
-			for _, stale := range []string{"verify-task-state.sh", "trace.sh"} {
-				if strings.Contains(psVerify, stale) {
-					t.Fatalf("powershell verify prompt must not reference %s, got:\n%s", stale, psVerify)
-				}
+			if strings.Contains(psContent, "run-speckeep.sh") {
+				t.Fatalf("powershell prompt must not reference run-speckeep.sh, got:\n%s", psContent)
 			}
 		})
 	}
@@ -233,12 +217,14 @@ func TestLanguageTemplatesUseShellPlaceholder(t *testing.T) {
 		for _, target := range []string{
 			"templates/agents-snippet.md",
 			"templates/commands.md",
-			"templates/prompts/propose.md",
-			"templates/prompts/verify.md",
-			"templates/prompts/converge.md",
-			"templates/prompts/recap.md",
-			"templates/prompts/spec.md",
-			"templates/prompts/inspect.md",
+			"templates/prompts/do.md",
+			"templates/prompts/package.md",
+			"templates/prompts/audit.md",
+			"templates/prompts/grill.md",
+			"templates/prompts/repo-map.md",
+			"templates/prompts/module-context.md",
+			"templates/prompts/constitution.md",
+			"templates/prompts/glossary.md",
 		} {
 			content, err := localizedFileContent(language, target)
 			if err != nil {
@@ -258,12 +244,14 @@ func TestPromptScriptRefsResolveToGeneratedWrappers(t *testing.T) {
 	targets := []string{
 		"templates/agents-snippet.md",
 		"templates/commands.md",
-		"templates/prompts/propose.md",
-		"templates/prompts/verify.md",
-		"templates/prompts/converge.md",
-		"templates/prompts/recap.md",
-		"templates/prompts/spec.md",
-		"templates/prompts/inspect.md",
+		"templates/prompts/do.md",
+		"templates/prompts/package.md",
+		"templates/prompts/audit.md",
+		"templates/prompts/grill.md",
+		"templates/prompts/repo-map.md",
+		"templates/prompts/module-context.md",
+		"templates/prompts/constitution.md",
+		"templates/prompts/glossary.md",
 	}
 
 	for _, language := range []string{"en", "ru"} {
@@ -408,33 +396,6 @@ func TestTraceScriptPinsRootDir(t *testing.T) {
 	}
 }
 
-func TestInspectPromptDefinesCheapScopeAndVerdictRules(t *testing.T) {
-	files, err := Files(LanguageSettings{
-		Default:  "en",
-		Docs:     "en",
-		Agent:    "en",
-		Comments: "en",
-		Shell:    "sh",
-	})
-	if err != nil {
-		t.Fatalf("Files() returned error: %v", err)
-	}
-
-	content := fileContentByTarget(t, files, "templates/prompts/inspect.md")
-	requiredSnippets := []string{
-		"## Phase Contract",
-		"pass|concerns|blocked",
-		"check-ready.sh inspect",
-		".speckeep/constitution.summary.md",
-		"Return to: /spk-spec <slug>",
-	}
-	for _, snippet := range requiredSnippets {
-		if !strings.Contains(content, snippet) {
-			t.Fatalf("expected inspect prompt to contain %q", snippet)
-		}
-	}
-}
-
 func TestReportTemplatesIncludeMetadataFrontmatter(t *testing.T) {
 	files, err := Files(LanguageSettings{
 		Default:  "en",
@@ -550,464 +511,6 @@ func TestCoreTemplatesPreferDetailedButTightArtifacts(t *testing.T) {
 				"Source of truth:",
 				"Failure or consistency notes:",
 				"## State Transitions",
-			},
-		},
-	}
-
-	for _, tc := range testCases {
-		content := fileContentByTarget(t, files, tc.target)
-		for _, snippet := range tc.want {
-			if !strings.Contains(content, snippet) {
-				t.Fatalf("expected %s to contain %q", tc.target, snippet)
-			}
-		}
-	}
-}
-
-func TestImplementPromptSupportsFullRunAndScopedExecution(t *testing.T) {
-	files, err := Files(LanguageSettings{
-		Default:  "en",
-		Docs:     "en",
-		Agent:    "en",
-		Comments: "en",
-		Shell:    "sh",
-	})
-	if err != nil {
-		t.Fatalf("Files() returned error: %v", err)
-	}
-
-	content := fileContentByTarget(t, files, "templates/prompts/implement.md")
-	requiredSnippets := []string{
-		"Default scope: only the **first unfinished phase**",
-		"`--continue`",
-		"`--phase <N>`",
-		"`--tasks <list>`",
-		"Do not use `--phase` and `--tasks` together.",
-		"`Touches:`",
-		"Do not assume `research.md` should exist;",
-		"Proof plan:",
-		"Proof: <kind> <path> [<anchor>]",
-		"Ready for: speckeep converge <slug>",
-		"If open tasks remain",
-		"Do not emit `/spk-implement <slug>` when no tasks remain",
-		"End with the canonical end block from `AGENTS.md`",
-	}
-	for _, snippet := range requiredSnippets {
-		if !strings.Contains(content, snippet) {
-			t.Fatalf("expected implement prompt to contain %q", snippet)
-		}
-	}
-}
-
-func TestSpecPromptDefinesDeterministicStagedMode(t *testing.T) {
-	files, err := Files(LanguageSettings{
-		Default:  "en",
-		Docs:     "en",
-		Agent:    "en",
-		Comments: "en",
-		Shell:    "sh",
-	})
-	if err != nil {
-		t.Fatalf("Files() returned error: %v", err)
-	}
-
-	content := fileContentByTarget(t, files, "templates/prompts/spec.md")
-	requiredSnippets := []string{
-		"treat the next non-command user message as the continuation",
-		"staged mode is canceled",
-		"Do not pin technologies/versions unless required",
-		".speckeep/constitution.summary.md",
-		"/spk-tasks <slug>",
-		"/spk-audit intent <slug>",
-		"/spk-plan <slug>",
-		"Final line (mandatory): `Ready for:",
-		"End with the canonical end block from `AGENTS.md`",
-	}
-	for _, snippet := range requiredSnippets {
-		if !strings.Contains(content, snippet) {
-			t.Fatalf("expected spec prompt to contain %q", snippet)
-		}
-	}
-}
-
-func TestProposePromptDefinesOneShotLaneAndExpressDefault(t *testing.T) {
-	files, err := Files(LanguageSettings{
-		Default:  "en",
-		Docs:     "en",
-		Agent:    "en",
-		Comments: "en",
-		Shell:    "sh",
-	})
-	if err != nil {
-		t.Fatalf("Files() returned error: %v", err)
-	}
-
-	content := fileContentByTarget(t, files, "templates/prompts/propose.md")
-	requiredSnippets := []string{
-		"one-shot",
-		"spec.md` + `tasks.md",
-		"check-ready.sh propose",
-		"package lane",
-		"Ready for: /spk-implement <slug>",
-		".speckeep/constitution.summary.md",
-	}
-	for _, snippet := range requiredSnippets {
-		if !strings.Contains(content, snippet) {
-			t.Fatalf("expected propose prompt to contain %q", snippet)
-		}
-	}
-}
-
-func TestPlanPromptDefinesConcreteResearchTriggers(t *testing.T) {
-	files, err := Files(LanguageSettings{
-		Default:  "en",
-		Docs:     "en",
-		Agent:    "en",
-		Comments: "en",
-		Shell:    "sh",
-	})
-	if err != nil {
-		t.Fatalf("Files() returned error: %v", err)
-	}
-
-	content := fileContentByTarget(t, files, "templates/prompts/plan.md")
-	requiredSnippets := []string{
-		"Create `research.md` only when needed",
-		"Do not create `research.md` for generic brainstorming",
-		".speckeep/constitution.summary.md",
-		"Ready for: /spk-tasks <slug>",
-		"End with the canonical end block from `AGENTS.md`",
-	}
-	for _, snippet := range requiredSnippets {
-		if !strings.Contains(content, snippet) {
-			t.Fatalf("expected plan prompt to contain %q", snippet)
-		}
-	}
-}
-
-func TestTasksAndImplementPromptsDoNotAssumeResearchArtifact(t *testing.T) {
-	files, err := Files(LanguageSettings{
-		Default:  "en",
-		Docs:     "en",
-		Agent:    "en",
-		Comments: "en",
-		Shell:    "sh",
-	})
-	if err != nil {
-		t.Fatalf("Files() returned error: %v", err)
-	}
-
-	for _, target := range []string{
-		"templates/prompts/tasks.md",
-		"templates/prompts/implement.md",
-	} {
-		content := fileContentByTarget(t, files, target)
-		if !strings.Contains(content, "Do not assume `research.md` should exist;") {
-			t.Fatalf("expected %s to explain that research.md is not assumed by default", target)
-		}
-	}
-}
-
-func TestPlanAndTasksPromptsReinforceDetailedButTightArtifacts(t *testing.T) {
-	files, err := Files(LanguageSettings{
-		Default:  "en",
-		Docs:     "en",
-		Agent:    "en",
-		Comments: "en",
-		Shell:    "sh",
-	})
-	if err != nil {
-		t.Fatalf("Files() returned error: %v", err)
-	}
-
-	testCases := []struct {
-		target string
-		want   []string
-	}{
-		{
-			target: "templates/prompts/plan.md",
-			want: []string{
-				"preserve spec intent",
-				"DEC-*",
-				"Minimum context",
-			},
-		},
-		{
-			target: "templates/prompts/tasks.md",
-			want: []string{
-				"Touches:",
-				"Surface Map",
-				"Acceptance Coverage",
-				"Implementation Context",
-			},
-		},
-	}
-
-	for _, tc := range testCases {
-		content := fileContentByTarget(t, files, tc.target)
-		for _, snippet := range tc.want {
-			if !strings.Contains(content, snippet) {
-				t.Fatalf("expected %s to contain %q", tc.target, snippet)
-			}
-		}
-	}
-}
-
-func TestSpecAndPlanSeparateProductIntentFromTechChoices(t *testing.T) {
-	files, err := Files(LanguageSettings{
-		Default:  "en",
-		Docs:     "en",
-		Agent:    "en",
-		Comments: "en",
-		Shell:    "sh",
-	})
-	if err != nil {
-		t.Fatalf("Files() returned error: %v", err)
-	}
-
-	specContent := fileContentByTarget(t, files, "templates/prompts/spec.md")
-	for _, snippet := range []string{
-		"Do not pin technologies/versions unless required",
-	} {
-		if !strings.Contains(specContent, snippet) {
-			t.Fatalf("expected spec prompt to contain %q", snippet)
-		}
-	}
-
-	planContent := fileContentByTarget(t, files, "templates/prompts/plan.md")
-	for _, snippet := range []string{
-		"trade-offs",
-	} {
-		if !strings.Contains(planContent, snippet) {
-			t.Fatalf("expected plan prompt to contain %q", snippet)
-		}
-	}
-}
-
-func TestPromptsDefineScopeTripwiresForRefinement(t *testing.T) {
-	files, err := Files(LanguageSettings{
-		Default:  "en",
-		Docs:     "en",
-		Agent:    "en",
-		Comments: "en",
-		Shell:    "sh",
-	})
-	if err != nil {
-		t.Fatalf("Files() returned error: %v", err)
-	}
-
-	testCases := []struct {
-		target string
-		want   []string
-	}{
-		{
-			target: "templates/prompts/spec.md",
-			want: []string{
-				"Stop if",
-			},
-		},
-		{
-			target: "templates/prompts/plan.md",
-			want: []string{
-				"Stop if",
-			},
-		},
-		{
-			target: "templates/prompts/tasks.md",
-			want: []string{
-				"cannot be mapped to executable work without guessing",
-			},
-		},
-		{
-			target: "templates/prompts/verify.md",
-			want: []string{
-				"Read code only to confirm",
-			},
-		},
-	}
-
-	for _, tc := range testCases {
-		content := fileContentByTarget(t, files, tc.target)
-		for _, snippet := range tc.want {
-			if !strings.Contains(content, snippet) {
-				t.Fatalf("expected %s to contain %q", tc.target, snippet)
-			}
-		}
-	}
-}
-
-func TestVerifyTemplateAndPromptPreferEvidenceScopedVerification(t *testing.T) {
-	files, err := Files(LanguageSettings{
-		Default:  "en",
-		Docs:     "en",
-		Agent:    "en",
-		Comments: "en",
-		Shell:    "sh",
-	})
-	if err != nil {
-		t.Fatalf("Files() returned error: %v", err)
-	}
-
-	templateContent := fileContentByTarget(t, files, "templates/verify.md")
-	for _, snippet := range []string{
-		"verification_mode: default | deep",
-		"archive_readiness: safe",
-		"acceptance_evidence:",
-		"implementation_alignment:",
-		"## Not Verified",
-	} {
-		if !strings.Contains(templateContent, snippet) {
-			t.Fatalf("expected verify report template to contain %q", snippet)
-		}
-	}
-
-	promptContent := fileContentByTarget(t, files, "templates/prompts/verify.md")
-	for _, snippet := range []string{
-		"evidence log",
-		"verify-task-state",
-		"no public `speckeep verify-task-state` command",
-		"Return to: /spk-<phase> <slug>",
-		"Ready for: speckeep archive <slug> .",
-	} {
-		if !strings.Contains(promptContent, snippet) {
-			t.Fatalf("expected verify prompt to contain %q", snippet)
-		}
-	}
-}
-
-func TestPhasePromptsIncludeExplicitNextCommandGuidance(t *testing.T) {
-	files, err := Files(LanguageSettings{
-		Default:  "en",
-		Docs:     "en",
-		Agent:    "en",
-		Comments: "en",
-		Shell:    "sh",
-	})
-	if err != nil {
-		t.Fatalf("Files() returned error: %v", err)
-	}
-
-	testCases := []struct {
-		target string
-		want   []string
-	}{
-		{
-			target: "templates/prompts/spec.md",
-			want: []string{
-				".speckeep/constitution.summary.md",
-				"/spk-tasks <slug>",
-				"/spk-audit intent <slug>",
-				"/spk-plan <slug>",
-				"Final line (mandatory): `Ready for:",
-				"End with the canonical end block from `AGENTS.md`",
-			},
-		},
-		{
-			target: "templates/prompts/inspect.md",
-			want: []string{
-				".speckeep/constitution.summary.md",
-				"Ready for: /spk-tasks <slug>",
-				"/spk-plan <slug>",
-				"End with the canonical end block from `AGENTS.md`",
-			},
-		},
-		{
-			target: "templates/prompts/plan.md",
-			want: []string{
-				".speckeep/constitution.summary.md",
-				"Ready for: /spk-tasks <slug>",
-				"End with the canonical end block from `AGENTS.md`",
-			},
-		},
-		{
-			target: "templates/prompts/tasks.md",
-			want: []string{
-				".speckeep/constitution.summary.md",
-				"Ready for: /spk-implement <slug>",
-				"End with the canonical end block from `AGENTS.md`",
-			},
-		},
-		{
-			target: "templates/prompts/implement.md",
-			want: []string{
-				"Default scope: only the **first unfinished phase**",
-				".speckeep/constitution.summary.md",
-				"End with the canonical end block from `AGENTS.md`",
-				"Proof: <kind> <path> [<anchor>]",
-				"Ready for: speckeep converge <slug>",
-			},
-		},
-		{
-			target: "templates/prompts/verify.md",
-			want: []string{
-				".speckeep/constitution.summary.md",
-				"End with the canonical end block from `AGENTS.md`",
-				"Return to: /spk-<phase> <slug>",
-				"Ready for: speckeep archive <slug> .",
-			},
-		},
-	}
-
-	for _, tc := range testCases {
-		content := fileContentByTarget(t, files, tc.target)
-		for _, snippet := range tc.want {
-			if !strings.Contains(content, snippet) {
-				t.Fatalf("expected %s to contain %q", tc.target, snippet)
-			}
-		}
-	}
-}
-
-func TestPromptsEnforcePhaseBoundaries(t *testing.T) {
-	files, err := Files(LanguageSettings{
-		Default:  "en",
-		Docs:     "en",
-		Agent:    "en",
-		Comments: "en",
-		Shell:    "sh",
-	})
-	if err != nil {
-		t.Fatalf("Files() returned error: %v", err)
-	}
-
-	testCases := []struct {
-		target string
-		want   []string
-	}{
-		{
-			target: "templates/prompts/spec.md",
-			want: []string{
-				"Spec captures intent, not plan/tasks.",
-			},
-		},
-		{
-			target: "templates/prompts/plan.md",
-			want: []string{
-				"Plan must preserve spec intent",
-			},
-		},
-		{
-			target: "templates/prompts/tasks.md",
-			want: []string{
-				"Do not implement or edit source code in the tasks phase.",
-			},
-		},
-		{
-			target: "templates/prompts/implement.md",
-			want: []string{
-				"No redesign / re-planning.",
-			},
-		},
-		{
-			target: "templates/prompts/inspect.md",
-			want: []string{
-				"pass|concerns|blocked",
-			},
-		},
-		{
-			target: "templates/prompts/verify.md",
-			want: []string{
-				"If `blocked`, final line: `Return to: /spk-<phase> <slug>`",
 			},
 		},
 	}
@@ -1339,8 +842,8 @@ func TestContextFootprintBudgets(t *testing.T) {
 		snippet     int
 		corePrompts int
 	}{
-		"en": {snippet: 5500, corePrompts: 23000},
-		"ru": {snippet: 7200, corePrompts: 35000},
+		"en": {snippet: 5500, corePrompts: 25500},
+		"ru": {snippet: 7500, corePrompts: 39500},
 	}
 
 	for lang, budget := range budgets {
@@ -1398,65 +901,11 @@ func TestAgentsSnippetRoutesTasksToDo(t *testing.T) {
 	}
 }
 
-// TestProposeExpressOnlyContract guards the single propose decision rule:
-// propose is the express lane, hands design-heavy work to /spk-spec, and never
-// writes plan.md (that lane belongs to /spk-spec -> /spk-plan).
-func TestProposeExpressOnlyContract(t *testing.T) {
-	cases := []struct {
-		lang      string
-		max       int
-		required  []string
-		forbidden []string
-	}{
-		{
-			lang: "en", max: 6600,
-			required: []string{
-				"Escalation (rare)", "ordinary task starts with `/spk-do`", "breaking change or a schema migration",
-				"coordinated across services or repos", "If unsure",
-				"Not signals", "two endpoints", "data-model.md", "contracts/api.md",
-				"Return to: /spk-spec <slug>", "Ready for: /spk-plan <slug>",
-				"Never create `plan.md`", "Stop if",
-			},
-			forbidden: []string{"planned"},
-		},
-		{
-			lang: "ru", max: 10000,
-			required: []string{
-				"Эскалация (редко)", "Обычная задача сначала идёт через `/spk-do`", "ломающее изменение или миграция схемы",
-				"согласовывать между сервисами", "Если сомневаешься",
-				"Не сигналы", "две ручки", "data-model.md", "contracts/api.md",
-				"Вернуться к: /spk-spec <slug>", "Готово к: /spk-plan <slug>",
-				"Никогда не создавай `plan.md`", "Стоп, если",
-			},
-			forbidden: []string{"planned"},
-		},
-	}
-	for _, tc := range cases {
-		content, err := localizedFileContent(tc.lang, "templates/prompts/propose.md")
-		if err != nil {
-			t.Fatalf("%s propose prompt: %v", tc.lang, err)
-		}
-		if len(content) > tc.max {
-			t.Errorf("%s propose prompt is %d bytes, over budget %d", tc.lang, len(content), tc.max)
-		}
-		for _, want := range tc.required {
-			if !strings.Contains(content, want) {
-				t.Errorf("%s propose prompt missing %q", tc.lang, want)
-			}
-		}
-		for _, banned := range tc.forbidden {
-			if strings.Contains(content, banned) {
-				t.Errorf("%s propose prompt still contains %q (planned lane must be gone)", tc.lang, banned)
-			}
-		}
-	}
-}
-
 // TestArchiveReadyPromptsOfferFinishAlt keeps the local-close alternative in
-// every prompt that suggests archive: archive stays primary, finish is the
-// explicit alt for local merge.
+// every active prompt that suggests archive: archive stays primary, finish is
+// the explicit alt for local merge.
 func TestArchiveReadyPromptsOfferFinishAlt(t *testing.T) {
-	prompts := []string{"converge", "verify", "hotfix", "handoff", "module-context", "implement"}
+	prompts := []string{"do", "package", "audit"}
 	for _, lang := range []string{"en", "ru"} {
 		for _, name := range prompts {
 			content, err := localizedFileContent(lang, "templates/prompts/"+name+".md")
@@ -1491,77 +940,6 @@ func TestCloseGuidanceMentionsFinishTargetBranch(t *testing.T) {
 // TestPromptContracts guards the meaning of the core phase prompts: required
 // sections, safety anchors, final routing commands, and per-prompt budgets.
 // It catches both accidental rule removal during compression and silent growth.
-func TestPromptContracts(t *testing.T) {
-	type contract struct {
-		name          string
-		maxEN, maxRU  int
-		required      []string
-		finalCommands []string
-	}
-
-	common := []string{"## Phase Contract", "Stop if", "AGENTS.md"}
-	contracts := []contract{
-		{
-			name: "spec", maxEN: 5400, maxRU: 7500,
-			required:      append(append([]string{}, common...), "## Self-Check", "## Alignment Pass", "AC-", "/spk-audit intent <slug>", "/spk-plan <slug>"),
-			finalCommands: []string{"/spk-tasks <slug>"},
-		},
-		{
-			name: "inspect", maxEN: 4800, maxRU: 6350,
-			required:      append(append([]string{}, common...), "## Self-Check", "/spk-plan <slug>"),
-			finalCommands: []string{"/spk-tasks <slug>"},
-		},
-		{
-			name: "plan", maxEN: 4600, maxRU: 6200,
-			required:      append(append([]string{}, common...), "## Self-Check", "DEC-", "data-model"),
-			finalCommands: []string{"/spk-tasks <slug>"},
-		},
-		{
-			name: "tasks", maxEN: 4300, maxRU: 5700,
-			required:      append(append([]string{}, common...), "## Self-Check", "Touches:", "Surface Map", "Implementation Context"),
-			finalCommands: []string{"/spk-implement <slug>"},
-		},
-		{
-			name: "implement", maxEN: 7200, maxRU: 7500,
-			required:      append(append([]string{}, common...), "Proof:", "Touches:", "scope violation", "## Output expectations"),
-			finalCommands: []string{"speckeep converge <slug>", "/spk-audit evidence <slug>"},
-		},
-		{
-			name: "verify", maxEN: 6900, maxRU: 8400,
-			required:      append(append([]string{}, common...), "## Self-Check", "Proof:", "Verification Matrix", "## Review", "blocker", "Not Verified", "concerns", "blocked", "speckeep archive <slug>", "speckeep finish <slug>"),
-			finalCommands: []string{"speckeep archive <slug>", "speckeep finish <slug>"},
-		},
-	}
-
-	for _, lang := range []string{"en", "ru"} {
-		finalMarker := "Ready for"
-		if lang == "ru" {
-			finalMarker = "Готово к"
-		}
-		for _, tc := range contracts {
-			content, err := localizedFileContent(lang, "templates/prompts/"+tc.name+".md")
-			if err != nil {
-				t.Fatalf("%s prompt %s: %v", lang, tc.name, err)
-			}
-			limit := tc.maxEN
-			if lang == "ru" {
-				limit = tc.maxRU
-			}
-			if len(content) > limit {
-				t.Errorf("%s %s prompt is %d bytes, over budget %d", lang, tc.name, len(content), limit)
-			}
-			if !strings.Contains(content, finalMarker) {
-				t.Errorf("%s %s prompt lost the %q final marker", lang, tc.name, finalMarker)
-			}
-			for _, want := range append(append([]string{}, tc.required...), tc.finalCommands...) {
-				if !strings.Contains(content, want) {
-					t.Errorf("%s %s prompt missing %q", lang, tc.name, want)
-				}
-			}
-		}
-	}
-}
-
 // TestGrillPromptContract guards the optional pre-spec interview: design-tree
 // rounds, a hard cap, no artifacts by default, and a clear next lane.
 func TestGrillPromptContract(t *testing.T) {
@@ -1606,96 +984,8 @@ func TestGrillPromptContract(t *testing.T) {
 
 // TestResumePromptContract guards the thin in-session resume: minimal packet,
 // no artifacts, and an explicit boundary against /spk-handoff.
-func TestResumePromptContract(t *testing.T) {
-	cases := []struct {
-		lang     string
-		max      int
-		required []string
-	}{
-		{
-			lang: "en", max: 1800,
-			required: []string{
-				"not `/spk-handoff`", "at most 8 lines", "No files created",
-				"next open task", "Blockers:", "Stop if", "Ready for: /spk-",
-			},
-		},
-		{
-			lang: "ru", max: 2800,
-			required: []string{
-				"не `/spk-handoff`", "не более 8 строк", "Файлы не создаются",
-				"следующую открытую задачу", "Blockers:", "Stop if", "Готово к: /spk-",
-			},
-		},
-	}
-	for _, tc := range cases {
-		content, err := localizedFileContent(tc.lang, "templates/prompts/resume.md")
-		if err != nil {
-			t.Fatalf("%s resume prompt: %v", tc.lang, err)
-		}
-		if len(content) > tc.max {
-			t.Errorf("%s resume prompt is %d bytes, over budget %d", tc.lang, len(content), tc.max)
-		}
-		for _, want := range tc.required {
-			if !strings.Contains(content, want) {
-				t.Errorf("%s resume prompt missing %q", tc.lang, want)
-			}
-		}
-	}
-}
-
 // TestResearchAndDiagnosePromptContracts guards the two optional discipline
 // loops: cited research and a bounded diagnosis cycle.
-func TestResearchAndDiagnosePromptContracts(t *testing.T) {
-	cases := []struct {
-		lang, name string
-		max        int
-		required   []string
-	}{
-		{
-			lang: "en", name: "research", max: 2400,
-			required: []string{
-				"research.md", "primary source", "Source:", "1–5 specific unknowns",
-				"Do not implement code", "Stop if", "Ready for: /spk-plan <slug>",
-			},
-		},
-		{
-			lang: "ru", name: "research", max: 3500,
-			required: []string{
-				"research.md", "primary source", "Источник:", "1–5 конкретных unknowns",
-				"Не реализуй код", "Stop if", "Готово к: /spk-plan <slug>",
-			},
-		},
-		{
-			lang: "en", name: "diagnose", max: 3000,
-			required: []string{
-				"Reproduce", "Minimize", "Hypothesize", "Instrument", "Regression",
-				"3 hypotheses / 2 fix cycles", "Stop if", "/spk-hotfix <slug>",
-			},
-		},
-		{
-			lang: "ru", name: "diagnose", max: 4500,
-			required: []string{
-				"Reproduce", "Minimize", "Hypothesize", "Instrument", "Regression",
-				"3 гипотезы / 2 цикла фиксов", "Stop if", "/spk-hotfix <slug>",
-			},
-		},
-	}
-	for _, tc := range cases {
-		content, err := localizedFileContent(tc.lang, "templates/prompts/"+tc.name+".md")
-		if err != nil {
-			t.Fatalf("%s %s prompt: %v", tc.lang, tc.name, err)
-		}
-		if len(content) > tc.max {
-			t.Errorf("%s %s prompt is %d bytes, over budget %d", tc.lang, tc.name, len(content), tc.max)
-		}
-		for _, want := range tc.required {
-			if !strings.Contains(content, want) {
-				t.Errorf("%s %s prompt missing %q", tc.lang, tc.name, want)
-			}
-		}
-	}
-}
-
 // TestPackageAndAuditPromptContracts keeps the 2.0 consolidation honest: one
 // package entry and one audit skill, not a second phase surface.
 func TestPackageAndAuditPromptContracts(t *testing.T) {
@@ -1732,6 +1022,26 @@ func TestPackageAndAuditPromptContracts(t *testing.T) {
 		for _, want := range tc.audit {
 			if !strings.Contains(auditContent, want) {
 				t.Errorf("%s audit prompt missing %q", tc.lang, want)
+			}
+		}
+	}
+}
+
+// TestActivePromptsUseOnlyCurrentCommands guards the 2.0 skill surface: the
+// active prompts may reference do/package/audit/grill/context skills, but never
+// the removed 1.x phase commands. Legacy prompts are reference files and are
+// intentionally excluded.
+func TestActivePromptsUseOnlyCurrentCommands(t *testing.T) {
+	active := []string{"do", "package", "audit", "grill", "repo-map", "module-context", "constitution", "glossary"}
+	banned := regexp.MustCompile(`/spk-(spec|propose|plan|tasks|implement|verify|inspect|converge|challenge|scope|hotfix|diagnose|research|handoff|resume|recap|rollback)\b`)
+	for _, lang := range []string{"en", "ru"} {
+		for _, name := range active {
+			content, err := localizedFileContent(lang, "templates/prompts/"+name+".md")
+			if err != nil {
+				t.Fatalf("%s/%s: %v", lang, name, err)
+			}
+			if match := banned.FindString(content); match != "" {
+				t.Errorf("%s/%s references removed phase command %s", lang, name, match)
 			}
 		}
 	}

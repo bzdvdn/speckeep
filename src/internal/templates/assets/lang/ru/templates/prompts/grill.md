@@ -55,7 +55,7 @@ Grill Summary
 - Next: /spk-do <slug> | /spk-package <slug>
 ```
 
-По умолчанию держи summary в чате. Пиши файл только по явной просьбе.
+По умолчанию держи summary в чате. Если пользователь явно просит сохранить — запиши `specs/active/<slug>/grill.md` в том же компактном формате.
 
 Заверши каноническим end block из `AGENTS.md`:
 

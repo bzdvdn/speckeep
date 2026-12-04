@@ -50,7 +50,7 @@ Example feature request:
 
 Expected artifact growth:
 
-- `specs/active/<slug>/task.md` for a card
+- `specs/active/<slug>/do.md` for a card
 - `specs/active/<slug>/spec.md` + `tasks.md` only for a package
 - optional `data-model.md` / `contracts/*` only when the surface really changes
 

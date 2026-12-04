@@ -21,14 +21,10 @@ func CheckProposeReady(ctx context.Context, cfg config.Config, root, slug string
 	result := CheckResult{}
 	constitutionDisplay := cfg.Project.ConstitutionFile
 	specTemplateDisplay := joinDisplay(cfg.Paths.TemplatesDir, cfg.Templates.Spec)
-	specPromptDisplay := joinDisplay(cfg.Paths.TemplatesDir, cfg.Templates.SpecPrompt)
 	tasksTemplateDisplay := joinDisplay(cfg.Paths.TemplatesDir, cfg.Templates.Tasks)
-	tasksPromptDisplay := joinDisplay(cfg.Paths.TemplatesDir, cfg.Templates.TasksPrompt)
 	checkFile(&result, constitutionDisplay, absFromRoot(root, constitutionDisplay))
 	checkFile(&result, specTemplateDisplay, absFromRoot(root, specTemplateDisplay))
-	checkFile(&result, specPromptDisplay, absFromRoot(root, specPromptDisplay))
 	checkFile(&result, tasksTemplateDisplay, absFromRoot(root, tasksTemplateDisplay))
-	checkFile(&result, tasksPromptDisplay, absFromRoot(root, tasksPromptDisplay))
 	if strings.TrimSpace(slug) != "" {
 		expectedBranch := "feature/" + strings.TrimSpace(slug)
 		branch, err := gitutil.CurrentBranch(context.Background(), root)

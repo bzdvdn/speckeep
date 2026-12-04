@@ -246,7 +246,7 @@ func TestRefreshUpdatesManagedFilesWithoutTouchingAuthoredArtifacts(t *testing.T
 		t.Fatalf("WriteFile returned error: %v", err)
 	}
 
-	promptPath := filepath.Join(root, ".speckeep", "templates", "prompts", "inspect.md")
+	promptPath := filepath.Join(root, ".speckeep", "templates", "prompts", "do.md")
 	if err := os.WriteFile(promptPath, []byte("stale prompt"), 0o644); err != nil {
 		t.Fatalf("WriteFile returned error: %v", err)
 	}
@@ -317,6 +317,69 @@ func TestRefreshUpdatesManagedFilesWithoutTouchingAuthoredArtifacts(t *testing.T
 	}
 	if !strings.Contains(string(agentsContent), "<!-- speckeep:start -->") {
 		t.Fatalf("expected AGENTS.md to contain managed speckeep block, got %q", string(agentsContent))
+	}
+}
+
+func TestRefreshReplacesLegacySkillSurface(t *testing.T) {
+	root := t.TempDir()
+	if _, err := Initialize(root, InitOptions{
+		InitGit:      false,
+		DefaultLang:  "en",
+		Shell:        "sh",
+		AgentTargets: []string{"claude"},
+	}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+
+	legacyFiles := []string{
+		".claude/skills/sdd/SKILL.md",
+		".claude/skills/spk-spec/SKILL.md",
+		".claude/skills/spk-verify/SKILL.md",
+		".claude/commands/spk.spec.md",
+		".windsurf/workflows/spk-spec.md",
+		".speckeep/templates/prompts/spec.md",
+		".speckeep/templates/prompts/verify.md",
+	}
+	for _, relPath := range legacyFiles {
+		full := filepath.Join(root, filepath.FromSlash(relPath))
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatalf("MkdirAll(%s): %v", relPath, err)
+		}
+		if err := os.WriteFile(full, []byte("legacy\n"), 0o644); err != nil {
+			t.Fatalf("WriteFile(%s): %v", relPath, err)
+		}
+	}
+
+	if _, err := Refresh(root, RefreshOptions{
+		Shell:        "sh",
+		AgentTargets: []string{"claude"},
+	}); err != nil {
+		t.Fatalf("Refresh returned error: %v", err)
+	}
+
+	for _, relPath := range legacyFiles {
+		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(relPath))); !os.IsNotExist(err) {
+			t.Errorf("legacy artifact %s should be removed", relPath)
+		}
+	}
+	for _, dir := range []string{".claude/skills/sdd", ".claude/skills/spk-spec", ".claude/skills/spk-verify"} {
+		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(dir))); !os.IsNotExist(err) {
+			t.Errorf("empty legacy skill dir %s should be pruned", dir)
+		}
+	}
+	for _, relPath := range []string{
+		".claude/skills/spk-do/SKILL.md",
+		".claude/skills/spk-package/SKILL.md",
+		".claude/skills/spk-audit/SKILL.md",
+		".claude/skills/spk-grill/SKILL.md",
+		".claude/skills/spk-repo-map/SKILL.md",
+		".claude/skills/spk-module-context/SKILL.md",
+		".claude/skills/spk-constitution/SKILL.md",
+		".claude/skills/spk-glossary/SKILL.md",
+	} {
+		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(relPath))); err != nil {
+			t.Errorf("expected 2.0 skill %s after refresh: %v", relPath, err)
+		}
 	}
 }
 
@@ -414,7 +477,7 @@ func TestRefreshDryRunDoesNotWriteChanges(t *testing.T) {
 		t.Fatalf("Initialize returned error: %v", err)
 	}
 
-	promptPath := filepath.Join(root, ".speckeep", "templates", "prompts", "inspect.md")
+	promptPath := filepath.Join(root, ".speckeep", "templates", "prompts", "do.md")
 	if err := os.WriteFile(promptPath, []byte("stale prompt"), 0o644); err != nil {
 		t.Fatalf("WriteFile returned error: %v", err)
 	}
@@ -696,7 +759,7 @@ func TestDemoCreatesTaskCardArtifactsUnderActiveSpecs(t *testing.T) {
 	required := []string{
 		filepath.Join(root, "CONSTITUTION.md"),
 		filepath.Join(root, "REPOSITORY_MAP.md"),
-		filepath.Join(root, "specs", "active", "export-report", "task.md"),
+		filepath.Join(root, "specs", "active", "export-report", "do.md"),
 		filepath.Join(root, "server", "report_export", "handler.go"),
 		filepath.Join(root, "server", "report_export", "CONTEXT.md"),
 		filepath.Join(root, "server", "report_filters", "parser.go"),

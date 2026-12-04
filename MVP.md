@@ -112,7 +112,7 @@ The intended agent workflow is strict:
 6. `implement`
 7. `archive`
 
-`inspect` and `verify` are optional on-demand audits (always available, skipped by default). `plan` is opt-in. The default lane is `/spk-do`: one `task.md` (Goal/AC/tasks/proof) and one pass, no `spec.md`/`plan.md`/`tasks.md`. `/spk-propose` is the package lane for multi-surface/risky work (spec + tasks, plus `data-model.md`/contracts when needed) and never writes `plan.md`.
+`inspect` and `verify` are optional on-demand audits (always available, skipped by default). `plan` is opt-in. The default lane is `/spk-do`: one `do.md` (Goal/AC/tasks/proof) and one pass, no `spec.md`/`plan.md`/`tasks.md`. `/spk-propose` is the package lane for multi-surface/risky work (spec + tasks, plus `data-model.md`/contracts when needed) and never writes `plan.md`.
 
 Dependency rules:
 
@@ -132,7 +132,7 @@ Available at any phase:
 - `/spk-grill`: optional pre-flight — resolve the design tree and recommend `do` or `package`
 - `/spk-research`: optional technical research — investigate a concrete unknown and write a cited `research.md`
 - `/spk-diagnose`: optional bug diagnosis loop — reproduce, minimize, hypothesize, fix, regression-test
-- `/spk-do`: default one-pass lane — one `task.md` (Goal/AC/tasks/proof) and one pass; package is only an escalation for multi-module, contract/data/security, cross-service, or unclear work
+- `/spk-do`: default one-pass lane — one `do.md` (Goal/AC/tasks/proof) and one pass; package is only an escalation for multi-module, contract/data/security, cross-service, or unclear work
 - `/spk-package`: package lane — multi-surface/risky idea → `spec.md` + `tasks.md` + implement (+ `data-model.md`/contracts when needed); `/spk-propose` and `/spk-spec` remain internal references
 - `/spk-audit`: one independent audit skill — `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`; `inspect`/`verify`/`converge`/`challenge`/`scope` remain legacy aliases
 - `/spk-handoff`: compact session handoff document for new sessions
@@ -518,19 +518,6 @@ templates:
   verify_report: verify.md
   constitution: constitution.md
   agents_snippet: agents-snippet.md
-  constitution_prompt: prompts/constitution.md
-  spec_prompt: prompts/spec.md
-  inspect_prompt: prompts/inspect.md
-  plan_prompt: prompts/plan.md
-  tasks_prompt: prompts/tasks.md
-  implement_prompt: prompts/implement.md
-  verify_prompt: prompts/verify.md
-  archive_prompt: prompts/archive.md
-  challenge_prompt: prompts/challenge.md
-  handoff_prompt: prompts/handoff.md
-  hotfix_prompt: prompts/hotfix.md
-  recap_prompt: prompts/recap.md
-  scope_prompt: prompts/scope.md
 
 scripts:
   run_speckeep: run-speckeep.sh

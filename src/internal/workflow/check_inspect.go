@@ -18,11 +18,9 @@ func CheckInspectReady(ctx context.Context, cfg config.Config, root, slug string
 	result := CheckResult{}
 	specDisplay, specAbs := resolveSpecDisplayPath(root, cfg.Paths.SpecsDir, slug)
 	reportTemplateDisplay := joinDisplay(cfg.Paths.TemplatesDir, cfg.Templates.InspectReport)
-	promptDisplay := joinDisplay(cfg.Paths.TemplatesDir, cfg.Templates.InspectPrompt)
 	checkFile(&result, cfg.Project.ConstitutionFile, absFromRoot(root, cfg.Project.ConstitutionFile))
 	checkFile(&result, specDisplay, specAbs)
 	checkFile(&result, reportTemplateDisplay, absFromRoot(root, reportTemplateDisplay))
-	checkFile(&result, promptDisplay, absFromRoot(root, promptDisplay))
 	if !result.Failed {
 		inspectResult, err := InspectSpec(ctx, cfg, root, specDisplay, "")
 		if err != nil {

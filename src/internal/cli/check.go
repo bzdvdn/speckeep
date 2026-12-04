@@ -19,6 +19,8 @@ type checkResult struct {
 	Verdict       string                  `json:"verdict"`
 	NextCommand   string                  `json:"next_command,omitempty"`
 	AltCommand    string                  `json:"alt_command,omitempty"`
+	NextAction    string                  `json:"next_action,omitempty"`
+	AltAction     string                  `json:"alt_action,omitempty"`
 	Blocked       bool                    `json:"blocked"`
 	Artifacts     checkArtifacts          `json:"artifacts"`
 	CheckSummary  *checkFindingSummary    `json:"check_summary,omitempty"`
@@ -205,6 +207,24 @@ func buildCheckResult(ctx context.Context, cfg config.Config, root string, state
 
 	result.NextCommand = nextCommand(state)
 	result.AltCommand = finishAltCommand(ctx, root, state)
+	result.NextAction = actionForCommand(result.NextCommand)
+	result.AltAction = actionForCommand(result.AltCommand)
+
+	constitutionCheck, err := workflow.CheckConstitutionPresent(cfg, root)
+	if err != nil {
+		return checkResult{}, err
+	}
+	if constitutionCheck.Failed {
+		result.Blocked = true
+		result.NextCommand = "/spk-constitution"
+		result.NextAction = "constitution"
+		result.AltCommand = ""
+		result.AltAction = ""
+		result.Verdict = "blocked"
+		result.CheckFindings = constitutionCheck.Findings
+		result.CheckSummary = summarizeCheckFindings(constitutionCheck.Findings)
+		return result, nil
+	}
 
 	phaseResult, err := phaseCheckResult(ctx, cfg, root, state)
 	if err != nil {
@@ -234,23 +254,40 @@ func nextCommand(state workflow.FeatureState) string {
 		return "git switch feature/" + state.Slug
 	}
 	switch state.ReadyFor {
-	case "spec":
-		return "/spk-spec " + state.Slug
+	case "do":
+		return "/spk-do " + state.Slug
 	case "inspect":
 		return "/spk-audit intent " + state.Slug
-	case "plan":
-		return "/spk-plan " + state.Slug
 	case "tasks":
-		return "/spk-tasks " + state.Slug
+		return "/spk-package " + state.Slug
 	case "implement":
 		if state.CardExists && !state.SpecExists {
 			return "/spk-do " + state.Slug
 		}
-		return "/spk-implement " + state.Slug
+		return "/spk-package " + state.Slug
 	case "verify":
 		return "/spk-audit evidence " + state.Slug
 	case "archive":
 		return "speckeep archive " + state.Slug + " ."
+	default:
+		return ""
+	}
+}
+
+func actionForCommand(command string) string {
+	switch {
+	case strings.HasPrefix(command, "speckeep archive"):
+		return "archive"
+	case strings.HasPrefix(command, "speckeep finish"):
+		return "finish"
+	case strings.HasPrefix(command, "/spk-do"):
+		return "do"
+	case strings.HasPrefix(command, "/spk-package"):
+		return "package"
+	case strings.HasPrefix(command, "/spk-audit"):
+		return "audit"
+	case strings.HasPrefix(command, "/spk-constitution"):
+		return "constitution"
 	default:
 		return ""
 	}
@@ -306,6 +343,13 @@ func printCheck(cmd *cobra.Command, state workflow.FeatureState, result checkRes
 	if result.AltCommand != "" {
 		panel = append(panel, "alt: "+styleCmd(w, result.AltCommand))
 	}
+	if result.NextAction == "archive" {
+		reply := "archive"
+		if result.AltAction == "finish" {
+			reply += " | finish"
+		}
+		panel = append(panel, "reply: "+reply)
+	}
 	printPanel(w, "speckeep check", panel)
 
 	artifactLines := []string{}
@@ -327,7 +371,7 @@ func printCheck(cmd *cobra.Command, state workflow.FeatureState, result checkRes
 
 	if state.SpecExists && !state.PlanExists && !state.TasksExists && state.Phase != "archive" {
 		fmt.Fprintln(w)
-		fmt.Fprintln(w, "hint:     plan.md is optional — /spk-tasks works straight from spec.md; use /spk-plan only for design-heavy work")
+		fmt.Fprintln(w, "hint:     plan.md is optional — /spk-package continues from spec.md; use plan only for design-heavy work")
 	}
 	if state.TasksExists && state.TasksTotal > 0 && state.TasksOpen == 0 {
 		fmt.Fprintln(w)
@@ -353,6 +397,13 @@ func printCheck(cmd *cobra.Command, state workflow.FeatureState, result checkRes
 	}
 	if result.AltCommand != "" {
 		fmt.Fprintf(w, "alt:      %s\n", result.AltCommand)
+	}
+	if result.NextAction == "archive" {
+		reply := "archive"
+		if result.AltAction == "finish" {
+			reply += " | finish"
+		}
+		fmt.Fprintf(w, "reply:    %s\n", reply)
 	}
 	if result.CheckSummary != nil && (result.CheckSummary.Errors > 0 || result.CheckSummary.Warnings > 0) {
 		fmt.Fprintf(w, "checks:   %s\n", renderCheckSummary(*result.CheckSummary))
@@ -476,8 +527,6 @@ func phaseCheckResult(ctx context.Context, cfg config.Config, root string, state
 	switch state.ReadyFor {
 	case "inspect":
 		return workflow.CheckInspectReady(ctx, cfg, root, state.Slug)
-	case "plan":
-		return workflow.CheckPlanReady(ctx, cfg, root, state.Slug)
 	case "tasks":
 		return workflow.CheckTasksReady(ctx, cfg, root, state.Slug)
 	case "implement":

@@ -28,7 +28,7 @@ Sleep 500ms
 Type "ls .claude/skills" Enter
 Sleep 500ms
 
-Type "sed -n '1,80p' specs/active/export-report/task.md" Enter
+Type "sed -n '1,80p' specs/active/export-report/do.md" Enter
 Sleep 1200ms
 
 # Explore the card through the deterministic CLI

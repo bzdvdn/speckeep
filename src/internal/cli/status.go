@@ -43,10 +43,16 @@ func newStatusCmd() *cobra.Command {
 			next := "-"
 			if result.ReadyFor != "" {
 				switch {
+				case result.ReadyFor == "do":
+					next = styleCmd(w, "/spk-do "+result.Slug)
 				case result.CardExists && !result.SpecExists && result.ReadyFor == "implement":
 					next = styleCmd(w, "/spk-do "+result.Slug)
 				case result.ReadyFor == "inspect":
 					next = styleCmd(w, "/spk-audit intent "+result.Slug)
+				case result.ReadyFor == "tasks":
+					next = styleCmd(w, "/spk-package "+result.Slug)
+				case result.ReadyFor == "implement":
+					next = styleCmd(w, "/spk-package "+result.Slug)
 				case result.ReadyFor == "verify":
 					next = styleCmd(w, "/spk-audit evidence "+result.Slug)
 				case result.ReadyFor == "archive":

@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -38,8 +39,8 @@ Out: no other behavior.
 func writeCardFeature(t *testing.T, root, slug, content string) {
 	t.Helper()
 	specDir := ensureSpecDir(t, root, slug)
-	if err := os.WriteFile(filepath.Join(specDir, "task.md"), []byte(content), 0o644); err != nil {
-		t.Fatalf("WriteFile(task.md) returned error: %v", err)
+	if err := os.WriteFile(filepath.Join(specDir, "do.md"), []byte(content), 0o644); err != nil {
+		t.Fatalf("WriteFile(do.md) returned error: %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(root, "demo.go"), []byte("package demo\n\nfunc Demo() string { return \"ok\" }\n"), 0o644); err != nil {
 		t.Fatalf("WriteFile(demo.go) returned error: %v", err)
@@ -63,6 +64,9 @@ func TestCheckAndArchiveTaskCard(t *testing.T) {
 	}
 	if !strings.Contains(stdout, "verdict:  ready") {
 		t.Fatalf("completed card should be ready, got:\n%s", stdout)
+	}
+	if !strings.Contains(stdout, "reply:    archive") {
+		t.Fatalf("completed card should offer the archive reply hint, got:\n%s", stdout)
 	}
 
 	if _, stderr, err := executeRoot(t, "archive", "demo", root, "--status", "completed"); err != nil {
@@ -93,5 +97,95 @@ Demo.
 	}
 	if !strings.Contains(stdout, "not covered") && !strings.Contains(stdout, "Acceptance Coverage") {
 		t.Fatalf("expected a coverage finding, got:\n%s", stdout)
+	}
+}
+
+func TestCheckBlocksWithoutConstitution(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	writeCardFeature(t, root, "demo", completedCard)
+	if err := os.Remove(filepath.Join(root, "CONSTITUTION.md")); err != nil {
+		t.Fatalf("remove constitution: %v", err)
+	}
+
+	stdout, _, err := executeRoot(t, "check", "demo", root)
+	if err == nil {
+		t.Fatalf("expected check to block without a constitution, got:\n%s", stdout)
+	}
+	if !strings.Contains(stdout, "constitution") || !strings.Contains(stdout, "/spk-constitution") {
+		t.Fatalf("expected a constitution finding, got:\n%s", stdout)
+	}
+}
+
+func TestArchiveBlocksWithoutConstitution(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	writeCardFeature(t, root, "demo", completedCard)
+	if err := os.Remove(filepath.Join(root, "CONSTITUTION.md")); err != nil {
+		t.Fatalf("remove constitution: %v", err)
+	}
+
+	_, stderr, err := executeRoot(t, "archive", "demo", root, "--status", "completed")
+	if err == nil {
+		t.Fatal("expected archive to block without a constitution")
+	}
+	if !strings.Contains(stderr, "constitution") {
+		t.Fatalf("expected a constitution error, got: %s", stderr)
+	}
+}
+
+func TestGuardBlocksWithoutConstitution(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	if err := os.Remove(filepath.Join(root, "CONSTITUTION.md")); err != nil {
+		t.Fatalf("remove constitution: %v", err)
+	}
+
+	stdout, _, err := executeRoot(t, "guard", root)
+	if err == nil {
+		t.Fatalf("expected guard to block without a constitution, got:\n%s", stdout)
+	}
+	if !strings.Contains(stdout, "constitution") || !strings.Contains(stdout, "/spk-constitution") {
+		t.Fatalf("expected a constitution finding, got:\n%s", stdout)
+	}
+}
+
+func TestCheckCardJSONOffersCloseActions(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	writeCardFeature(t, root, "demo", completedCard)
+
+	stdout, _, err := executeRoot(t, "check", "demo", root, "--json")
+	if err != nil {
+		t.Fatalf("check --json returned error: %v", err)
+	}
+	var payload struct {
+		NextAction string `json:"next_action"`
+		AltAction  string `json:"alt_action"`
+	}
+	if err := json.Unmarshal([]byte(stdout), &payload); err != nil {
+		t.Fatalf("decode check json: %v\n%s", err, stdout)
+	}
+	if payload.NextAction != "archive" {
+		t.Fatalf("next_action = %q, want archive\n%s", payload.NextAction, stdout)
+	}
+	if payload.AltAction != "" && payload.AltAction != "finish" {
+		t.Fatalf("alt_action = %q, want empty or finish", payload.AltAction)
+	}
+}
+
+func TestActionForCommandMapsCloseIntents(t *testing.T) {
+	cases := map[string]string{
+		"speckeep archive demo .":  "archive",
+		"speckeep finish demo .":   "finish",
+		"/spk-do demo":             "do",
+		"/spk-package demo":        "package",
+		"/spk-audit evidence demo": "audit",
+		"/spk-constitution":        "constitution",
+	}
+	for command, want := range cases {
+		if got := actionForCommand(command); got != want {
+			t.Errorf("actionForCommand(%q) = %q, want %q", command, got, want)
+		}
 	}
 }

@@ -2,7 +2,9 @@
 
 Ты — **независимый аудитор**. Один скилл покрывает intent, evidence, diff, loop и scope. Не реализуй, не редизайнь и не расширяй scope.
 
-Это вспомогательный on-demand аудит: без readiness-гейта. Для card аудируй `task.md`; для package — `spec.md` + `tasks.md` (+ `plan.md`, если есть).
+Это вспомогательный on-demand аудит: без readiness-гейта. Для card аудируй `do.md`; для package — `spec.md` + `tasks.md` (+ `plan.md`, если есть).
+
+Стоп, если: card/package отсутствует, slug неоднозначен или нет evidence/diff для аудита.
 
 ## Режимы
 
@@ -22,6 +24,7 @@
 - Задача доказана только когда `[x]` имеет валидный `Proof:` с существующим файлом/анкором.
 - `pass` в строке требует наблюдаемого evidence; частичное — `concerns`, отсутствие критичного — `blocked`.
 - Глубокий сохранённый отчёт (`verify.md`/`inspect.md`) пиши только по просьбе; иначе держи аудит в чате.
+- Если AC больше 3, добавь компактную матрицу: `| AC | Tasks | Evidence | Verdict |`. Для 1–3 AC держи evidence inline.
 
 ## Правила diff
 
@@ -36,6 +39,6 @@
 - Добавляй `## Not Verified`, если что-то не проверял.
 - Держи аудит компактным; без переписывания кода и новых требований.
 - Заверши каноническим end block из `AGENTS.md`.
-- `pass` → `Готово к: speckeep archive <slug> .` (alt: `speckeep finish <slug> .`, если позволяет verify-политика).
+- `pass` → `Готово к: speckeep archive <slug> .` (alt: `speckeep finish <slug> .`, если позволяет verify-политика). Пользователь может ответить просто `archive` или `finish`; переведи это в CLI, `archive` — безопасный дефолт.
 - `concerns` → `Готово к: /spk-do <slug>` (закрыть proof gaps) или `Готово к: /spk-package <slug>` (coverage/design gaps).
 - `blocked` → `Вернуться к: /spk-do <slug>` или `Вернуться к: /spk-package <slug>` (самая узкая полоса, которая может исправить).

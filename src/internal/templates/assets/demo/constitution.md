@@ -50,8 +50,9 @@ Ship incrementally and keep each change reviewable.
 
 ## Development Workflow
 
-- Use `feature/<slug>` branches for feature work.
-- Keep spec → inspect → plan → tasks aligned; do not implement from a stale spec.
+- Use `/spk-do` and a `do.md` card for ordinary bounded tasks.
+- Use `/spk-package` for multi-module, contract/data/security, or cross-service work.
+- Keep the active card/spec and tasks aligned; do not implement from stale artifacts.
 - Prefer small, reviewable slices and ship incrementally.
 
 ## Governance

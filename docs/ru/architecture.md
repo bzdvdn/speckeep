@@ -79,7 +79,7 @@ SpecKeep генерирует файлы из локализованных asset
 
 Все target'ы используют один рендерер (`skill_pack.go`): 2.0 skill pack (`do`, `package`, `audit`, `grill`, `repo-map`, `module-context`, `constitution`, `glossary`) раскладывается в skills-директорию каждого таргета (`targetSkillDirs`). Каждый скилл инлайнит тело канонического промпта из `.speckeep/templates/prompts/` в момент рендера (через `templates.PromptContent`), так что агент читает полные инструкции из одного файла, а файл промпта остаётся единственным authored source. Скиллы добавляют только строку-указатель на `AGENTS.md`, readiness-строку и ссылку на источник — без дублирующих блоков правил. Детерминированный CLI (`check`/`guard`/`archive`) — проверяющий остов, который скиллы зовут как гейты.
 
-В 2.0 нет композитного root-скилла и per-phase директорий: `do` — дефолтный вход, `package` — эскалация, legacy phase prompts остаются reference-файлами. `agents.LegacySurfacePaths` покрывает очистку старого `sdd`-роутера и phase-скиллов для workspace, обновлённого с 1.x.
+В 2.0 нет композитного root-скилла и per-phase директорий: `do` — дефолтный вход, `package` — эскалация, `audit` — независимая проверка. Их промпты самодостаточны; legacy phase prompt-файлы больше не генерируются. `agents.LegacySurfacePaths` покрывает очистку старого `sdd`-роутера и phase-скиллов для workspace, обновлённого с 1.x.
 
 Так сохраняется один главный источник истины для workflow prompts при поддержке нескольких агентных экосистем.
 

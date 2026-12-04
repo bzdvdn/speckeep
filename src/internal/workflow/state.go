@@ -15,8 +15,11 @@ import (
 )
 
 type FeatureState struct {
-	Slug           string `json:"slug"`
-	Phase          string `json:"phase"`
+	Slug string `json:"slug"`
+	// Phase is the user-facing 2.0 lane: do, card, package, hotfix, archive.
+	// ReadyFor is the next internal step and is mapped to a skill by the CLI.
+	Phase string `json:"phase"`
+	// Card fields are canonical for the one-pass /spk-do lane.
 	SpecExists     bool   `json:"spec_exists"`
 	CardExists     bool   `json:"card_exists"`
 	HotfixExists   bool   `json:"hotfix_exists"`
@@ -116,10 +119,7 @@ func State(ctx context.Context, root, slug string) (FeatureState, error) {
 			if !state.SpecExists && state.HotfixExists {
 				expected = "hotfix/" + slug
 			}
-			if branch != expected && branch != "main" && branch != "master" {
-				state.BranchMismatch = true
-			}
-			if state.CardExists && !state.SpecExists && branch != expected {
+			if branch != expected {
 				state.BranchMismatch = true
 			}
 		}
@@ -167,6 +167,10 @@ func States(ctx context.Context, root string) ([]FeatureState, error) {
 	return results, nil
 }
 
+// inferLifecycle collapses the old phase chain into the 2.0 lanes:
+// do (nothing yet), card, package, hotfix, archive. Package artifacts
+// (spec/plan/tasks/verify/inspect) still drive internal readiness, but they
+// are not user-facing phases and are mapped to /spk-package or /spk-audit.
 func inferLifecycle(state *FeatureState, verifyRequired bool) {
 	hasValidInspect := state.InspectExists && ValidStatus(state.InspectStatus)
 	hasValidVerify := state.VerifyExists && ValidStatus(state.VerifyStatus)
@@ -180,24 +184,24 @@ func inferLifecycle(state *FeatureState, verifyRequired bool) {
 		case state.TasksTotal == 0 || state.TasksOpen > 0:
 			state.ReadyFor = "implement"
 		case state.VerifyExists && state.VerifyStatus == StatusBlocked:
-			state.Phase = "verify"
+			state.Phase = "package"
 			state.ReadyFor = "verify"
 			state.Blocked = true
 		case state.VerifyExists && state.VerifyStatus == StatusConcerns:
-			state.Phase = "verify"
+			state.Phase = "package"
 			state.ReadyFor = "verify"
 		case state.VerifyExists && state.VerifyStatus == StatusPass:
 			state.ReadyFor = "archive"
 		case state.VerifyExists && !hasValidVerify:
-			state.Phase = "verify"
+			state.Phase = "package"
 			state.ReadyFor = "verify"
 		case !verifyRequired:
 			state.ReadyFor = "archive"
 		case !hasValidVerify:
-			state.Phase = "verify"
+			state.Phase = "package"
 			state.ReadyFor = "verify"
 		default:
-			state.Phase = "verify"
+			state.Phase = "package"
 			state.ReadyFor = "verify"
 		}
 	case !state.SpecExists && state.HotfixExists:
@@ -212,74 +216,52 @@ func inferLifecycle(state *FeatureState, verifyRequired bool) {
 			state.ReadyFor = "archive"
 		}
 	case !state.SpecExists:
-		state.Phase = "constitution"
-		state.ReadyFor = "spec"
-		state.Blocked = true
+		state.Phase = "do"
+		state.ReadyFor = "do"
 	case state.InspectExists && !hasValidInspect:
-		state.Phase = "inspect"
+		state.Phase = "package"
 		state.ReadyFor = "inspect"
 		state.Blocked = true
 	case state.InspectStatus == StatusBlocked:
-		state.Phase = "inspect"
+		state.Phase = "package"
 		state.ReadyFor = "inspect"
 		state.Blocked = true
-	case !state.PlanExists && !state.TasksExists:
-		if hasValidInspect {
-			state.Phase = "inspect"
-		} else {
-			state.Phase = "spec"
-		}
-		// Plan is opt-in for complex features; the default next step after
-		// spec/inspect is tasks (express lane).
-		state.ReadyFor = "tasks"
-	case !state.TasksExists:
-		if state.PlanExists {
-			state.Phase = "plan"
-		} else if hasValidInspect {
-			state.Phase = "inspect"
-		} else {
-			state.Phase = "spec"
-		}
-		state.ReadyFor = "tasks"
-	case state.TasksTotal == 0:
-		// tasks.md exists but contains no checkboxes — treat as empty/incomplete
-		if state.PlanExists {
-			state.Phase = "plan"
-		} else if hasValidInspect {
-			state.Phase = "inspect"
-		} else {
-			state.Phase = "spec"
-		}
+	case !state.TasksExists || state.TasksTotal == 0:
+		// Plan is opt-in and does not gate the package lane.
+		state.Phase = "package"
 		state.ReadyFor = "tasks"
 	case state.TasksOpen > 0:
-		state.Phase = "implement"
+		state.Phase = "package"
 		state.ReadyFor = "implement"
 	case state.VerifyExists && state.VerifyStatus == StatusBlocked:
-		state.Phase = "verify"
+		state.Phase = "package"
 		state.ReadyFor = "verify"
 		state.Blocked = true
 	case state.VerifyExists && state.VerifyStatus == StatusConcerns:
-		state.Phase = "verify"
+		state.Phase = "package"
 		state.ReadyFor = "verify"
 	case state.VerifyExists && state.VerifyStatus == StatusPass:
-		state.Phase = "verify"
+		state.Phase = "package"
 		state.ReadyFor = "archive"
 	case state.VerifyExists && !hasValidVerify:
-		state.Phase = "verify"
+		state.Phase = "package"
 		state.ReadyFor = "verify"
 	case !verifyRequired:
 		// Verify is optional: a complete task set is ready to archive,
 		// unless a (non-pass) verify report explicitly vetoes it.
-		state.Phase = "implement"
+		state.Phase = "package"
 		state.ReadyFor = "archive"
 	case !hasValidVerify:
-		state.Phase = "verify"
+		state.Phase = "package"
 		state.ReadyFor = "verify"
 	default:
-		state.Phase = "verify"
+		state.Phase = "package"
 		state.ReadyFor = "verify"
 	}
 
+	if state.CardExists && !state.SpecExists && !state.HotfixExists && !state.Archived {
+		state.Phase = "card"
+	}
 	if state.BranchMismatch && !state.Archived {
 		state.Blocked = true
 	}
@@ -366,7 +348,7 @@ func collectSpecSlugs(slugSet map[string]struct{}, dir string) {
 }
 
 func specDirHasArtifacts(dir string) bool {
-	for _, name := range []string{"spec.md", "task.md", "inspect.md", "summary.md", "hotfix.md"} {
+	for _, name := range []string{"spec.md", "do.md", "task.md", "inspect.md", "summary.md", "hotfix.md"} {
 		if fileExists(filepath.Join(dir, name)) {
 			return true
 		}

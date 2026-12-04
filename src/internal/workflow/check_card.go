@@ -21,7 +21,7 @@ func cardSections(language string) (goal, acceptance, scope, tasks, coverage str
 	return "Goal", "Acceptance Criteria", "Scope", "Tasks", "Acceptance Coverage"
 }
 
-// InspectCard validates the structure and traceability of task.md.
+// InspectCard validates the structure and traceability of do.md.
 func InspectCard(ctx context.Context, cfg config.Config, root, cardPath string) (CheckResult, error) {
 	root, err := filepath.Abs(root)
 	if err != nil {
@@ -127,12 +127,47 @@ func InspectCard(ctx context.Context, cfg config.Config, root, cardPath string) 
 		result.AddOK(fmt.Sprintf("acceptance coverage entries: %d", len(coverageIDs)))
 	}
 
+	baseline := cardBaseline(text)
+	if isHexSHA(baseline) && gitutil.IsRepository(ctx, root) {
+		if touches := extractTouchesRefs(text); len(touches) > 0 {
+			if changed, err := gitutil.DiffPaths(ctx, root, baseline, touches); err == nil && len(changed) > 0 {
+				result.AddStructuredWarn("stale_evidence", CategoryTraceability, cardDisplay,
+					fmt.Sprintf("touched files changed since baseline %s: %s — re-run proof or update Baseline",
+						baseline, strings.Join(changed, ", ")))
+			}
+		}
+	}
+
 	lines := strings.Count(text, "\n") + 1
 	if lines > 120 {
 		result.AddStructuredWarn("card_too_large", CategoryReadiness, "card",
 			fmt.Sprintf("task card is %d lines; split it or promote to a package", lines))
 	}
 	return result, nil
+}
+
+func cardBaseline(text string) string {
+	for _, line := range strings.Split(text, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if !strings.HasPrefix(trimmed, "Baseline:") {
+			continue
+		}
+		return strings.TrimSpace(strings.TrimPrefix(trimmed, "Baseline:"))
+	}
+	return ""
+}
+
+func isHexSHA(value string) bool {
+	if len(value) < 7 || len(value) > 40 {
+		return false
+	}
+	for _, r := range value {
+		if (r >= '0' && r <= '9') || (r >= 'a' && r <= 'f') || (r >= 'A' && r <= 'F') {
+			continue
+		}
+		return false
+	}
+	return true
 }
 
 // CheckCardReady validates a task card and the proof/scope evidence around it.
@@ -145,9 +180,10 @@ func CheckCardReady(ctx context.Context, cfg config.Config, root, slug string, r
 	}
 	result := CheckResult{}
 	cardDisplay, cardAbs := resolveCardDisplayPath(root, cfg.Paths.SpecsDir, slug)
-	templateDisplay := joinDisplay(cfg.Paths.TemplatesDir, "task.md")
+	templateDisplay := joinDisplay(cfg.Paths.TemplatesDir, "do.md")
 	promptDisplay := joinDisplay(cfg.Paths.TemplatesDir, "prompts", "do.md")
-	checkFile(&result, cfg.Project.ConstitutionFile, absFromRoot(root, cfg.Project.ConstitutionFile))
+	constitutionResult, _ := CheckConstitutionPresent(cfg, root)
+	result.Merge(constitutionResult)
 	checkFile(&result, cardDisplay, cardAbs)
 	checkFile(&result, templateDisplay, absFromRoot(root, templateDisplay))
 	checkFile(&result, promptDisplay, absFromRoot(root, promptDisplay))
@@ -206,8 +242,9 @@ func CheckDoReady(ctx context.Context, cfg config.Config, root, slug string) (Ch
 		return CheckResult{}, err
 	}
 	result := CheckResult{}
-	checkFile(&result, cfg.Project.ConstitutionFile, absFromRoot(root, cfg.Project.ConstitutionFile))
-	checkFile(&result, joinDisplay(cfg.Paths.TemplatesDir, "task.md"), absFromRoot(root, joinDisplay(cfg.Paths.TemplatesDir, "task.md")))
+	constitutionResult, _ := CheckConstitutionPresent(cfg, root)
+	result.Merge(constitutionResult)
+	checkFile(&result, joinDisplay(cfg.Paths.TemplatesDir, "do.md"), absFromRoot(root, joinDisplay(cfg.Paths.TemplatesDir, "do.md")))
 	checkFile(&result, joinDisplay(cfg.Paths.TemplatesDir, "prompts", "do.md"), absFromRoot(root, joinDisplay(cfg.Paths.TemplatesDir, "prompts", "do.md")))
 	checkOptionalFile(&result, "REPOSITORY_MAP.md", absFromRoot(root, "REPOSITORY_MAP.md"),
 		"no REPOSITORY_MAP.md — run /spk-repo-map when navigation becomes expensive")

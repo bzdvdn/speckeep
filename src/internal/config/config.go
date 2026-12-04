@@ -45,23 +45,16 @@ var defaultConfig = Config{
 		Targets:        nil,
 	},
 	Templates: Templates{
-		Spec:               "spec.md",
-		Plan:               "plan.md",
-		Tasks:              "tasks.md",
-		DataModel:          "data-model.md",
-		ContractsAPI:       "contracts/api.md",
-		ContractsEvents:    "contracts/events.md",
-		ArchiveSummary:     "archive/summary.md",
-		InspectReport:      "inspect.md",
-		VerifyReport:       "verify.md",
-		Constitution:       "constitution.md",
-		ConstitutionPrompt: "prompts/constitution.md",
-		SpecPrompt:         "prompts/spec.md",
-		InspectPrompt:      "prompts/inspect.md",
-		PlanPrompt:         "prompts/plan.md",
-		TasksPrompt:        "prompts/tasks.md",
-		ImplementPrompt:    "prompts/implement.md",
-		VerifyPrompt:       "prompts/verify.md",
+		Spec:            "spec.md",
+		Plan:            "plan.md",
+		Tasks:           "tasks.md",
+		DataModel:       "data-model.md",
+		ContractsAPI:    "contracts/api.md",
+		ContractsEvents: "contracts/events.md",
+		ArchiveSummary:  "archive/summary.md",
+		InspectReport:   "inspect.md",
+		VerifyReport:    "verify.md",
+		Constitution:    "constitution.md",
 	},
 	Scripts: ScriptDefaultsForShell("sh"),
 	Trace: Trace{
@@ -132,23 +125,16 @@ type Agents struct {
 }
 
 type Templates struct {
-	Spec               string `yaml:"spec"`
-	Plan               string `yaml:"plan"`
-	Tasks              string `yaml:"tasks"`
-	DataModel          string `yaml:"data_model"`
-	ContractsAPI       string `yaml:"contracts_api"`
-	ContractsEvents    string `yaml:"contracts_events"`
-	ArchiveSummary     string `yaml:"archive_summary"`
-	InspectReport      string `yaml:"inspect_report"`
-	VerifyReport       string `yaml:"verify_report"`
-	Constitution       string `yaml:"constitution"`
-	ConstitutionPrompt string `yaml:"constitution_prompt"`
-	SpecPrompt         string `yaml:"spec_prompt"`
-	InspectPrompt      string `yaml:"inspect_prompt"`
-	PlanPrompt         string `yaml:"plan_prompt"`
-	TasksPrompt        string `yaml:"tasks_prompt"`
-	ImplementPrompt    string `yaml:"implement_prompt"`
-	VerifyPrompt       string `yaml:"verify_prompt"`
+	Spec            string `yaml:"spec"`
+	Plan            string `yaml:"plan"`
+	Tasks           string `yaml:"tasks"`
+	DataModel       string `yaml:"data_model"`
+	ContractsAPI    string `yaml:"contracts_api"`
+	ContractsEvents string `yaml:"contracts_events"`
+	ArchiveSummary  string `yaml:"archive_summary"`
+	InspectReport   string `yaml:"inspect_report"`
+	VerifyReport    string `yaml:"verify_report"`
+	Constitution    string `yaml:"constitution"`
 }
 
 type Scripts struct {

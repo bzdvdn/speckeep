@@ -164,25 +164,25 @@ func TestResolveTasksFallsBackToLegacyPlanDir(t *testing.T) {
 	}
 }
 
-func TestResolveTasksFallsBackToTaskCard(t *testing.T) {
+func TestResolveTasksFallsBackToDoCard(t *testing.T) {
 	dir := t.TempDir()
 	specsDir := filepath.Join(dir, "specs")
 	if err := os.MkdirAll(filepath.Join(specsDir, "demo"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(TaskCard(specsDir, "demo"), []byte("# card"), 0o644); err != nil {
+	if err := os.WriteFile(DoCard(specsDir, "demo"), []byte("# card"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
 	path, isLegacy := ResolveTasks(specsDir, "demo")
-	if path != TaskCard(specsDir, "demo") {
-		t.Errorf("expected task card path, got %q", path)
+	if path != DoCard(specsDir, "demo") {
+		t.Errorf("expected do card path, got %q", path)
 	}
 	if isLegacy {
-		t.Error("task card is not a legacy package path")
+		t.Error("do card is not a legacy package path")
 	}
-	if _, ok := ResolveTaskCard(specsDir, "demo"); !ok {
-		t.Error("ResolveTaskCard should report the card")
+	if resolved, ok := ResolveTaskCard(specsDir, "demo"); !ok || resolved != DoCard(specsDir, "demo") {
+		t.Errorf("ResolveTaskCard should report the canonical do.md, got %q ok=%v", resolved, ok)
 	}
 
 	slugs, err := ListSpecSlugs(specsDir)
@@ -191,6 +191,26 @@ func TestResolveTasksFallsBackToTaskCard(t *testing.T) {
 	}
 	if len(slugs) != 1 || slugs[0] != "demo" {
 		t.Fatalf("expected card-only slug demo, got %v", slugs)
+	}
+}
+
+func TestResolveTaskCardFallsBackToLegacyTaskDotMD(t *testing.T) {
+	dir := t.TempDir()
+	specsDir := filepath.Join(dir, "specs")
+	if err := os.MkdirAll(filepath.Join(specsDir, "demo"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(LegacyTaskCard(specsDir, "demo"), []byte("# card"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	path, ok := ResolveTaskCard(specsDir, "demo")
+	if !ok || path != LegacyTaskCard(specsDir, "demo") {
+		t.Fatalf("expected legacy task.md fallback, got %q ok=%v", path, ok)
+	}
+	tasksPath, _ := ResolveTasks(specsDir, "demo")
+	if tasksPath != LegacyTaskCard(specsDir, "demo") {
+		t.Fatalf("ResolveTasks should fall back to legacy task.md, got %q", tasksPath)
 	}
 }
 

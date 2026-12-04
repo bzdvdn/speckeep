@@ -23,12 +23,10 @@ func CheckVerifyReady(ctx context.Context, cfg config.Config, root, slug string)
 	}
 	tasksDisplay, tasksAbs := resolveTasksDisplayPath(root, cfg.Paths.SpecsDir, slug)
 	reportTemplateDisplay := joinDisplay(cfg.Paths.TemplatesDir, cfg.Templates.VerifyReport)
-	promptDisplay := joinDisplay(cfg.Paths.TemplatesDir, cfg.Templates.VerifyPrompt)
 	checkFile(&result, cfg.Project.ConstitutionFile, absFromRoot(root, cfg.Project.ConstitutionFile))
 	checkFile(&result, specDisplay, specAbs)
 	checkFile(&result, tasksDisplay, tasksAbs)
 	checkFile(&result, reportTemplateDisplay, absFromRoot(root, reportTemplateDisplay))
-	checkFile(&result, promptDisplay, absFromRoot(root, promptDisplay))
 	if fileExists(specAbs) && fileExists(tasksAbs) {
 		inspectResult, err := InspectSpec(ctx, cfg, root, specDisplay, tasksDisplay)
 		if err != nil {

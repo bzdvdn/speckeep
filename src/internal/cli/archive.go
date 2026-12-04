@@ -152,6 +152,23 @@ func archiveFeature(root, slug, status, reason string, copyMode, compact bool) (
 		return result, fmt.Errorf("no spec, hotfix, or task card found for %s", slug)
 	}
 
+	constitutionCheck, err := workflow.CheckConstitutionPresent(cfg, root)
+	if err != nil {
+		return result, fmt.Errorf("check constitution: %w", err)
+	}
+	if constitutionCheck.Failed {
+		var gaps []string
+		for _, line := range constitutionCheck.Lines {
+			if strings.HasPrefix(line, "ERROR: ") {
+				gaps = append(gaps, strings.TrimPrefix(line, "ERROR: "))
+			}
+		}
+		return result, fmt.Errorf("archive blocked: %s", strings.Join(gaps, "; "))
+	}
+	if state.BranchMismatch {
+		return result, fmt.Errorf("archive blocked: current branch is %s; expected feature/%s", state.CurrentBranch, slug)
+	}
+
 	// Only completed archives require a finished, proven feature. Non-completed
 	// statuses (deferred/abandoned/rejected/superseded) may park incomplete work.
 	if status == "completed" {
@@ -256,7 +273,8 @@ func archiveFeature(root, slug, status, reason string, copyMode, compact bool) (
 	// Copy spec artifacts
 	specFiles := []string{
 		featurepaths.Spec(specsDir, slug),
-		featurepaths.TaskCard(specsDir, slug),
+		featurepaths.DoCard(specsDir, slug),
+		featurepaths.LegacyTaskCard(specsDir, slug),
 		featurepaths.Inspect(specsDir, slug),
 		featurepaths.Hotfix(specsDir, slug),
 	}
@@ -667,7 +685,7 @@ func generateArchiveSummary(path, slug, status, reason string, state workflow.Fe
 	} else {
 		artifact := "`Proof:` lines of tasks.md"
 		if state.CardExists && !state.SpecExists {
-			artifact = "`Proof:` lines of task.md"
+			artifact = "`Proof:` lines of do.md"
 		}
 		sb.WriteString("Verify phase skipped (optional); evidence is in the " + artifact + ".\n")
 	}

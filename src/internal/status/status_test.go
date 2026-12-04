@@ -65,7 +65,7 @@ func TestCheckInfersPhaseAcrossFeatureLifecycle(t *testing.T) {
 		}
 	}
 
-	check("constitution", "spec", true)
+	check("do", "do", false)
 
 	specDir := filepath.Join(statusSpecsDir(t, root), "demo")
 	if err := os.MkdirAll(specDir, 0o755); err != nil {
@@ -75,14 +75,14 @@ func TestCheckInfersPhaseAcrossFeatureLifecycle(t *testing.T) {
 	if err := os.WriteFile(specPath, []byte("# Demo\n"), 0o644); err != nil {
 		t.Fatalf("WriteFile(spec) returned error: %v", err)
 	}
-	check("spec", "tasks", false)
+	check("package", "tasks", false)
 
 	inspectPath := filepath.Join(specDir, "inspect.md")
 	inspectContent := "---\nreport_type: inspect\nslug: demo\nstatus: pass\ndocs_language: en\ngenerated_at: 2026-03-30\n---\n# Inspect Report: demo\n\n## Verdict\n\n- status: pass\n"
 	if err := os.WriteFile(inspectPath, []byte(inspectContent), 0o644); err != nil {
 		t.Fatalf("WriteFile(inspect) returned error: %v", err)
 	}
-	check("inspect", "tasks", false)
+	check("package", "tasks", false)
 
 	planDir := filepath.Join(statusSpecsDir(t, root), "demo", "plan")
 	if err := os.MkdirAll(planDir, 0o755); err != nil {
@@ -91,7 +91,7 @@ func TestCheckInfersPhaseAcrossFeatureLifecycle(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(planDir, "plan.md"), []byte("# Demo Plan\n"), 0o644); err != nil {
 		t.Fatalf("WriteFile(plan) returned error: %v", err)
 	}
-	check("plan", "tasks", false)
+	check("package", "tasks", false)
 
 	tasksContent := "# Demo Tasks\n\n- [x] T1.1 Done task\n- [ ] T1.2 Open task\n"
 	if err := os.WriteFile(filepath.Join(planDir, "tasks.md"), []byte(tasksContent), 0o644); err != nil {
@@ -102,7 +102,7 @@ func TestCheckInfersPhaseAcrossFeatureLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Check returned error: %v", err)
 	}
-	if result.Phase != "implement" || result.ReadyFor != "implement" {
+	if result.Phase != "package" || result.ReadyFor != "implement" {
 		t.Fatalf("unexpected implement status: %+v", result)
 	}
 	if result.TasksTotal != 2 || result.TasksCompleted != 1 || result.TasksOpen != 1 {
@@ -112,13 +112,13 @@ func TestCheckInfersPhaseAcrossFeatureLifecycle(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(planDir, "tasks.md"), []byte("# Demo Tasks\n\n- [x] T1.1 Done\n- [x] T1.2 Done\n"), 0o644); err != nil {
 		t.Fatalf("WriteFile(tasks complete) returned error: %v", err)
 	}
-	check("implement", "archive", false)
+	check("package", "archive", false)
 
 	verifyContent := "---\nreport_type: verify\nslug: demo\nstatus: pass\ndocs_language: en\ngenerated_at: 2026-03-30\n---\n# Verify Report: demo\n\n## Verdict\n\n- status: pass\n"
 	if err := os.WriteFile(filepath.Join(planDir, "verify.md"), []byte(verifyContent), 0o644); err != nil {
 		t.Fatalf("WriteFile(verify) returned error: %v", err)
 	}
-	check("verify", "archive", false)
+	check("package", "archive", false)
 
 	archiveDir := filepath.Join(statusArchiveDir(t, root), "demo", "2026-03-30")
 	if err := os.MkdirAll(archiveDir, 0o755); err != nil {

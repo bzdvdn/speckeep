@@ -319,7 +319,7 @@ func TestStatusCommandJSONOutput(t *testing.T) {
 	if err := json.Unmarshal([]byte(stdout), &payload); err != nil {
 		t.Fatalf("failed to parse status json output %q: %v", stdout, err)
 	}
-	if payload.Slug != "demo" || payload.Phase != "implement" {
+	if payload.Slug != "demo" || payload.Phase != "package" {
 		t.Fatalf("unexpected status payload: %+v", payload)
 	}
 	if !payload.SpecExists || !payload.InspectExists || !payload.PlanExists || !payload.TasksExists {
@@ -383,9 +383,9 @@ func TestInitAndStatusCommandsFollowFeatureLifecycle(t *testing.T) {
 	}
 
 	checkStatus(statusPayload{
-		Phase:         "constitution",
-		ReadyFor:      "spec",
-		Blocked:       true,
+		Phase:         "do",
+		ReadyFor:      "do",
+		Blocked:       false,
 		SpecExists:    false,
 		InspectExists: false,
 		PlanExists:    false,
@@ -400,7 +400,7 @@ func TestInitAndStatusCommandsFollowFeatureLifecycle(t *testing.T) {
 	}
 
 	checkStatus(statusPayload{
-		Phase:         "spec",
+		Phase:         "package",
 		ReadyFor:      "tasks",
 		Blocked:       false,
 		SpecExists:    true,
@@ -417,7 +417,7 @@ func TestInitAndStatusCommandsFollowFeatureLifecycle(t *testing.T) {
 	}
 
 	checkStatus(statusPayload{
-		Phase:         "inspect",
+		Phase:         "package",
 		ReadyFor:      "tasks",
 		Blocked:       false,
 		SpecExists:    true,
@@ -437,7 +437,7 @@ func TestInitAndStatusCommandsFollowFeatureLifecycle(t *testing.T) {
 	}
 
 	checkStatus(statusPayload{
-		Phase:         "plan",
+		Phase:         "package",
 		ReadyFor:      "tasks",
 		Blocked:       false,
 		SpecExists:    true,
@@ -453,7 +453,7 @@ func TestInitAndStatusCommandsFollowFeatureLifecycle(t *testing.T) {
 	}
 
 	checkStatus(statusPayload{
-		Phase:          "implement",
+		Phase:          "package",
 		ReadyFor:       "implement",
 		Blocked:        false,
 		SpecExists:     true,
@@ -472,7 +472,7 @@ func TestInitAndStatusCommandsFollowFeatureLifecycle(t *testing.T) {
 	}
 
 	checkStatus(statusPayload{
-		Phase:          "implement",
+		Phase:          "package",
 		ReadyFor:       "archive",
 		Blocked:        false,
 		SpecExists:     true,
@@ -491,7 +491,7 @@ func TestInitAndStatusCommandsFollowFeatureLifecycle(t *testing.T) {
 	}
 
 	checkStatus(statusPayload{
-		Phase:          "verify",
+		Phase:          "package",
 		ReadyFor:       "archive",
 		Blocked:        false,
 		SpecExists:     true,
@@ -845,8 +845,8 @@ func TestCheckCommandBlocksWhenReadinessErrorsPresent(t *testing.T) {
 	if !payload.Blocked || payload.Verdict != "blocked" {
 		t.Fatalf("expected blocked verdict in json output, got %q", stdout)
 	}
-	if payload.NextCommand != "/spk-tasks demo" {
-		t.Fatalf("expected next_command tasks (plan is optional), got %q", payload.NextCommand)
+	if payload.NextCommand != "/spk-package demo" {
+		t.Fatalf("expected next_command package, got %q", payload.NextCommand)
 	}
 	if payload.CheckSummary.Errors == 0 {
 		t.Fatalf("expected errors > 0, got %q", stdout)
@@ -894,8 +894,8 @@ func TestCheckCommandResolvesCustomSpecsDir(t *testing.T) {
 	if payload.Artifacts.Inspect.Present {
 		t.Fatalf("expected inspect present=false in json output, got %q", stdout)
 	}
-	if payload.NextCommand != "/spk-tasks demo" {
-		t.Fatalf("expected next_command tasks (plan is optional), got %q", payload.NextCommand)
+	if payload.NextCommand != "/spk-package demo" {
+		t.Fatalf("expected next_command package, got %q", payload.NextCommand)
 	}
 }
 
@@ -1062,7 +1062,7 @@ func TestRefreshCommandUpdatesManagedArtifacts(t *testing.T) {
 		t.Fatalf("init command returned error: %v", err)
 	}
 
-	promptPath := filepath.Join(root, ".speckeep", "templates", "prompts", "inspect.md")
+	promptPath := filepath.Join(root, ".speckeep", "templates", "prompts", "do.md")
 	if err := os.WriteFile(promptPath, []byte("stale prompt"), 0o644); err != nil {
 		t.Fatalf("WriteFile returned error: %v", err)
 	}
@@ -1071,7 +1071,7 @@ func TestRefreshCommandUpdatesManagedArtifacts(t *testing.T) {
 	if err != nil {
 		t.Fatalf("refresh command returned error: %v", err)
 	}
-	if !strings.Contains(stdout, "update .speckeep/templates/prompts/inspect.md") {
+	if !strings.Contains(stdout, "update .speckeep/templates/prompts/do.md") {
 		t.Fatalf("unexpected refresh output: %s", stdout)
 	}
 

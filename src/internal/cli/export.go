@@ -54,7 +54,7 @@ func exportFeature(root, slug string) (string, error) {
 	}
 
 	specPath, _ := featurepaths.ResolveSpec(specsDir, slug)
-	cardPath := featurepaths.TaskCard(specsDir, slug)
+	cardPath, _ := featurepaths.ResolveTaskCard(specsDir, slug)
 	inspectPath, _ := featurepaths.ResolveInspect(specsDir, slug)
 	summaryPath, _ := featurepaths.ResolveSummary(specsDir, slug)
 	hotfixPath, _ := featurepaths.ResolveHotfix(specsDir, slug)

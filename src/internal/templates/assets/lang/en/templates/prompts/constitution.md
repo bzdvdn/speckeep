@@ -14,6 +14,8 @@ Stop if: rules remain `TBD`/placeholder or contradict repo reality without an ex
 
 - Constitution is authoritative: short, concrete, testable rules (no philosophy).
 - Include: Purpose, principles, constraints, tech stack, architecture, language policy, workflow.
+- 2.0 workflow: ordinary bounded tasks use `/spk-do` and a `do.md` card; package (`spec.md` + `tasks.md`) is an escalation for multi-module, contract/data/security, cross-service, or unclear work.
+- Durable context order: constitution → `REPOSITORY_MAP.md` → module `CONTEXT.md` → glossary; when docs and code disagree, code and its project manifest win and the mismatch is recorded as Known Debt.
 - Always use `.speckeep/templates/constitution.md` as the skeleton and output format. Do not look for “examples” in other constitutions/projects for shape: it’s wasted tokens and drift.
 - Constitution summary: the phase loads `.speckeep/constitution.summary.md` automatically when present (see AGENTS.md).
 

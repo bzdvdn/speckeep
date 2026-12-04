@@ -27,7 +27,7 @@ This is the **speckeep** repository — a lightweight SDD (Specification-Driven 
 
 ## Workflow
 
-speckeep 2.0 default is one-pass `/spk-do`: one `task.md` with Goal/AC/tasks/proof, no spec/plan/tasks. The package chain below is an escalation for multi-module, contract/data/security, cross-service, or unclear work:
+speckeep 2.0 default is one-pass `/spk-do`: one `do.md` with Goal/AC/tasks/proof, no spec/plan/tasks. The package chain below is an escalation for multi-module, contract/data/security, cross-service, or unclear work:
 
 ```
 constitution → spec → inspect → plan → tasks → implement → verify → archive

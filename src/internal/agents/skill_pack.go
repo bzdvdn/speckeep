@@ -507,6 +507,6 @@ Load the SpecKeep skills:
 
 Follow the canonical prompts in .speckeep/templates/prompts/. Read
 .speckeep/constitution.summary.md first. Run readiness scripts and never mark a
-task done without a Proof: line in tasks.md or task.md.
+task done without a Proof: line in tasks.md or do.md.
 `
 }

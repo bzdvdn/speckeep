@@ -48,13 +48,13 @@ speckeep dashboard ./my-demo
 speckeep init my-project --lang ru --shell sh --agents claude
 ```
 
-Готово. Проект содержит конституцию, шаблоны `task.md`/`spec.md`/`tasks.md`, промпты для агента и `AGENTS.md`. В агенте обычная задача запускается так:
+Готово. Проект содержит конституцию, шаблоны `do.md`/`spec.md`/`tasks.md`, промпты для агента и `AGENTS.md`. В агенте обычная задача запускается так:
 
 ```
 /spk-do "добавить --json в export"
 ```
 
-Это один проход и один `task.md` (Goal/AC/tasks/proof). Полный пакет `spec` + `tasks` — только эскалация для крупного/риска.
+Это один проход и один `do.md` (Goal/AC/tasks/proof). Полный пакет `spec` + `tasks` — только эскалация для крупного/риска.
 
 ---
 
@@ -70,8 +70,8 @@ speckeep решает это через **discipline per token** — миним�
 - **19 адаптеров агентов** — Claude Code, Codex, Cursor, Copilot, OpenCode, aider, Amazon Q, Gemini, Jules, Cline, Devin, Goose, Refact, Windsurf и другие ([уровни поддержки](docs/ru/agents.md#уровни-поддержки)) — поддержка Continue.dev снята после сообщений о свёртывании продукта
 - **Независимый аудит** (`/spk-audit`) — один скилл для intent, evidence, diff, loop и scope; отчёт опционален
 - **CI-гейт** (`speckeep guard`) — машино-проверяемый ответ «можно ли прямо сейчас закрыть каждую фичу?»
-- **One-pass `/spk-do`** — обычная задача закрывается одним `task.md` (Goal/AC/tasks/proof), без `spec`/`plan`/`tasks`
-- **Package `/spk-package`** — эскалация для multi-surface/риска: `spec` + `tasks` (+ `data-model.md`/contracts при необходимости); `propose`/`spec`/`plan`/`tasks`/`implement` остаются внутренними prompt references
+- **One-pass `/spk-do`** — обычная задача закрывается одним `do.md` (Goal/AC/tasks/proof), без `spec`/`plan`/`tasks`
+- **Package `/spk-package`** — эскалация для multi-surface/риска: `spec` + `tasks` (+ `data-model.md`/contracts при необходимости); package самодостаточен (без legacy phase prompts)
 - **Миграция на лету** (`speckeep import openspec|speckit`) — конвертация feature packages из OpenSpec/Spec Kit в наш layout за секунды
 - **Локальное закрытие** (`speckeep finish`) — archive, merge `--no-ff` и удаление локальной feature-ветки; `archive` остаётся для PR/ручного merge
 - **Опциональные дисциплины** — `/spk-grill` (pre-spec интервью), `/spk-research` (cited `research.md`), `/spk-diagnose` (ограниченная диагностика бага)
@@ -85,11 +85,11 @@ speckeep решает это через **discipline per token** — миним�
 ## Workflow
 
 ```
-context → /spk-do (task.md) → archive          # default, one pass
+context → /spk-do (do.md) → archive          # default, one pass
 context → /spk-propose (spec + tasks) → ...    # package escalation
 ```
 
-`/spk-do` — дефолтный вход: одна задача, один `task.md`, `Proof:` и `speckeep check`. `spec`/`plan`/`tasks` создаются только при эскалации: несколько модулей, публичный контракт/API/схема/данные, security или неясный intent. `verify` остаётся опциональным аудитом; `completed`-архив требует `Proof:` у каждой `[x]`, а `deferred`/`abandoned` могут архивировать незавершённую работу с причиной.
+`/spk-do` — дефолтный вход: одна задача, один `do.md`, `Proof:` и `speckeep check`. `spec`/`plan`/`tasks` создаются только при эскалации: несколько модулей, публичный контракт/API/схема/данные, security или неясный intent. Конституция обязательна: `speckeep check`, `guard` и `archive` блокируются, если она отсутствует или пуста; следующий шаг — `/spk-constitution`. `verify` остаётся опциональным аудитом; `completed`-архив требует `Proof:` у каждой `[x]`, а `deferred`/`abandoned` могут архивировать незавершённую работу с причиной.
 
 Каждая фаза загружает только минимум контекста. Опциональные скиллы: `/spk-grill` (pre-flight design tree), `/spk-audit` (независимый аудит), `/spk-repo-map`, `/spk-module-context`, `/spk-glossary`. `research`, `diagnose` и `hotfix` — режимы `/spk-do`; `handoff`, `resume`, `recap` и `rollback` — prompt/CLI references.
 

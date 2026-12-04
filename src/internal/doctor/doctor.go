@@ -130,13 +130,14 @@ func Check(ctx context.Context, root string) (Result, error) {
 		filepath.Join(templatesDir, cfg.Templates.Tasks),
 		filepath.Join(templatesDir, cfg.Templates.InspectReport),
 		filepath.Join(templatesDir, cfg.Templates.VerifyReport),
-		filepath.Join(templatesDir, cfg.Templates.ConstitutionPrompt),
-		filepath.Join(templatesDir, cfg.Templates.SpecPrompt),
-		filepath.Join(templatesDir, cfg.Templates.InspectPrompt),
-		filepath.Join(templatesDir, cfg.Templates.PlanPrompt),
-		filepath.Join(templatesDir, cfg.Templates.TasksPrompt),
-		filepath.Join(templatesDir, cfg.Templates.ImplementPrompt),
-		filepath.Join(templatesDir, cfg.Templates.VerifyPrompt),
+		filepath.Join(templatesDir, "prompts", "do.md"),
+		filepath.Join(templatesDir, "prompts", "package.md"),
+		filepath.Join(templatesDir, "prompts", "audit.md"),
+		filepath.Join(templatesDir, "prompts", "grill.md"),
+		filepath.Join(templatesDir, "prompts", "repo-map.md"),
+		filepath.Join(templatesDir, "prompts", "module-context.md"),
+		filepath.Join(templatesDir, "prompts", "constitution.md"),
+		filepath.Join(templatesDir, "prompts", "glossary.md"),
 		filepath.Join(templatesDir, "commands.md"),
 		filepath.Join(scriptsDir, cfg.Scripts.RunSpeckeep),
 		filepath.Join(scriptsDir, cfg.Scripts.CheckConstitution),
@@ -170,6 +171,20 @@ func Check(ctx context.Context, root string) (Result, error) {
 			Level:   "warning",
 			Message: fmt.Sprintf("legacy archive prompt is still present at %s — archive is CLI-only now; run `speckeep refresh .` to remove it", legacyArchivePrompt),
 		})
+	}
+	for _, name := range []string{
+		"spec.md", "propose.md", "inspect.md", "plan.md", "tasks.md",
+		"implement.md", "verify.md", "converge.md", "challenge.md", "scope.md",
+		"research.md", "diagnose.md", "hotfix.md", "handoff.md", "resume.md",
+		"recap.md", "rollback.md",
+	} {
+		legacyPrompt := filepath.Join(templatesDir, "prompts", name)
+		if _, err := os.Stat(legacyPrompt); err == nil {
+			findings = append(findings, Finding{
+				Level:   "warning",
+				Message: fmt.Sprintf("legacy 1.x prompt is still present at %s — run `speckeep refresh .` to remove it", legacyPrompt),
+			})
+		}
 	}
 
 	constitutionPath := filepath.Join(root, cfg.Project.ConstitutionFile)

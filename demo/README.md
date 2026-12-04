@@ -26,7 +26,7 @@ Temporary workspace:
 
 The tape lands a 2.0 demo workspace with:
 
-- a single `specs/active/export-report/task.md` card;
+- a single `specs/active/export-report/do.md` card;
 - `REPOSITORY_MAP.md` and `server/report_export/CONTEXT.md`;
 - the 8-skill pack (`spk-do`, `spk-package`, `spk-audit`, `spk-grill`,
   `spk-repo-map`, `spk-module-context`, `spk-constitution`, `spk-glossary`);

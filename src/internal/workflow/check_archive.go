@@ -40,6 +40,14 @@ func ValidateArchiveReady(ctx context.Context, cfg config.Config, root, slug, st
 		result.AddError(fmt.Sprintf("missing required file: %s (or %s, or %s)", specDisplay, hotfixDisplay, cardDisplay))
 		return result, nil
 	}
+	constitutionResult, err := CheckConstitutionPresent(cfg, root)
+	if err != nil {
+		return CheckResult{}, err
+	}
+	result.Merge(constitutionResult)
+	if result.Failed {
+		return result, nil
+	}
 	// Only completed archives require a finished, proven feature. Non-completed
 	// statuses (deferred/superseded/abandoned/rejected) may park incomplete work.
 	if status == "completed" {
@@ -61,6 +69,9 @@ func ValidateArchiveReady(ctx context.Context, cfg config.Config, root, slug, st
 			}
 		} else if state.VerifyStatus != StatusPass {
 			result.AddError(fmt.Sprintf("verify status is %s - fix before archiving", state.VerifyStatus))
+		}
+		if state.BranchMismatch {
+			result.AddError(fmt.Sprintf("branch mismatch: current branch is %s; expected feature/%s", state.CurrentBranch, slug))
 		}
 		if fileExists(tasksAbs) {
 			taskStateResult, summary, err := VerifyTaskState(ctx, cfg, root, slug)

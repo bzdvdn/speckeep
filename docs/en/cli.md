@@ -41,10 +41,11 @@ To also add the native install directory to `PATH`:
 
 `speckeep self upgrade` (or `npm install -g speckeep@latest`) replaces the binary only. Phase prompts, templates, and generated skills live inside the project, so run `speckeep refresh .` after upgrading — otherwise the project keeps the old behavior.
 
-This matters for **1.4.1**: `/spk-propose` changed (no `planned` lane, never writes `plan.md`, hard-signal escalation). A project initialized with 1.4.0 keeps the old prompt until refreshed. Verify with:
+This matters for **2.0**: the skill pack and prompt set changed (8 active skills, no legacy phase prompts). A project initialized with 1.x keeps the old prompts until refreshed. After `speckeep refresh .`, verify with:
 
 ```bash
-grep -n "Escalation (rare)" .speckeep/templates/prompts/propose.md
+ls .speckeep/templates/prompts
+# audit.md constitution.md do.md glossary.md grill.md module-context.md package.md repo-map.md
 ```
 
 `refresh` overwrites managed templates, so back up any local prompt edits first.

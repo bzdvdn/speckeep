@@ -48,13 +48,13 @@ speckeep dashboard ./my-demo
 speckeep init my-project --lang en --shell sh --agents claude
 ```
 
-That's it. You now have a project with the constitution, `task.md`/`spec.md`/`tasks.md` templates, agent prompt files, and `AGENTS.md`. In the agent, an ordinary task starts with:
+That's it. You now have a project with the constitution, `do.md`/`spec.md`/`tasks.md` templates, agent prompt files, and `AGENTS.md`. In the agent, an ordinary task starts with:
 
 ```
 /spk-do "add --json to export"
 ```
 
-That is one pass and one `task.md` (Goal/AC/tasks/proof). The full `spec` + `tasks` package is only an escalation for large/risky work.
+That is one pass and one `do.md` (Goal/AC/tasks/proof). The full `spec` + `tasks` package is only an escalation for large/risky work.
 
 ---
 
@@ -70,8 +70,8 @@ speckeep solves this with **discipline per token** — minimal file-based struct
 - **19 agent adapters** — Claude Code, Codex, Cursor, Copilot, OpenCode, aider, Amazon Q, Gemini, Jules, Cline, Devin, Goose, Refact, Windsurf, and more ([maintenance tiers](docs/en/agents.md#maintenance-tiers)) — Continue.dev support was dropped after reports the product was discontinued
 - **Independent audit** (`/spk-audit`) — one skill for intent, evidence, diff, loop, and scope; optional report
 - **CI gate** (`speckeep guard`) — machine-verifiable "is every feature closeable now?"
-- **One-pass `/spk-do`** — an ordinary task closes with one `task.md` (Goal/AC/tasks/proof), no `spec`/`plan`/`tasks`
-- **Package `/spk-package`** — escalation for multi-surface/risky work: `spec` + `tasks` (+ `data-model.md`/contracts when needed); `propose`/`spec`/`plan`/`tasks`/`implement` remain internal prompt references
+- **One-pass `/spk-do`** — an ordinary task closes with one `do.md` (Goal/AC/tasks/proof), no `spec`/`plan`/`tasks`
+- **Package `/spk-package`** — escalation for multi-surface/risky work: `spec` + `tasks` (+ `data-model.md`/contracts when needed); package is self-contained (no legacy phase prompts)
 - **Drop-in migration** (`speckeep import openspec|speckit`) — convert OpenSpec/Spec Kit feature packages into speckeep layout in seconds
 - **Local finish** (`speckeep finish`) — archive, merge `--no-ff`, and delete the local feature branch; `archive` remains for PR/manual merge
 - **Optional discipline loops** — `/spk-grill` (pre-spec design interview), `/spk-research` (cited `research.md`), `/spk-diagnose` (bounded bug diagnosis)
@@ -85,11 +85,11 @@ Results in practice: agents produce correct code on first try more often, handof
 ## Workflow
 
 ```
-context → /spk-do (task.md) → archive          # default, one pass
+context → /spk-do (do.md) → archive          # default, one pass
 context → /spk-propose (spec + tasks) → ...    # package escalation
 ```
 
-`/spk-do` is the default entry: one task, one `task.md`, `Proof:`, and `speckeep check`. `spec`/`plan`/`tasks` are created only on escalation: several modules, a public contract/API/schema/data change, security, or unclear intent. `verify` remains an optional audit; a `completed` archive requires `Proof:` for every `[x]`, while `deferred`/`abandoned` can archive incomplete work with a reason.
+`/spk-do` is the default entry: one task, one `do.md`, `Proof:`, and `speckeep check`. `spec`/`plan`/`tasks` are created only on escalation: several modules, a public contract/API/schema/data change, security, or unclear intent. The constitution is mandatory: `speckeep check`, `guard`, and `archive` block if it is missing or empty; the next step is `/spk-constitution`. `verify` remains an optional audit; a `completed` archive requires `Proof:` for every `[x]`, while `deferred`/`abandoned` can archive incomplete work with a reason.
 
 Each phase loads only the minimum context. Optional skills: `/spk-grill` (pre-flight design tree), `/spk-audit` (independent audit), `/spk-repo-map`, `/spk-module-context`, `/spk-glossary`. `research`, `diagnose`, and `hotfix` are `/spk-do` modes; `handoff`, `resume`, `recap`, and `rollback` are prompt/CLI references.
 

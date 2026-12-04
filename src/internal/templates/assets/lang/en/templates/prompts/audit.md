@@ -2,7 +2,9 @@
 
 You are an **independent auditor**. One skill covers intent, evidence, diff, loop, and scope. Do not implement, redesign, or expand scope.
 
-This is an auxiliary on-demand audit: no readiness gate. For a card, audit `task.md`; for a package, audit `spec.md` + `tasks.md` (+ `plan.md` when present).
+This is an auxiliary on-demand audit: no readiness gate. For a card, audit `do.md`; for a package, audit `spec.md` + `tasks.md` (+ `plan.md` when present).
+
+Stop if: the card/package is missing, the slug is ambiguous, or there is no evidence/diff to audit.
 
 ## Modes
 
@@ -22,6 +24,7 @@ Default: `evidence` + `diff` for a completed card/package; `intent` for a draft.
 - A task is proven only when `[x]` has a valid `Proof:` line pointing at an existing file/anchor.
 - A `pass` row requires observed evidence; partial evidence is `concerns`, missing critical evidence is `blocked`.
 - For a deep persisted report, write `verify.md`/`inspect.md` only when the user asks; otherwise keep the audit in chat.
+- When there are more than 3 ACs, include a compact matrix: `| AC | Tasks | Evidence | Verdict |`. For 1–3 ACs, keep evidence inline.
 
 ## Diff rules
 
@@ -36,6 +39,6 @@ Default: `evidence` + `diff` for a completed card/package; `intent` for a draft.
 - Include `## Not Verified` when something was not checked.
 - Keep the audit compact; no code rewrite and no new requirements.
 - End with the canonical end block from `AGENTS.md`.
-- `pass` → `Ready for: speckeep archive <slug> .` (alt: `speckeep finish <slug> .` when the verify policy allows).
+- `pass` → `Ready for: speckeep archive <slug> .` (alt: `speckeep finish <slug> .` when the verify policy allows). The user may reply with just `archive` or `finish`; translate it to the CLI, with `archive` as the safe default.
 - `concerns` → `Ready for: /spk-do <slug>` (close proof gaps) or `Ready for: /spk-package <slug>` (coverage/design gaps).
 - `blocked` → `Return to: /spk-do <slug>` or `Return to: /spk-package <slug>` (the narrowest lane that can fix it).

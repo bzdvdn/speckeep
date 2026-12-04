@@ -40,7 +40,7 @@ func TestStateInfersLifecycleAndReportStatuses(t *testing.T) {
 	if err != nil {
 		t.Fatalf("State returned error: %v", err)
 	}
-	if state.Phase != "constitution" || state.ReadyFor != "spec" || !state.Blocked {
+	if state.Phase != "do" || state.ReadyFor != "do" || state.Blocked {
 		t.Fatalf("unexpected initial state: %+v", state)
 	}
 
@@ -57,7 +57,7 @@ func TestStateInfersLifecycleAndReportStatuses(t *testing.T) {
 	if err != nil {
 		t.Fatalf("State returned error: %v", err)
 	}
-	if state.Phase != "spec" || state.ReadyFor != "tasks" {
+	if state.Phase != "package" || state.ReadyFor != "tasks" {
 		t.Fatalf("unexpected state after creating spec (plan is optional, tasks is next): %+v", state)
 	}
 
@@ -71,8 +71,8 @@ func TestStateInfersLifecycleAndReportStatuses(t *testing.T) {
 	if err != nil {
 		t.Fatalf("State returned error: %v", err)
 	}
-	if state.Phase != "inspect" || state.ReadyFor != "inspect" || !state.Blocked {
-		t.Fatalf("expected invalid inspect report to block inspect, got %+v", state)
+	if state.Phase != "package" || state.ReadyFor != "inspect" || !state.Blocked {
+		t.Fatalf("expected invalid inspect report to block package, got %+v", state)
 	}
 
 	inspectContent := "---\nreport_type: inspect\nslug: demo\nstatus: concerns\ndocs_language: en\ngenerated_at: 2026-03-31\n---\n# Inspect Report: demo\n\n## Verdict\n\n- status: concerns\n"
@@ -84,7 +84,7 @@ func TestStateInfersLifecycleAndReportStatuses(t *testing.T) {
 	if err != nil {
 		t.Fatalf("State returned error: %v", err)
 	}
-	if state.Phase != "inspect" || state.ReadyFor != "tasks" {
+	if state.Phase != "package" || state.ReadyFor != "tasks" {
 		t.Fatalf("unexpected inspect state (plan is optional, tasks is next): %+v", state)
 	}
 	if state.InspectStatus != StatusConcerns {
@@ -134,8 +134,8 @@ func TestInferLifecycleEmptyTasksFile(t *testing.T) {
 	if state.TasksTotal != 0 {
 		t.Fatalf("expected TasksTotal=0, got %d", state.TasksTotal)
 	}
-	if state.Phase != "plan" || state.ReadyFor != "tasks" {
-		t.Fatalf("expected phase=plan readyFor=tasks for empty tasks file, got phase=%s readyFor=%s", state.Phase, state.ReadyFor)
+	if state.Phase != "package" || state.ReadyFor != "tasks" {
+		t.Fatalf("expected phase=package readyFor=tasks for empty tasks file, got phase=%s readyFor=%s", state.Phase, state.ReadyFor)
 	}
 }
 
@@ -183,7 +183,7 @@ func TestStateTreatsInvalidVerifyReportAsNotVerified(t *testing.T) {
 	if err != nil {
 		t.Fatalf("State returned error: %v", err)
 	}
-	if state.Phase != "verify" || state.ReadyFor != "verify" {
+	if state.Phase != "package" || state.ReadyFor != "verify" {
 		t.Fatalf("expected invalid verify report to require verify, got %+v", state)
 	}
 }
@@ -238,8 +238,8 @@ func TestInferLifecycleSubTaskCheckboxes(t *testing.T) {
 	if state.TasksOpen != 2 {
 		t.Fatalf("expected TasksOpen=2, got %d", state.TasksOpen)
 	}
-	if state.Phase != "implement" {
-		t.Fatalf("expected phase=implement, got %s", state.Phase)
+	if state.Phase != "package" {
+		t.Fatalf("expected phase=package, got %s", state.Phase)
 	}
 }
 
@@ -276,8 +276,8 @@ func TestInferLifecycleExpressModeWithoutPlan(t *testing.T) {
 	if state.PlanExists {
 		t.Fatalf("expected PlanExists=false, got true")
 	}
-	if state.Phase != "implement" || state.ReadyFor != "implement" {
-		t.Fatalf("expected express mode phase=implement readyFor=implement, got phase=%s readyFor=%s", state.Phase, state.ReadyFor)
+	if state.Phase != "package" || state.ReadyFor != "implement" {
+		t.Fatalf("expected express mode phase=package readyFor=implement, got phase=%s readyFor=%s", state.Phase, state.ReadyFor)
 	}
 
 	// All tasks complete and verify optional -> ready to archive without a plan.

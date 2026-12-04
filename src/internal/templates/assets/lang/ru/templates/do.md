@@ -3,7 +3,7 @@
 Status: in-progress
 Mode: card
 Context: REPOSITORY_MAP.md, <module>/CONTEXT.md, constitution
-Baseline: <commit sha | HEAD>
+Baseline: <commit sha>
 
 ## Цель
 <1–2 строки: кто получает пользу и что меняется.>

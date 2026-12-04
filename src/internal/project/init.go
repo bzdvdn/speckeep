@@ -343,6 +343,7 @@ func removeAgentFiles(root string, targets []string) []string {
 				messages = append(messages, fmt.Sprintf("failed %s: %v", rel(root, fullPath), err))
 				continue
 			}
+			pruneEmptySkillDir(root, relPath)
 			messages = append(messages, fmt.Sprintf("removed %s", rel(root, fullPath)))
 		}
 	}

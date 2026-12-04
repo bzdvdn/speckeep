@@ -15,6 +15,7 @@ Stop if: правила остаются `TBD`/placeholder или конфлик
 - Конституция — верхний приоритет: короткие, проверяемые правила; без «философии».
 - Укажите: Purpose, принципы, ограничения, tech stack, архитектуру, language policy, workflow.
 - Всегда используйте шаблон `.speckeep/templates/constitution.md` как каркас и формат результата. Не ищите «примеры» в чужих конституциях/проектах ради формы: это лишний токен‑расход и дрейф.
+- Порядок durable-контекста: конституция → `REPOSITORY_MAP.md` → module `CONTEXT.md` → glossary; при расхождении docs и кода побеждают код и его проектный манифест, а расхождение фиксируется как Known Debt.
 - Constitution summary: фаза автоматически загружает `.speckeep/constitution.summary.md` (см. AGENTS.md).
 
 ## Output expectations

@@ -200,7 +200,7 @@ func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch st
 		if !keepBranch {
 			result.PlannedActions = append(result.PlannedActions, "delete local branch "+featureBranch)
 		}
-		result.NextCommand = "/spk-propose"
+		result.NextCommand = "/spk-do"
 		return result, nil
 	}
 
@@ -243,7 +243,7 @@ func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch st
 		result.BranchDeleted = true
 	}
 
-	result.NextCommand = "/spk-propose"
+	result.NextCommand = "/spk-do"
 	return result, nil
 }
 

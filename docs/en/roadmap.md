@@ -14,7 +14,7 @@ SpecKeep should continue to position itself between heavier spec-driven systems 
 
 Shipped in the 2.0 slice:
 
-- default lane: `/spk-do` → one `task.md` (Goal/AC/tasks/proof) and one pass; package is an escalation
+- default lane: `/spk-do` → one `do.md` (Goal/AC/tasks/proof) and one pass; package is an escalation
 - package lane: `/spk-package` → spec + tasks + implement, with `propose`/`spec`/`plan`/`tasks`/`implement` as internal references
 - audit: `/spk-audit` covers `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`; the old phase skills remain as legacy aliases for migration
 - pre-flight: `grill` resolves the design tree and recommends `do` or `package`

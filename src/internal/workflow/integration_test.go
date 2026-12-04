@@ -53,7 +53,7 @@ func TestFullWorkflowCycle(t *testing.T) {
 		t.Fatalf("Initialize: %v", err)
 	}
 
-	assertState(t, root, slug, "spec", "constitution")
+	assertState(t, root, slug, "do", "do")
 
 	specDir := filepath.Join(integrationSpecsDir(t, root), slug)
 	if err := os.MkdirAll(specDir, 0o755); err != nil {
@@ -78,7 +78,7 @@ func TestFullWorkflowCycle(t *testing.T) {
 	// ── spec ──────────────────────────────────────────────────────────────
 	writeFile(t, filepath.Join(specDir, "spec.md"), specMD)
 
-	assertState(t, root, slug, "tasks", "spec")
+	assertState(t, root, slug, "tasks", "package")
 	assertCheckPasses(t, "CheckInspectReady", func() (CheckResult, error) {
 		return CheckInspectReady(context.Background(), config.Default(), root, slug)
 	})
@@ -86,7 +86,7 @@ func TestFullWorkflowCycle(t *testing.T) {
 	// ── inspect ───────────────────────────────────────────────────────────
 	writeFile(t, filepath.Join(specDir, "inspect.md"), inspectMD)
 
-	assertState(t, root, slug, "tasks", "inspect")
+	assertState(t, root, slug, "tasks", "package")
 	assertCheckPasses(t, "CheckPlanReady", func() (CheckResult, error) {
 		return CheckPlanReady(context.Background(), config.Default(), root, slug)
 	})
@@ -95,7 +95,7 @@ func TestFullWorkflowCycle(t *testing.T) {
 	writeFile(t, filepath.Join(planDir, "plan.md"), planMD)
 	writeFile(t, filepath.Join(planDir, "data-model.md"), "# Data Model\nNo new entities required.\n")
 
-	assertState(t, root, slug, "tasks", "plan")
+	assertState(t, root, slug, "tasks", "package")
 	assertCheckPasses(t, "CheckTasksReady", func() (CheckResult, error) {
 		return CheckTasksReady(context.Background(), config.Default(), root, slug)
 	})
@@ -103,7 +103,7 @@ func TestFullWorkflowCycle(t *testing.T) {
 	// ── tasks (one open — implement phase) ────────────────────────────────
 	writeFile(t, filepath.Join(planDir, "tasks.md"), tasksMDOpen)
 
-	assertState(t, root, slug, "implement", "implement")
+	assertState(t, root, slug, "implement", "package")
 	assertCheckPasses(t, "CheckImplementReady", func() (CheckResult, error) {
 		return CheckImplementReady(context.Background(), config.Default(), root, slug)
 	})
@@ -111,7 +111,7 @@ func TestFullWorkflowCycle(t *testing.T) {
 	// ── tasks (all done — ready to archive when verify is optional) ───────
 	writeFile(t, filepath.Join(planDir, "tasks.md"), tasksMDDone)
 
-	assertState(t, root, slug, "archive", "implement")
+	assertState(t, root, slug, "archive", "package")
 	assertCheckPasses(t, "CheckVerifyReady", func() (CheckResult, error) {
 		return CheckVerifyReady(context.Background(), config.Default(), root, slug)
 	})
@@ -119,7 +119,7 @@ func TestFullWorkflowCycle(t *testing.T) {
 	// ── verify ────────────────────────────────────────────────────────────
 	writeFile(t, filepath.Join(planDir, "verify.md"), verifyMD)
 
-	assertState(t, root, slug, "archive", "verify")
+	assertState(t, root, slug, "archive", "package")
 	archiveCheck, err := CheckArchiveReady(context.Background(), config.Default(), root, slug, "completed", "")
 	if err != nil {
 		t.Fatalf("CheckArchiveReady: %v", err)

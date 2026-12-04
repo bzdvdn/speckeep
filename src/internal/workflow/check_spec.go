@@ -23,10 +23,8 @@ func CheckSpecReadyForSlug(ctx context.Context, cfg config.Config, root, slug st
 	result := CheckResult{}
 	constitutionDisplay := cfg.Project.ConstitutionFile
 	templateDisplay := joinDisplay(cfg.Paths.TemplatesDir, cfg.Templates.Spec)
-	promptDisplay := joinDisplay(cfg.Paths.TemplatesDir, cfg.Templates.SpecPrompt)
 	checkFile(&result, constitutionDisplay, absFromRoot(root, constitutionDisplay))
 	checkFile(&result, templateDisplay, absFromRoot(root, templateDisplay))
-	checkFile(&result, promptDisplay, absFromRoot(root, promptDisplay))
 	templateAbs := absFromRoot(root, templateDisplay)
 	if fileExists(templateAbs) {
 		content, err := os.ReadFile(templateAbs)

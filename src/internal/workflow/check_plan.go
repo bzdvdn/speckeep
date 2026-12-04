@@ -19,11 +19,9 @@ func CheckPlanReady(ctx context.Context, cfg config.Config, root, slug string) (
 	inspectDisplay, inspectAbs := resolveInspectDisplayPath(root, cfg.Paths.SpecsDir, slug)
 	legacyInspectDisplay := joinDisplay(cfg.Paths.SpecsDir, slug, "inspect.md")
 	templateDisplay := joinDisplay(cfg.Paths.TemplatesDir, cfg.Templates.Plan)
-	promptDisplay := joinDisplay(cfg.Paths.TemplatesDir, cfg.Templates.PlanPrompt)
 	checkFile(&result, cfg.Project.ConstitutionFile, absFromRoot(root, cfg.Project.ConstitutionFile))
 	checkFile(&result, specDisplay, specAbs)
 	checkFile(&result, templateDisplay, absFromRoot(root, templateDisplay))
-	checkFile(&result, promptDisplay, absFromRoot(root, promptDisplay))
 	if fileExists(specAbs) {
 		content, err := os.ReadFile(specAbs)
 		if err != nil {

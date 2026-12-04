@@ -79,17 +79,31 @@ func resolveTasksDisplayPath(root, specsDir, slug string) (string, string) {
 	if fileExists(abs) {
 		return display, abs
 	}
-	cardDisplay := filepath.ToSlash(featurepaths.TaskCard(specsDir, slug))
+	cardDisplay := filepath.ToSlash(featurepaths.DoCard(specsDir, slug))
 	cardAbs := absFromRoot(root, cardDisplay)
 	if fileExists(cardAbs) {
 		return cardDisplay, cardAbs
 	}
-	return display, abs
+	legacyDisplay := filepath.ToSlash(featurepaths.LegacyTaskCard(specsDir, slug))
+	legacyAbs := absFromRoot(root, legacyDisplay)
+	if fileExists(legacyAbs) {
+		return legacyDisplay, legacyAbs
+	}
+	return cardDisplay, cardAbs
 }
 
 func resolveCardDisplayPath(root, specsDir, slug string) (string, string) {
-	display := filepath.ToSlash(featurepaths.TaskCard(specsDir, slug))
-	return display, absFromRoot(root, display)
+	cardDisplay := filepath.ToSlash(featurepaths.DoCard(specsDir, slug))
+	cardAbs := absFromRoot(root, cardDisplay)
+	if fileExists(cardAbs) {
+		return cardDisplay, cardAbs
+	}
+	legacyDisplay := filepath.ToSlash(featurepaths.LegacyTaskCard(specsDir, slug))
+	legacyAbs := absFromRoot(root, legacyDisplay)
+	if fileExists(legacyAbs) {
+		return legacyDisplay, legacyAbs
+	}
+	return cardDisplay, cardAbs
 }
 
 func resolveDataModelDisplayPath(root, specsDir, slug string) (string, string) {

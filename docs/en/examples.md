@@ -1,6 +1,6 @@
 # Examples
 
-> **2.0 note:** recipes below use 1.x phase command names. In 2.0 an ordinary task starts with `/spk-do`, package work with `/spk-package`, and independent checks with `/spk-audit`. Legacy phase names are prompt references, not generated skills.
+> **2.0 note:** recipes below use 1.x phase command names. In 2.0 an ordinary task starts with `/spk-do`, package work with `/spk-package`, and independent checks with `/spk-audit`. Legacy phase prompts are not generated.
 
 This page shows realistic end-to-end SpecKeep scenarios for one feature package.
 

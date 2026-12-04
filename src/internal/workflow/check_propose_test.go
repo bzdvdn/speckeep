@@ -25,7 +25,7 @@ func TestCheckProposeReadyRequiresConstitutionAndTemplates(t *testing.T) {
 	if result.Failed {
 		t.Fatalf("propose should be ready on a fresh initialized project, got %+v", result.Lines)
 	}
-	if len(result.Lines) < 5 {
+	if len(result.Lines) < 3 {
 		t.Fatalf("expected ok lines for each required file, got %+v", result.Lines)
 	}
 }

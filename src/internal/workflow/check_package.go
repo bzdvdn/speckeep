@@ -19,7 +19,8 @@ func CheckPackageReady(ctx context.Context, cfg config.Config, root, slug string
 		return CheckResult{}, err
 	}
 	result := CheckResult{}
-	checkFile(&result, cfg.Project.ConstitutionFile, absFromRoot(root, cfg.Project.ConstitutionFile))
+	constitutionResult, _ := CheckConstitutionPresent(cfg, root)
+	result.Merge(constitutionResult)
 	checkFile(&result, joinDisplay(cfg.Paths.TemplatesDir, "spec.md"), absFromRoot(root, joinDisplay(cfg.Paths.TemplatesDir, "spec.md")))
 	checkFile(&result, joinDisplay(cfg.Paths.TemplatesDir, "tasks.md"), absFromRoot(root, joinDisplay(cfg.Paths.TemplatesDir, "tasks.md")))
 	checkFile(&result, joinDisplay(cfg.Paths.TemplatesDir, "prompts", "package.md"), absFromRoot(root, joinDisplay(cfg.Paths.TemplatesDir, "prompts", "package.md")))

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/spf13/cobra"
 	"speckeep/src/internal/config"
@@ -58,6 +59,33 @@ reading spec prose — only structure and deterministic proof.`,
 			cfg, err := config.Load(context.Background(), root)
 			if err != nil {
 				return err
+			}
+
+			constitutionCheck, err := workflow.CheckConstitutionPresent(cfg, root)
+			if err != nil {
+				return err
+			}
+			if constitutionCheck.Failed {
+				if jsonOutput {
+					payload, err := json.MarshalIndent(guardResult{Passed: false, Blocked: 1}, "", "  ")
+					if err != nil {
+						return err
+					}
+					fmt.Fprintln(cmd.OutOrStdout(), string(payload))
+					return newExitError(1, "")
+				}
+				message := "constitution is missing or empty — run /spk-constitution"
+				for _, line := range constitutionCheck.Lines {
+					if strings.HasPrefix(line, "ERROR: ") {
+						message = strings.TrimPrefix(line, "ERROR: ")
+						break
+					}
+				}
+				printPanel(cmd.OutOrStdout(), "speckeep guard", []string{
+					"verdict: blocked",
+					"error: " + message,
+				})
+				return newExitError(1, "")
 			}
 
 			states, err := workflow.States(context.Background(), root)
