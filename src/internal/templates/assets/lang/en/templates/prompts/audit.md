@@ -39,6 +39,6 @@ Default: `evidence` + `diff` for a completed card/package; `intent` for a draft.
 - Include `## Not Verified` when something was not checked.
 - Keep the audit compact; no code rewrite and no new requirements.
 - End with the canonical end block from `AGENTS.md`.
-- `pass` → `Ready for: speckeep archive <slug> .` (alt: `speckeep finish <slug> .` when the verify policy allows). The user may reply with just `archive` or `finish`; translate it to the CLI, with `archive` as the safe default.
+- `pass` → `Ready for: speckeep archive <slug> .` (alt: `speckeep finish <slug> .` when the verify policy allows), `finish` only on an explicit merge/close request.
 - `concerns` → `Ready for: /spk-do <slug>` (close proof gaps) or `Ready for: /spk-package <slug>` (coverage/design gaps).
 - `blocked` → `Return to: /spk-do <slug>` or `Return to: /spk-package <slug>` (the narrowest lane that can fix it).

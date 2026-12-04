@@ -44,7 +44,7 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 - Если `direct` proof не получается — повышай до card; не подменяй доказательство словами.
 - Никогда не ослабляй падающий тест ради зелёного прогона; исправь причину или остановись.
 - Никогда не читай, не печатай и не коммить секреты; документируй только ключи конфигов.
-- Если конституция отсутствует или пуста — остановись и запусти `/spk-constitution`; `check`, `guard` и `archive` без неё блокируются.
+- Нет конституции — остановись и запусти `/spk-constitution`; `check`, `guard`, `archive` без неё блокируются.
 - Перед закрытием `git diff --name-only` должен объясняться `Touches:`; иначе это scope violation.
 - Если card вырос больше 10 задач — повышай до package.
 - Ставь `Status: done` только когда у каждой задачи есть proof.
@@ -63,6 +63,6 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 
 - Запусти `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug>`; исправь findings.
 - Открытые задачи: `Готово к: continue — Phase N` и спроси, продолжать ли.
-- Всё закрыто: `Готово к: speckeep archive <slug> .` (alt: `speckeep finish <slug> .`, если позволяет verify-политика). Для рискованной работы предложи `/spk-audit evidence <slug>` перед закрытием.
-- Пользователь может ответить просто `archive` или `finish`; переведи это в CLI. `archive` — безопасный дефолт; `finish` — только по явной просьбе локального merge/close.
+- Всё закрыто: `Готово к: speckeep archive <slug> .` (alt: `speckeep finish <slug> .`, если позволяет verify-политика). Для рискованной работы предложи `/spk-audit evidence <slug>`.
+- Ответ `archive`/`finish` переведи в CLI: `archive` — дефолт, `finish` — только по явной просьбе merge/close.
 - Заверши каноническим end block из `AGENTS.md`.

@@ -44,7 +44,7 @@ For `card`, create/switch `feature/<slug>` first, then write the card. `direct` 
 - If `direct` proof cannot be produced, promote to card; do not hand-wave.
 - Never weaken a failing test to go green; fix the cause or stop.
 - Never read, print, or commit secrets; document config keys only.
-- If the constitution is missing or empty, stop and run `/spk-constitution`; `check`, `guard`, and `archive` block without it.
+- No constitution: stop and run `/spk-constitution`; `check`, `guard`, `archive` block without it.
 - Before closing, `git diff --name-only` must be explained by `Touches:`; otherwise it is a scope violation.
 - If a card grows beyond 10 tasks, promote to package.
 - Set `Status: done` only when every task has proof.
@@ -63,6 +63,6 @@ For `card`, create/switch `feature/<slug>` first, then write the card. `direct` 
 
 - Run `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug>`; fix findings.
 - Open tasks: `Ready for: continue — Phase N` and ask whether to continue.
-- Done: `Ready for: speckeep archive <slug> .` (alt: `speckeep finish <slug> .` when the verify policy allows). For high-risk work, suggest `/spk-audit evidence <slug>` before closing.
-- The user may reply with just `archive` or `finish`; translate it to the CLI. `archive` is the safe default; `finish` only on an explicit local merge/close request.
+- Done: `Ready for: speckeep archive <slug> .` (alt: `speckeep finish <slug> .` when the verify policy allows). For high-risk work, suggest `/spk-audit evidence <slug>`.
+- Reply `archive`/`finish` maps to the CLI: `archive` is the default, `finish` only on an explicit merge/close request.
 - End with the canonical end block from `AGENTS.md`.

@@ -39,6 +39,6 @@
 - Добавляй `## Not Verified`, если что-то не проверял.
 - Держи аудит компактным; без переписывания кода и новых требований.
 - Заверши каноническим end block из `AGENTS.md`.
-- `pass` → `Готово к: speckeep archive <slug> .` (alt: `speckeep finish <slug> .`, если позволяет verify-политика). Пользователь может ответить просто `archive` или `finish`; переведи это в CLI, `archive` — безопасный дефолт.
+- `pass` → `Готово к: speckeep archive <slug> .` (alt: `speckeep finish <slug> .`, если позволяет verify-политика), `finish` — только по явной просьбе merge/close.
 - `concerns` → `Готово к: /spk-do <slug>` (закрыть proof gaps) или `Готово к: /spk-package <slug>` (coverage/design gaps).
 - `blocked` → `Вернуться к: /spk-do <slug>` или `Вернуться к: /spk-package <slug>` (самая узкая полоса, которая может исправить).

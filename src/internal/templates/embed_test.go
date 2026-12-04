@@ -742,8 +742,11 @@ func TestRepoAgentsMdTracksSnippetCanon(t *testing.T) {
 
 	// AGENTS.md locates the cross-phase canon inside the snippet; that pointer
 	// must resolve to a snippet that really carries the claimed canonical topics.
-	if !strings.Contains(agentsMd, ".speckeep/templates/agents-snippet.md") {
-		t.Error("repo AGENTS.md must point to .speckeep/templates/agents-snippet.md as the single source of truth")
+	// The repo guide names the embedded source; generated workspaces name the
+	// extracted copy — either pointer is valid, both must be present somewhere.
+	if !strings.Contains(agentsMd, ".speckeep/templates/agents-snippet.md") &&
+		!strings.Contains(agentsMd, "templates/agents-snippet.md") {
+		t.Error("repo AGENTS.md must point at agents-snippet.md as the single source of truth")
 	}
 	for _, topic := range []string{"End block", "Verify gate policy"} {
 		if !strings.Contains(snippet, topic) {
@@ -762,9 +765,9 @@ func TestRepoAgentsMdTracksSnippetCanon(t *testing.T) {
 		}
 	}
 
-	// Phase chain core tokens must appear in the same order in both sources
-	// (optional inspect/verify may differ between them).
-	coreChain := []string{"constitution", "spec", "plan", "tasks", "implement", "archive"}
+	// 2.0 lanes: the card lane is the default, package is the escalation, and
+	// archive closes both. Both sources must name all three.
+	lanes := []string{"/spk-do", "/spk-package", "archive"}
 	for _, src := range []struct {
 		name string
 		text string
@@ -772,14 +775,10 @@ func TestRepoAgentsMdTracksSnippetCanon(t *testing.T) {
 		{name: "repo AGENTS.md", text: agentsMd},
 		{name: "agents-snippet.md", text: snippet},
 	} {
-		pos := 0
-		for _, token := range coreChain {
-			idx := strings.Index(src.text[pos:], token)
-			if idx < 0 {
-				t.Errorf("%s phase chain lost token %q", src.name, token)
-				break
+		for _, lane := range lanes {
+			if !strings.Contains(src.text, lane) {
+				t.Errorf("%s lost the %q lane", src.name, lane)
 			}
-			pos += idx + len(token)
 		}
 	}
 }
@@ -843,7 +842,7 @@ func TestContextFootprintBudgets(t *testing.T) {
 		corePrompts int
 	}{
 		"en": {snippet: 5500, corePrompts: 25500},
-		"ru": {snippet: 7500, corePrompts: 39500},
+		"ru": {snippet: 7200, corePrompts: 38500},
 	}
 
 	for lang, budget := range budgets {

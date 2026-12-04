@@ -37,7 +37,7 @@ Stop if: the task fits a card, the intent is unclear (`/spk-grill` first), or a 
 - When code and docs disagree, code and its project manifest win; record the mismatch as Known Debt.
 - Never weaken a failing test to go green; fix the cause or stop.
 - Never read, print, or commit secrets; document config keys only.
-- If the constitution is missing or empty, stop and run `/spk-constitution`; `check`, `guard`, and `archive` block without it.
+- No constitution: stop and run `/spk-constitution`; `check`, `guard`, `archive` block without it.
 - A new runtime dependency needs an explicit reason; do not add one silently.
 - Before closing, `git diff --name-only` must be explained by `Touches:`; otherwise it is a scope violation.
 
@@ -51,5 +51,4 @@ Stop if: the task fits a card, the intent is unclear (`/spk-grill` first), or a 
 
 - End with the canonical end block from `AGENTS.md`.
 - Open tasks: `Ready for: continue — Phase N` and ask whether to continue.
-- Done: `Ready for: speckeep archive <slug> .` (alt: `speckeep finish <slug> .` when the verify policy allows).
-- The user may reply with just `archive` or `finish`; translate it to the CLI. `archive` is the safe default; `finish` only on an explicit local merge/close request.
+- Done: `Ready for: speckeep archive <slug> .` (alt: `speckeep finish <slug> .` when the verify policy allows); reply `archive`/`finish` maps to the CLI, `finish` only on an explicit merge/close request.

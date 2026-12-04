@@ -8,11 +8,11 @@
 
 - ⚠️ **Repository map first**: для навигации не используй `ls`/`find`/glob — сначала `REPOSITORY_MAP.md` (экономит токены). Раз за сессию; перечитывай только после своего обновления.
 - Пути/конфиг: `.speckeep/speckeep.yaml` читай ≤ 1 раза за сессию: `<specs_dir>`, `<archive_dir>`, `project.constitution_file`. Нет конфига → `specs/active`, `specs/archived`, `CONSTITUTION.md`.
-- Конституция: сначала `.speckeep/constitution.summary.md`, если есть; иначе `project.constitution_file` из конфига. Если конституция отсутствует или пуста — остановись и запусти `/spk-constitution`; `check`, `guard` и `archive` без неё блокируются.
+- Конституция: сначала `.speckeep/constitution.summary.md`, иначе `project.constitution_file`. Нет или пуста — остановись и запусти `/spk-constitution`; `check`, `guard`, `archive` без неё блокируются.
 - Доменный язык: `.speckeep/glossary.md` — раз за сессию, если есть; переиспользуй термины, синонимы не вводи. Создаётся только `/spk-glossary`.
 - Ветки: `/spk-do` и `/spk-package` переключают/создают `feature/<slug>` (или `--branch`); остальные фазы уже должны быть на нужной ветке.
 - Скрипты: `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>` — только для `do` и `package`; aux-командам гейт не нужен. Доверяй exit code; исходники `.speckeep/scripts/*` не читай.
-- Скиллы: `spk-do` (дефолт), `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-constitution`, `spk-glossary`. Грузи только нужный; legacy phase prompts — это reference, а не сгенерированные скиллы.
+- Скиллы: `spk-do` (дефолт), `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-constitution`, `spk-glossary`. Грузи только нужный.
 - Scope/load: только текущий slug; без широких сканов и чужих артефактов; surfaces из `Touches:`. Формы — из `.speckeep/templates/*`.
 - Git: без `commit/push/tag` и PR без явной просьбы.
 - Done: задача закрыта только с observable proof (файл, тест, вывод команды); артефакт должен быть понятен коллеге без пояснений.
@@ -33,7 +33,7 @@
   - `required` → verify обязателен перед archive: после implement/hotfix/handoff `Готово к` = `/spk-verify <slug>`; archive требует `verify.md` со `status: pass`.
   - `optional`/нет ключа → on-demand аудит; archive разрешён, когда все `[x]` имеют `Proof:`. `verify.md` ≠ `pass` — вето на archive.
 - Discovery: не запускай `speckeep --help` для разведки; используй prompt-файлы и readiness scripts.
-- CLI: `./.speckeep/scripts/run-speckeep[SCRIPT_EXT]` — только для реальных CLI-команд (`doctor`, `check`, `trace`, `export`, `refresh`); не запускай `run-speckeep[SCRIPT_EXT] <phase>` — фазы это slash-команды.
+- CLI: `run-speckeep[SCRIPT_EXT]` — только реальные команды (`doctor`, `check`, `trace`, `export`, `refresh`); фазы — slash-команды, не `run-speckeep <phase>`.
 - Close: по умолчанию `archive` (PR/ручной merge, deferred/abandoned); `finish` — только по явной просьбе merge/close локальной ветки. Пользователь может ответить просто `archive` или `finish`; переведи это в соответствующую CLI-команду. Target-ветка → `--into <branch>` (должна существовать локально). Никогда не push и не удаляй remote-ветки. `deferred`/`abandoned` не обходят `Proof:`; non-completed — только для реально отложенной работы.
 - Вывод: без больших diff/полных файлов/логов; краткое резюме + список файлов, детали — небольшим фрагментом.
 - Don't invent: не добавляй требования, зависимости, scope или AC, которых нет во входных артефактах.

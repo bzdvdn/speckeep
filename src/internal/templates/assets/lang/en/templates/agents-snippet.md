@@ -7,11 +7,11 @@ Workflow chain: `context → do (card) → archive` by default; `package` (`/spk
 Core rules:
 - ⚠️ **Repository map first**: do not use `ls`/`find`/glob for primary navigation — read `REPOSITORY_MAP.md` first (complete map, saves tokens). Read it once per session; re-read only after you updated the map yourself.
 - Paths/config: read `.speckeep/speckeep.yaml` ≤ 1 time per session; it defines `<specs_dir>`, `<archive_dir>`, and `project.constitution_file`. If the config is missing, defaults are `specs/active`, `specs/archived`, `CONSTITUTION.md`.
-- Constitution: load `.speckeep/constitution.summary.md` first when present; otherwise use `project.constitution_file` from the config. If the constitution is missing or empty, stop and run `/spk-constitution`; `check`, `guard`, and `archive` block without it.
+- Constitution: load `.speckeep/constitution.summary.md` when present, else `project.constitution_file`. Missing or empty → stop and run `/spk-constitution`; `check`, `guard`, `archive` block without it.
 - Domain language: read `.speckeep/glossary.md` once per session if present; reuse its terms and never add synonyms. Optional; only `/spk-glossary` creates it.
 - Branching: `/spk-do` and `/spk-package` may switch/create `feature/<slug>` (or `--branch`). Other phases must already be on the correct branch.
 - Scripts: run `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>` only for `do` and `package`; auxiliary commands have no gate. Trust the exit code; never read `.speckeep/scripts/*` source.
-- Skills: `spk-do` (default), `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-constitution`, `spk-glossary`. Load only the one you need; legacy phase prompts are references, not generated skills.
+- Skills: `spk-do` (default), `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-constitution`, `spk-glossary`. Load only the one you need.
 - Scope/load: current slug only; no broad scans or other slugs' artifacts; prefer `Touches:` surfaces. For shapes/examples use `.speckeep/templates/*`, never other slugs.
 - Git safety: no `git commit/push/tag` and no PRs unless explicitly asked.
 - Done: never mark a task done without observable proof (file path, test output, or command result). Every artifact must be reviewable by a peer without extra explanation.
@@ -32,7 +32,7 @@ Core rules:
   - `required` → verify is mandatory before archive: after implement/hotfix/handoff `Ready for` = `/spk-verify <slug>`; archive requires `verify.md` status `pass`.
   - `optional`/absent → on-demand audit; archive allowed when all `[x]` have `Proof:`. A `verify.md` ≠ `pass` still vetoes archive.
 - Discovery: do not run `speckeep ... --help` for discovery; use prompt files and readiness scripts instead.
-- CLI: use `./.speckeep/scripts/run-speckeep[SCRIPT_EXT]` only for real CLI commands (`doctor`, `check`, `trace`, `export`, `refresh`); never `run-speckeep[SCRIPT_EXT] <phase>` — phases are slash commands.
+- CLI: `run-speckeep[SCRIPT_EXT]` only for real commands (`doctor`, `check`, `trace`, `export`, `refresh`); phases are slash commands, never `run-speckeep <phase>`.
 - Close: `archive` is default (PR/manual merge, deferred/abandoned); use `finish` only when the user explicitly asks to merge/close a local branch. The user may reply with just `archive` or `finish`; translate it to the matching CLI command. Named target branch → `--into <branch>` (must exist locally). Never push or delete remote branches. Do not use `deferred`/`abandoned` to bypass `Proof:`; non-completed statuses are only for genuinely parked work.
 - Output: no large diffs/full files/logs; concise summary + touched files, small snippets only on request.
 - Don't invent: do not introduce requirements, dependencies, scope, or passing criteria absent from current phase inputs.
