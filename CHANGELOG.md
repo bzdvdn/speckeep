@@ -29,6 +29,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **The agent never commits on its own**: `git commit`, `git push`, `git tag`, and PRs are forbidden outside an explicit request; `archive` never commits, and `speckeep finish` is the only command that commits, only on an explicit local merge/close request. The rule is in the always-on block, `rules.md`, and the `do`/`package` gate steps; tests guard it.
 - **Definition of Ready now blocks a completed close**: an empty Goal, a missing Scope, or a Scope without `Out:` are errors, so `archive completed` cannot land an unready card; `check` reports blocked. Parking with a non-completed status still bypasses card checks.
 - **Footprint budgets redesigned**: per-prompt ceilings (EN/RU), a rules.md ceiling, an always-on cap (managed block + summary), and a demo-summary format test (≤120 words, MUST/MUST NOT/Checks). `release-check` prints `context --project` for visibility.
 

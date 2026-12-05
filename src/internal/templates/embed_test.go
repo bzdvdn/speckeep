@@ -1044,12 +1044,12 @@ func TestPackageAndAuditPromptContracts(t *testing.T) {
 	}{
 		{
 			lang:  "en",
-			pkg:   []string{"single package entry", "Do not create a task card", "spec.md", "tasks.md", "/spk-audit evidence", "**Checkpoint**", "explicit yes"},
+			pkg:   []string{"single package entry", "Do not create a task card", "spec.md", "tasks.md", "/spk-audit evidence", "**Checkpoint**", "explicit yes", "Do not commit"},
 			audit: []string{"intent", "evidence", "diff", "loop", "scope", "pass | concerns | blocked", "No diff"},
 		},
 		{
 			lang:  "ru",
-			pkg:   []string{"единственный package-вход", "Не создавай task card", "spec.md", "tasks.md", "/spk-audit evidence", "**Чекпоинт**", "явного «да»"},
+			pkg:   []string{"единственный package-вход", "Не создавай task card", "spec.md", "tasks.md", "/spk-audit evidence", "**Чекпоинт**", "явного «да»", "Не коммить"},
 			audit: []string{"intent", "evidence", "diff", "loop", "scope", "pass | concerns | blocked", "Нет diff"},
 		},
 	}
@@ -1080,8 +1080,8 @@ func TestPackageAndAuditPromptContracts(t *testing.T) {
 // either the always-on core or the on-demand rules.
 func TestRulesKeepSafetyAnchors(t *testing.T) {
 	cases := map[string][]string{
-		"en": {"Proof:", "Don't invent", "weaken a failing test"},
-		"ru": {"Proof:", "Don't invent", "ослабляй падающий тест"},
+		"en": {"Proof:", "Don't invent", "weaken a failing test", "git commit", "speckeep finish"},
+		"ru": {"Proof:", "Don't invent", "ослабляй падающий тест", "git commit", "speckeep finish"},
 	}
 	for lang, wants := range cases {
 		rules, err := localizedFileContent(lang, "templates/agents-snippet.md")
@@ -1104,7 +1104,7 @@ func TestRulesKeepSafetyAnchors(t *testing.T) {
 // TestAgentsCoreStaysLean guards the split: AGENTS.md is a navigator, the full
 // rules live in .speckeep/rules.md and are loaded on demand.
 func TestAgentsCoreStaysLean(t *testing.T) {
-	budgets := map[string]int{"en": 1500, "ru": 2000}
+	budgets := map[string]int{"en": 1600, "ru": 2200}
 	for lang, max := range budgets {
 		content, err := localizedFileContent(lang, "templates/agents-core.md")
 		if err != nil {
@@ -1147,8 +1147,8 @@ func TestConstitutionInterview(t *testing.T) {
 // waits for an explicit yes before code.
 func TestCardPromptApprovalGate(t *testing.T) {
 	cases := map[string][]string{
-		"en": {"workflow.approvals: package", "workflow.approvals: all", "receipt", "explicit yes", "Ready for: /spk-do"},
-		"ru": {"workflow.approvals: package", "workflow.approvals: all", "квитанцию", "явного «да»", "Готово к: /spk-do"},
+		"en": {"workflow.approvals: package", "workflow.approvals: all", "receipt", "explicit yes", "Do not commit", "Ready for: /spk-do"},
+		"ru": {"workflow.approvals: package", "workflow.approvals: all", "квитанцию", "явного «да»", "Не коммить", "Готово к: /spk-do"},
 	}
 	for lang, wants := range cases {
 		content, err := localizedFileContent(lang, "templates/prompts/do.md")

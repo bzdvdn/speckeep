@@ -57,6 +57,7 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 ## Гейт и вывод
 
 - Запусти `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug>`; исправь findings.
+- Не коммить; оставь diff в рабочем дереве и перечисли затронутые файлы.
 - Открытые задачи: `Готово к: continue — Phase N` и спроси, продолжать ли.
 - Всё закрыто: `Готово к: speckeep archive <slug> .` (alt: `speckeep finish <slug> .`, если позволяет verify-политика). Для рискованной работы предложи `/spk-audit evidence <slug>`.
 - Заверши каноническим end block из `AGENTS.md`.

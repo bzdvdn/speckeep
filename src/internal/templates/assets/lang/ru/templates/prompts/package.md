@@ -18,7 +18,7 @@
 4. **Tasks**: запиши `tasks.md` по `.speckeep/templates/tasks.md`: `## Surface Map`, `Touches:` у каждой задачи, `## Implementation Context`, `## Acceptance Coverage` (`AC-* -> T*`). Держи ≤ ~150 строк. Каждый AC покрыт ≥ 1 задачей; у каждой задачи есть наблюдаемый outcome.
 5. **Чекпоинт**: остановись до кода. Покажи артефакты (`spec.md`, `tasks.md`, опционально `plan.md`/`data-model.md`/`contracts/`) и покрытие `AC-* -> T*`, затем спроси: реализуем сейчас? Продолжай только после явного «да»; если просили end-to-end — озвучь допущение один раз. Кода до ответа нет.
 6. **Implement**: одна фаза за раз; минимальный diff; только `Touches:`; узкие тесты/проверки; обнови `REPOSITORY_MAP.md`, если изменились структура/entrypoints; предложи `/spk-module-context <path>` для нового/перестроенного модуля. Каждая `[x]` требует `Proof: <kind> <path> [anchor]`.
-7. **Gate**: запусти `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug>`; исправь findings. Для рискованной работы — `/spk-audit evidence <slug>` как независимый evidence/diff review.
+7. **Gate**: запусти `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug>`; исправь findings. Не коммить — оставь diff человеку. Для рискованной работы — `/spk-audit evidence <slug>` как независимый evidence/diff review.
 8. **Close**: `speckeep archive <slug> .` (alt: `speckeep finish <slug> .`, если позволяет verify-политика).
 
 ## Artifact essentials

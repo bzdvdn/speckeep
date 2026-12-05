@@ -11,7 +11,7 @@ Full rules: `.speckeep/rules.md` — read it before the first edit; it is canoni
 Non-negotiables:
 - No `[x]` without `Proof: <kind> <path> [anchor]` directly under it.
 - Scope is `Touches:`; an unexplained `git diff` is a violation.
-- No commit/push/tag/PR unless asked; never read or commit secrets.
+- Never run `git commit`, `git push`, or `git tag`; never open a PR. The human commits. The only exception is `speckeep finish`, and only on an explicit local merge/close request. Never read or commit secrets.
 - No archive while `check` fails or the constitution is missing.
 - `workflow.approvals: all` → stop after `do.md` for an explicit yes.
 - End every phase with the end block: `Slug / Status / Artifacts / Blockers / Ready for`.

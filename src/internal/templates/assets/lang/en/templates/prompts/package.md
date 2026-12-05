@@ -18,7 +18,7 @@ Stop if: the task fits a card, or the intent is unclear (`/spk-grill` first).
 4. **Tasks**: write `tasks.md` from `.speckeep/templates/tasks.md`: `## Surface Map`, `Touches:` on every task, `## Implementation Context`, `## Acceptance Coverage` (`AC-* -> T*`). Keep it ≤ ~150 lines. Every AC maps to at least one task; every task has an observable outcome.
 5. **Checkpoint**: stop before code. Report the artifacts (`spec.md`, `tasks.md`, optional `plan.md`/`data-model.md`/`contracts/`) and the `AC-* -> T*` coverage, then ask: implement now? Only an explicit yes continues; if the request was end-to-end, state that assumption once. No code before the answer.
 6. **Implement**: one phase at a time; minimal diff; only `Touches:`; narrow tests/checks; update `REPOSITORY_MAP.md` when structure/entrypoints change; suggest `/spk-module-context <path>` for a new/restructured module. Every `[x]` needs `Proof: <kind> <path> [anchor]`.
-7. **Gate**: run `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug>`; fix findings. For high-risk work, run `/spk-audit evidence <slug>` for an independent evidence/diff review.
+7. **Gate**: run `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug>`; fix findings. Do not commit — leave the diff for the human. For high-risk work, run `/spk-audit evidence <slug>` for an independent evidence/diff review.
 8. **Close**: `speckeep archive <slug> .` (alt: `speckeep finish <slug> .` when the verify policy allows).
 
 ## Artifact essentials

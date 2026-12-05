@@ -13,7 +13,7 @@ Core rules:
 - Scripts: run `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>` only for `do` and `package`; auxiliary commands have no gate. Trust the exit code; never read `.speckeep/scripts/*` source.
 - Skills: `spk-do` (default), `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-constitution`, `spk-glossary`. Load only the one you need.
 - Scope/load: current slug only; no broad scans or other slugs' artifacts; prefer `Touches:` surfaces. For shapes/examples use `.speckeep/templates/*`, never other slugs.
-- Git safety: no `git commit/push/tag` and no PRs unless explicitly asked.
+- Git safety: never run `git commit`, `git push`, or `git tag`, and never open a PR — the human commits. Only `speckeep finish`, on an explicit local merge/close request, commits.
 - Done: never mark a task done without observable proof (file path, test output, or command result). Every artifact must be reviewable by a peer without extra explanation.
 - Proof: every `[x]` task needs `Proof: <kind> <path> [<anchor>]` (`code|test|docs|chore`) directly under it in `tasks.md` or `do.md`; otherwise it is not done. `trace`, `doctor`, and archive read only these lines.
 - Trace: after `feature/<slug>`, run `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] trace init <slug>`. `Touches:` is the plan; `trace <slug> --files` shows actual changes (`Unmapped` = drift); `trace --file <path>` finds who changed a file.

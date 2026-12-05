@@ -294,7 +294,7 @@ Proof: docs docs/export.md
 
 | Ситуация | Что использовать |
 |---|---|
-| merge через pull request | `speckeep archive <slug> .`, затем push ветки и PR |
+| merge через pull request | `speckeep archive <slug> .`, затем push ветки и PR — `archive` не коммитит; diff ревьюит и коммитит человек |
 | merge локально, без PR | `speckeep finish <slug> .` (опционально `--into <branch>`) |
 | отложить незавершённую работу | `speckeep archive <slug> . --status deferred --reason "<почему>"` |
 | вытеснить или забросить | `speckeep archive <slug> . --status superseded --reason "<почему>"` (или `abandoned`) |

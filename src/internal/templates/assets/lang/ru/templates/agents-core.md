@@ -11,7 +11,7 @@
 Незыблемое:
 - Нет `[x]` без `Proof: <kind> <path> [anchor]` прямо под ней.
 - Scope — это `Touches:`; необъяснённый `git diff` — нарушение.
-- Без `commit/push/tag/PR`, если не просили; секреты не читать и не коммитить.
+- Никогда не запускай `git commit`, `git push`, `git tag` и не открывай PR: коммитит человек. Единственное исключение — `speckeep finish`, и только по явной просьбе локального merge/close. Секреты не читать и не коммитить.
 - Нет archive, пока `check` падает или конституция пуста.
 - `workflow.approvals: all` → остановка после `do.md` до явного «да».
 - Каждая фаза завершается end block: `Slug / Status / Artifacts / Blockers / Ready for`.

@@ -292,7 +292,7 @@ These commands sit beside the phase chain. None of them is a gate and none is re
 
 | Situation | Use |
 |---|---|
-| merge through a pull request | `speckeep archive <slug> .`, then push the branch and open a PR |
+| merge through a pull request | `speckeep archive <slug> .`, then push the branch and open a PR — `archive` never commits; the human reviews and commits |
 | merge locally, no PR | `speckeep finish <slug> .` (optionally `--into <branch>`) |
 | park unfinished work | `speckeep archive <slug> . --status deferred --reason "<why>"` |
 | supersede or abandon | `speckeep archive <slug> . --status superseded --reason "<why>"` (or `abandoned`) |
