@@ -25,6 +25,8 @@ type FinishResult struct {
 	Merged           bool     `json:"merged"`
 	BranchDeleted    bool     `json:"branch_deleted"`
 	DryRun           bool     `json:"dry_run,omitempty"`
+	Stack            bool     `json:"stack,omitempty"`
+	StackParent      string   `json:"stack_parent,omitempty"`
 	PlannedActions   []string `json:"planned_actions,omitempty"`
 	NextCommand      string   `json:"next_command,omitempty"`
 }
@@ -35,6 +37,7 @@ func newFinishCmd() *cobra.Command {
 		featureBranch string
 		keepBranch    bool
 		dryRun        bool
+		stack         bool
 		jsonOutput    bool
 	)
 
@@ -53,10 +56,14 @@ Preconditions:
   - the worktree is clean
   - the target branch exists (--into, default: main, then master)
 
+With --stack the target is the nearest ancestor branch (the parent of a stacked
+feature) instead of main/master.
+
 Never pushes and never deletes a remote branch.`,
 		Example: `  speckeep finish my-feature .
   speckeep finish my-feature . --into main
   speckeep finish my-feature . --keep-branch
+  speckeep finish my-feature . --stack
   speckeep finish my-feature . --dry-run
   speckeep finish my-feature . --json`,
 		SilenceUsage: true,
@@ -67,7 +74,7 @@ Never pushes and never deletes a remote branch.`,
 				root = args[1]
 			}
 
-			result, err := finishFeature(context.Background(), root, args[0], intoBranch, featureBranch, keepBranch, dryRun)
+			result, err := finishFeature(context.Background(), root, args[0], intoBranch, featureBranch, keepBranch, dryRun, stack)
 			if err != nil {
 				return err
 			}
@@ -90,12 +97,13 @@ Never pushes and never deletes a remote branch.`,
 	cmd.Flags().StringVar(&featureBranch, "branch", "", "Feature/hotfix branch (default: feature/<slug> or hotfix/<slug>)")
 	cmd.Flags().BoolVar(&keepBranch, "keep-branch", false, "Keep the local feature branch after merging")
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "Show the plan and validate preconditions without changing anything")
+	cmd.Flags().BoolVar(&stack, "stack", false, "Merge into the nearest ancestor feature branch instead of main/master")
 	cmd.Flags().BoolVar(&jsonOutput, "json", false, "Output as JSON")
 
 	return cmd
 }
 
-func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch string, keepBranch, dryRun bool) (FinishResult, error) {
+func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch string, keepBranch, dryRun, stack bool) (FinishResult, error) {
 	root, err := filepath.Abs(root)
 	if err != nil {
 		return FinishResult{}, err
@@ -138,8 +146,15 @@ func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch st
 		return FinishResult{}, fmt.Errorf("current branch is %s; switch to %s before running speckeep finish", current, featureBranch)
 	}
 
+	if stack && intoBranch != "" {
+		return FinishResult{}, fmt.Errorf("use either --stack or --into, not both")
+	}
 	if intoBranch == "" {
-		intoBranch, err = gitutil.DefaultTargetBranch(ctx, root)
+		if stack {
+			intoBranch, err = gitutil.StackParent(ctx, root, featureBranch)
+		} else {
+			intoBranch, err = gitutil.DefaultTargetBranch(ctx, root)
+		}
 		if err != nil {
 			return FinishResult{}, err
 		}
@@ -168,6 +183,10 @@ func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch st
 		FeatureBranch: featureBranch,
 		TargetBranch:  intoBranch,
 		DryRun:        dryRun,
+		Stack:         stack,
+	}
+	if stack {
+		result.StackParent = intoBranch
 	}
 
 	needArchive := state.SpecExists || state.HotfixExists || state.CardExists
@@ -200,12 +219,12 @@ func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch st
 		if !keepBranch {
 			result.PlannedActions = append(result.PlannedActions, "delete local branch "+featureBranch)
 		}
-		result.NextCommand = "/spk-do"
+		result.NextCommand = finishNextCommand(intoBranch)
 		return result, nil
 	}
 
 	if needArchive {
-		archiveResult, err := archiveFeature(root, slug, "completed", "", false, false)
+		archiveResult, err := archiveFeature(root, slug, "completed", "", false, false, true)
 		if err != nil {
 			return result, err
 		}
@@ -243,8 +262,19 @@ func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch st
 		result.BranchDeleted = true
 	}
 
-	result.NextCommand = "/spk-do"
+	result.NextCommand = finishNextCommand(intoBranch)
 	return result, nil
+}
+
+// finishNextCommand suggests the next stack step when the merge target is
+// another feature branch; otherwise it returns the default lane.
+func finishNextCommand(target string) string {
+	for _, prefix := range []string{"feature/", "hotfix/"} {
+		if strings.HasPrefix(target, prefix) {
+			return "speckeep finish " + strings.TrimPrefix(target, prefix) + " . --stack"
+		}
+	}
+	return "/spk-do"
 }
 
 func printFinishResult(cmd *cobra.Command, result FinishResult) {
@@ -255,6 +285,9 @@ func printFinishResult(cmd *cobra.Command, result FinishResult) {
 		"feature_branch: " + result.FeatureBranch,
 		"target_branch: " + result.TargetBranch,
 	})
+	if result.Stack {
+		printPanel(w, "Stack", []string{"stack_parent: " + result.StackParent})
+	}
 	if result.ArchiveDir != "" {
 		printPanel(w, "Archive", []string{"archive_dir: " + stylePath(w, result.ArchiveDir)})
 	}

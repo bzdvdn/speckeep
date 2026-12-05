@@ -66,6 +66,10 @@ func Check(ctx context.Context, root string) (Result, error) {
 
 	var findings []Finding
 
+	if message, level, ok := pinnedBinaryFinding(root); ok {
+		findings = append(findings, Finding{Level: level, Message: message})
+	}
+
 	migrationResult, err := workflow.MigrateProject(ctx, root, false, false)
 	if err != nil {
 		return Result{}, err
@@ -488,6 +492,36 @@ func isManagedArtifact(path, draftspecDir, templatesDir, scriptsDir string) bool
 		}
 	}
 	return false
+}
+
+// pinnedBinaryFinding reports the project-pinned CLI when present. Absence is
+// not a finding: most projects rely on PATH. A v1 binary is a real warning,
+// because it shadows v2 for the generated scripts.
+func pinnedBinaryFinding(root string) (message, level string, ok bool) {
+	pinned := filepath.Join(root, ".speckeep", "bin", "speckeep")
+	if info, err := os.Stat(pinned); err == nil && !info.IsDir() {
+		// Never execute a repository-controlled binary from a health check.
+		return "project-pinned .speckeep/bin/speckeep present (version not executed)", "ok", true
+	}
+	if path, err := exec.LookPath("speckeep"); err == nil {
+		if version, runErr := speckeepVersion(path); runErr == nil && isV1Version(version) {
+			return "global speckeep is 1.x (" + version + ") and shadows v2; pin .speckeep/bin/speckeep", "warning", true
+		}
+	}
+	return "", "", false
+}
+
+func speckeepVersion(path string) (string, error) {
+	out, err := exec.Command(path, "--version").Output()
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(string(out)), nil
+}
+
+func isV1Version(version string) bool {
+	version = strings.ToLower(version)
+	return strings.Contains(version, "v1.") || strings.Contains(version, "version 1.")
 }
 
 func checkPath(findings *[]Finding, path string, expectDir bool) {

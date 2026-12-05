@@ -774,3 +774,46 @@ func TestEmptyTasksWithoutPlanDoesNotReportPlanPhase(t *testing.T) {
 		t.Fatalf("expected ready_for=tasks, got %+v", state)
 	}
 }
+
+func TestStateCountsTaskPhases(t *testing.T) {
+	root := t.TempDir()
+	_, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh"})
+	if err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	specDir := filepath.Join(testSpecsDir(t, root), "demo")
+	if err := os.MkdirAll(specDir, 0o755); err != nil {
+		t.Fatalf("MkdirAll(specDir) returned error: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(specDir, "spec.md"), []byte("# Demo\n"), 0o644); err != nil {
+		t.Fatalf("WriteFile(spec) returned error: %v", err)
+	}
+	tasks := `# Tasks
+
+## Phase Contract
+- contract notes are not a phase
+
+## Phase 1: Foundation
+- [ ] T1.1 one
+
+## Phase 2: Core
+- [ ] T2.1 two
+
+## Фаза 3: Проверка
+- [ ] T3.1 three
+`
+	if err := os.WriteFile(filepath.Join(specDir, "tasks.md"), []byte(tasks), 0o644); err != nil {
+		t.Fatalf("WriteFile(tasks) returned error: %v", err)
+	}
+
+	state, err := State(context.Background(), root, "demo")
+	if err != nil {
+		t.Fatalf("State returned error: %v", err)
+	}
+	if state.TasksTotal != 3 {
+		t.Fatalf("TasksTotal = %d, want 3", state.TasksTotal)
+	}
+	if state.TasksPhases != 3 {
+		t.Fatalf("TasksPhases = %d, want 3 (Phase Contract must not count)", state.TasksPhases)
+	}
+}

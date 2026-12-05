@@ -189,3 +189,50 @@ func TestActionForCommandMapsCloseIntents(t *testing.T) {
 		}
 	}
 }
+
+func TestBaselineSilencesStaleEvidenceUntilTouchedFileChanges(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	writeCardFeature(t, root, "demo", completedCard)
+
+	if _, stderr, err := executeRoot(t, "baseline", "demo", root); err != nil {
+		t.Fatalf("baseline returned error: %v\nstderr: %s", err, stderr)
+	}
+	card, err := os.ReadFile(filepath.Join(root, "specs", "active", "demo", "do.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(card), "Baseline: worktree:") {
+		t.Fatalf("card baseline not recorded:\n%s", card)
+	}
+
+	stdout, _, err := executeRoot(t, "check", "demo", root)
+	if err != nil {
+		t.Fatalf("check returned error: %v", err)
+	}
+	if strings.Contains(stdout, "worktree baseline") {
+		t.Fatalf("fresh baseline must not report stale evidence:\n%s", stdout)
+	}
+
+	if err := os.WriteFile(filepath.Join(root, "demo.go"), []byte("package demo\n\nfunc Demo() string { return \"changed\" }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	stdout, _, err = executeRoot(t, "check", "demo", root)
+	if err != nil {
+		t.Fatalf("check returned error: %v", err)
+	}
+	if !strings.Contains(stdout, "worktree baseline") {
+		t.Fatalf("changed touched file must report stale evidence:\n%s", stdout)
+	}
+
+	if _, stderr, err := executeRoot(t, "baseline", "demo", root); err != nil {
+		t.Fatalf("baseline rerun returned error: %v\nstderr: %s", err, stderr)
+	}
+	stdout, _, err = executeRoot(t, "check", "demo", root)
+	if err != nil {
+		t.Fatalf("check returned error: %v", err)
+	}
+	if strings.Contains(stdout, "worktree baseline") {
+		t.Fatalf("re-baselined card must not report stale evidence:\n%s", stdout)
+	}
+}

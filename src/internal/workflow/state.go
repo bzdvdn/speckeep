@@ -36,6 +36,7 @@ type FeatureState struct {
 	TasksTotal     int    `json:"tasks_total"`
 	TasksCompleted int    `json:"tasks_completed"`
 	TasksOpen      int    `json:"tasks_open"`
+	TasksPhases    int    `json:"tasks_phases"`
 	CardPath       string `json:"card_path,omitempty"`
 	ReadyFor       string `json:"ready_for,omitempty"`
 	Blocked        bool   `json:"blocked"`
@@ -91,21 +92,23 @@ func State(ctx context.Context, root, slug string) (FeatureState, error) {
 	state.VerifyExists = fileExists(verifyPath)
 
 	if state.TasksExists {
-		total, completed, open, err := taskCounts(tasksPath)
+		total, completed, open, phases, err := taskCounts(tasksPath)
 		if err != nil {
 			return FeatureState{}, err
 		}
 		state.TasksTotal = total
 		state.TasksCompleted = completed
 		state.TasksOpen = open
+		state.TasksPhases = phases
 	} else if state.CardExists {
-		total, completed, open, err := taskCounts(cardPath)
+		total, completed, open, phases, err := taskCounts(cardPath)
 		if err != nil {
 			return FeatureState{}, err
 		}
 		state.TasksTotal = total
 		state.TasksCompleted = completed
 		state.TasksOpen = open
+		state.TasksPhases = phases
 	}
 
 	state.Archived = archiveExists(archiveSlugDir)
@@ -292,14 +295,19 @@ func archiveExists(path string) bool {
 	return len(entries) > 0
 }
 
-func taskCounts(path string) (total int, completed int, open int, err error) {
+var phaseHeadingPattern = regexp.MustCompile(`^##\s+(?i:phase|фаза|этап)\s*№?\s*[0-9]+`)
+
+func taskCounts(path string) (total int, completed int, open int, phases int, err error) {
 	content, err := os.ReadFile(path)
 	if err != nil {
-		return 0, 0, 0, fmt.Errorf("read tasks file: %w", err)
+		return 0, 0, 0, 0, fmt.Errorf("read tasks file: %w", err)
 	}
 
 	lines := regexp.MustCompile(`\r?\n`).Split(string(content), -1)
 	for _, line := range lines {
+		if phaseHeadingPattern.MatchString(line) {
+			phases++
+		}
 		match := checkboxPattern.FindStringSubmatch(line)
 		if len(match) == 0 {
 			continue
@@ -313,7 +321,7 @@ func taskCounts(path string) (total int, completed int, open int, err error) {
 		}
 	}
 
-	return total, completed, open, nil
+	return total, completed, open, phases, nil
 }
 
 func existingInspectReportPath(canonicalPath, legacyPath string) (bool, string, bool) {

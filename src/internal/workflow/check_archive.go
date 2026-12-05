@@ -58,7 +58,7 @@ func ValidateArchiveReady(ctx context.Context, cfg config.Config, root, slug, st
 			}
 			result.Merge(cardResult)
 		}
-		_, tasksAbs := resolveTasksDisplayPath(root, cfg.Paths.SpecsDir, slug)
+		tasksDisplay, tasksAbs := resolveTasksDisplayPath(root, cfg.Paths.SpecsDir, slug)
 		state, err := State(ctx, root, slug)
 		if err != nil {
 			return CheckResult{}, err
@@ -87,6 +87,10 @@ func ValidateArchiveReady(ctx context.Context, cfg config.Config, root, slug, st
 				return CheckResult{}, err
 			}
 			result.Merge(proofResult)
+			if tasksContent, readErr := os.ReadFile(tasksAbs); readErr == nil {
+				checkTouchesFilesExist(&result, root, tasksDisplay, string(tasksContent))
+				checkDocsSync(&result, tasksDisplay, string(tasksContent))
+			}
 		}
 	}
 	return result, nil

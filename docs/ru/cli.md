@@ -189,6 +189,8 @@ speckeep archive legacy-feature . --status deferred --reason "pre-1.4 work witho
 
 Проверяет здоровье workspace.
 
+`doctor` сообщает о project-pinned `.speckeep/bin/speckeep`, но не исполняет его (health-check не должен запускать код из репозитория). Отсутствие — не finding; читается только версия **глобального** бинаря, и глобальный 1.x даёт warning, потому что он затеняет v2.
+
 `doctor` выводит:
 
 - `error` для отсутствующих обязательных файлов и невалидных значений config
@@ -254,9 +256,12 @@ speckeep dashboard --archived --json
 
 Компактное состояние фичи: текущая фаза, `ready_for`, флаг blocked, наличие артефактов, счётчики задач и следующая slash-команда. Самый дешёвый способ возобновить сессию: карточка или `tasks.md` показывают, откуда продолжать, а `/spk-do` подхватывает с первой открытой задачи.
 
+`--next` печатает одну JSON-строку для скриптов и агентов: `{"slug","phase","open","next","blocked","blockers"}`. `blockers` содержит сообщения ошибок `check` и branch mismatch; при `blocked` команда выходит с кодом 1, но строку всё равно печатает.
+
 ```bash
 speckeep status export-report
 speckeep status export-report --json
+speckeep status export-report --next --json
 ```
 
 ### `speckeep features [path]`
@@ -292,7 +297,9 @@ speckeep status export-report --json
 
 Показывает готовность одной фичи и точное следующее действие.
 
-Вывод включает наличие артефактов, вердикт inspect и verify, прогресс задач, точную следующую slash-команду и компактную сводку structured checks, если phase-specific readiness checks уже дали категоризированные findings.
+Вывод включает наличие артефактов, вердикт inspect и verify, прогресс задач, точную следующую slash-команду и компактную сводку structured checks, если phase-specific readiness checks уже дали категоризированные findings. Warning `docs_sync_missing` появляется, когда `Touches:` затрагивает entrypoints (`cmd/`, `migrations/`, `deploy/`, `main.py`, `Dockerfile`, `package.json`, ...), но ни `README.md`, ни `REPOSITORY_MAP.md`, ни `docs/` не затронуты.
+
+Для package прогресс показывает фазы (`0/20 done (20 open) · 4 phases`), а при 10+ задачах появляется hint, что число задач не лимит и дробить нужно только по независимому deliverable.
 
 Используй `--all`, чтобы проверить все фичи одной таблицей. Выходит с кодом 1, если хоть одна фича заблокирована.
 Используй `--json` для машинно-читаемого вывода в CI, включая `check_summary` и `check_findings`, когда они доступны.
@@ -323,7 +330,7 @@ speckeep context --project . --json
 
 Формат записи `Proof:` для каждой завершенной задачи (`[x]`) в `tasks.md`:
 
-- `Proof: <kind> <path> [<anchor>]`, где `kind` — одно из `code|test|docs|chore`, `path` — путь относительно корня репозитория, `anchor` — owning-функция/тест/тип (опционален, но рекомендуется).
+- `Proof: <kind> <path> [<anchor>]`, где `kind` — одно из `code|test|docs|chore|command`, `path` — путь относительно корня репозитория, `anchor` — owning-функция/тест/тип (опционален, но рекомендуется). Для гейтов используйте `Proof: command exit=0 <команда>`; токен `exit=` обязателен, файл и anchor для `command` не нужны.
 
 Примеры:
 
@@ -331,7 +338,10 @@ speckeep context --project . --json
 Proof: code src/handlers/export.go ExportHandler
 Proof: test src/tests/export_test.go TestExportFlow
 Proof: docs docs/export.md
+Proof: command exit=0 docker compose run --rm backend pytest
 ```
+
+`Touches:` принимает каталоги и глобы: `backend/app/**`, `src/**/*.go`, `docs/`. `check` предупреждает (`touches_glob_empty`), только если глоб не находит ни одного файла; рекурсивный `**` работает и при маппинге изменённых файлов на задачи.
 
 Команда отчитывается об осиротевших/дублирующихся/отсутствующих записях `Proof:`, об отсутствующих файлах и предупреждает о нерезолвящихся anchor'ах.
 
@@ -493,6 +503,17 @@ speckeep export export-report
 speckeep export export-report my-project --output export-report-bundle.md
 ```
 
+### `speckeep baseline <slug> [path]`
+
+Записывает текущее содержимое путей из `Touches:` карточки (`do.md`) как `Baseline: worktree:<digest>`.
+
+Агент не коммитит, поэтому commit-SHA baseline в do-lane быстро устаревает. Worktree-снимок делает `stale_evidence` честным: `check` предупреждает только если затронутый файл действительно изменился после снимка. После повторного прогона proof запустите `baseline` снова. Commit SHA, `HEAD` или имя ветки в `Baseline:` сохраняют сравнение по коммитам; `baseline_unsupported` появляется только для нерезолвящегося ref.
+
+```bash
+speckeep baseline export-report .
+speckeep baseline export-report . --json
+```
+
 ### `speckeep archive <slug> [path]`
 
 Переносит feature package в `<archive_dir>/<slug>/<YYYY-MM-DD>/` (по умолчанию `specs/archived/`). Archive — способ закрытия по умолчанию: не мерджит, не коммитит и не пушит.
@@ -508,7 +529,8 @@ speckeep export export-report my-project --output export-report-bundle.md
 
 - `--status <status>` — статус архива (по умолчанию `completed`)
 - `--reason "<text>"` — обязателен для non-completed статусов
-- `--compact` — хранить `summary.md` + git-указатель (`snapshot.sha`) вместо копий артефактов
+- `--compact` — хранить `summary.md` + git-указатель (`snapshot.sha`) вместо копий артефактов; требует git-репозиторий и **чистый worktree** (указатель не сохраняет незакоммиченные артефакты)
+- `--committed-only` — записать в `changes.json` только закоммиченную историю (по умолчанию архив учитывает и незакоммиченный worktree)
 - `--copy` — оставить оригиналы на месте (copy-only)
 - `--restore` — восстановить архивную фичу вместо архивации
 - `--json` — машинный вывод
@@ -531,6 +553,7 @@ speckeep archive export-report . --restore
 - `--into <branch>` — target-ветка
 - `--branch <name>` — feature/hotfix-ветка (по умолчанию `feature/<slug>` или `hotfix/<slug>`)
 - `--keep-branch` — не удалять локальную feature-ветку после merge
+- `--stack` — мерджить в ближайшую ветку-предок (стопка фич), а не в `main`/`master`; подсказывает следующую команду `finish` для родителя
 - `--dry-run` — проверить и показать план без изменений
 - `--json` — машинно-читаемый вывод
 
@@ -540,6 +563,7 @@ speckeep archive export-report . --restore
 speckeep finish export-report .
 speckeep finish export-report . --into main
 speckeep finish export-report . --into dev
+speckeep finish export-report . --stack
 speckeep finish export-report . --dry-run
 ```
 

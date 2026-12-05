@@ -1460,3 +1460,45 @@ func TestInitOutputPointsAtCurrentSkills(t *testing.T) {
 		}
 	}
 }
+
+func TestStatusNextEmitsOneJSONLine(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	specDir := ensureSpecDir(t, root, "demo")
+	if err := os.WriteFile(filepath.Join(specDir, "spec.md"), []byte("# Demo\n\n## Goal\nx\n\n## Requirements\n- RQ-001 x\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(specDir, "tasks.md"), []byte("# Tasks\n\n## Phase 1\n- [x] T1.1 done (AC-001). Touches: demo.go\n  Proof: command exit=0 true\n\n## Acceptance Coverage\n- AC-001 -> T1.1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	stdout, stderr, err := executeRoot(t, "status", "demo", root, "--next")
+	if err != nil {
+		t.Fatalf("status --next returned error: %v\nstderr: %s", err, stderr)
+	}
+	line := strings.TrimSpace(stdout)
+	if strings.Count(line, "\n") != 0 {
+		t.Fatalf("status --next must print one line, got:\n%s", stdout)
+	}
+
+	var payload struct {
+		Slug     string   `json:"slug"`
+		Phase    string   `json:"phase"`
+		Open     int      `json:"open"`
+		Next     string   `json:"next"`
+		Blocked  bool     `json:"blocked"`
+		Blockers []string `json:"blockers"`
+	}
+	if err := json.Unmarshal([]byte(line), &payload); err != nil {
+		t.Fatalf("parse %q: %v", line, err)
+	}
+	if payload.Slug != "demo" || payload.Open != 0 {
+		t.Fatalf("unexpected payload: %+v", payload)
+	}
+	if payload.Next == "" || payload.Next == "-" {
+		t.Fatalf("expected a next command, got %+v", payload)
+	}
+	if payload.Blockers == nil {
+		t.Fatalf("blockers must be an empty array, not null: %+v", payload)
+	}
+}

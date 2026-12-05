@@ -359,7 +359,7 @@ func TestTraceRebuildSkipsSnapshotsWithoutPointer(t *testing.T) {
 	}
 }
 
-func TestArchiveWarnsOnDirtyTree(t *testing.T) {
+func TestArchiveIncludesWorktreeChanges(t *testing.T) {
 	root := t.TempDir()
 	setupTraceCLIFeature(t, root, "demo")
 
@@ -371,12 +371,45 @@ func TestArchiveWarnsOnDirtyTree(t *testing.T) {
 	if err != nil {
 		t.Fatalf("archive: %v\n%s", err, stderr)
 	}
-	if !strings.Contains(stdout, "uncommitted changes") {
-		t.Errorf("missing dirty-tree warning:\n%s", stdout)
+	if !strings.Contains(stdout, "worktree changes") {
+		t.Errorf("missing worktree warning:\n%s", stdout)
 	}
 
 	changesPath := findFile(t, root, "changes.json")
 	changes, err := trace.ReadChanges(changesPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !changes.Worktree {
+		t.Error("changes.json worktree flag not set")
+	}
+	found := false
+	for _, file := range changes.Files {
+		if file.Path == "src/other.go" {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("uncommitted modification missing from worktree changes: %+v", changes.Files)
+	}
+}
+
+func TestArchiveCommittedOnlyWarnsOnDirtyTree(t *testing.T) {
+	root := t.TempDir()
+	setupTraceCLIFeature(t, root, "demo")
+
+	if err := os.WriteFile(filepath.Join(root, "src", "other.go"), []byte("package src\n\nfunc Other() {}\n\nfunc Extra() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	stdout, stderr, err := executeRoot(t, "archive", "demo", root, "--status", "completed", "--committed-only")
+	if err != nil {
+		t.Fatalf("archive: %v\n%s", err, stderr)
+	}
+	if !strings.Contains(stdout, "uncommitted changes") {
+		t.Errorf("missing committed-only dirty warning:\n%s", stdout)
+	}
+
+	changes, err := trace.ReadChanges(findFile(t, root, "changes.json"))
 	if err != nil {
 		t.Fatal(err)
 	}

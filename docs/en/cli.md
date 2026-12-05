@@ -189,6 +189,8 @@ speckeep archive legacy-feature . --status deferred --reason "pre-1.4 work witho
 
 Checks workspace health.
 
+`doctor` reports a project-pinned `.speckeep/bin/speckeep` but does not execute it (a health check must not run repository code). Absence is not a finding; only the **global** binary's version is read, and a global 1.x is a warning because it shadows v2.
+
 `doctor` reports:
 
 - `error` for missing required files or invalid config values
@@ -254,9 +256,12 @@ Use `--dry-run` to preview changes and `--json` for structured output.
 
 Compact state for one feature: current phase, `ready_for`, blocked flag, artifact presence, task counts, and the next slash command. This is the cheapest way to resume a session: the card or `tasks.md` tells you where to continue, and `/spk-do` picks up from the first open task.
 
+`--next` prints one JSON line for scripts and agents: `{"slug","phase","open","next","blocked","blockers"}`. `blockers` holds `check` error messages and the branch mismatch; on `blocked` the command exits 1 but still prints the line.
+
 ```bash
 speckeep status export-report
 speckeep status export-report --json
+speckeep status export-report --next --json
 ```
 
 ### `speckeep features [path]`
@@ -292,7 +297,9 @@ Prints one spec file by slug.
 
 Shows feature readiness and the exact next action for one feature.
 
-Output includes artifact presence, inspect and verify verdict, task progress, the exact next slash command, and a compact structured-check summary when phase-specific readiness checks produce categorized findings.
+Output includes artifact presence, inspect and verify verdict, task progress, the exact next slash command, and a compact structured-check summary when phase-specific readiness checks produce categorized findings. A `docs_sync_missing` warning appears when `Touches:` covers entrypoints (`cmd/`, `migrations/`, `deploy/`, `main.py`, `Dockerfile`, `package.json`, ...) but neither `README.md`, `REPOSITORY_MAP.md`, nor `docs/` is touched.
+
+For a package the progress shows phases (`0/20 done (20 open) · 4 phases`), and at 10+ tasks a hint states that the task count is not a limit and splitting is only about independent deliverables.
 
 Use `--all` to check every feature in one table. Exits with code 1 when any feature is blocked.
 Use `--json` for machine-readable output suitable for CI, including `check_summary` and `check_findings` when available.
@@ -322,7 +329,7 @@ speckeep context --project . --json
 Parses `Proof:` entries from `tasks.md` to map completed tasks to implementation evidence. It does not scan source code.
 
 The `Proof:` line directly under each completed `[x]` task follows the format:
-- `Proof: <kind> <path> [<anchor>]`, where `kind` is `code|test|docs|chore`, `path` is a repo-root-relative path, and `anchor` is the owning function/test/type name (optional but recommended).
+- `Proof: <kind> <path> [<anchor>]`, where `kind` is `code|test|docs|chore|command`, `path` is a repo-root-relative path, and `anchor` is the owning function/test/type name (optional but recommended). For gates use `Proof: command exit=0 <command>`; the `exit=` token is mandatory and `command` needs no file or anchor.
 - examples: `Proof: code src/handlers/export.go ExportHandler`, `Proof: test src/tests/export_test.go TestExportFlow`, `Proof: docs docs/export.md`.
 
 This command reports orphaned/duplicate/missing proof, missing files, and warns on missing anchors.
@@ -485,6 +492,17 @@ speckeep export export-report
 speckeep export export-report my-project --output export-report-bundle.md
 ```
 
+### `speckeep baseline <slug> [path]`
+
+Records the current contents of the card's (`do.md`) `Touches:` paths as `Baseline: worktree:<digest>`.
+
+Agents do not commit, so a commit-SHA baseline goes stale in the do-lane. A worktree snapshot makes `stale_evidence` honest: `check` warns only when a touched file really changed since the snapshot. Re-run `baseline` after re-running proof. A commit SHA, `HEAD`, or a branch name in `Baseline:` keeps the commit comparison; only an unresolvable ref produces a `baseline_unsupported` warning.
+
+```bash
+speckeep baseline export-report .
+speckeep baseline export-report . --json
+```
+
 ### `speckeep archive <slug> [path]`
 
 Moves a feature package into `<archive_dir>/<slug>/<YYYY-MM-DD>/` (default `specs/archived/`). Archive is the default close: it does not merge, commit, or push.
@@ -500,7 +518,8 @@ Flags:
 
 - `--status <status>` — archive status (default `completed`)
 - `--reason "<text>"` — required for non-completed statuses
-- `--compact` — store `summary.md` + a git pointer (`snapshot.sha`) instead of copying artifacts
+- `--compact` — store `summary.md` + a git pointer (`snapshot.sha`) instead of copying artifacts; requires a git repository and a **clean worktree** (the pointer cannot capture uncommitted artifacts)
+- `--committed-only` — record only committed history in `changes.json` (archive includes uncommitted worktree changes by default)
 - `--copy` — keep the originals in place (copy-only mode)
 - `--restore` — restore an archived feature instead of archiving
 - `--json` — machine-readable output
@@ -523,6 +542,7 @@ Flags:
 - `--into <branch>` — target branch
 - `--branch <name>` — feature/hotfix branch (default: `feature/<slug>` or `hotfix/<slug>`)
 - `--keep-branch` — keep the local feature branch after merging
+- `--stack` — merge into the nearest ancestor branch (stacked features) instead of `main`/`master`; suggests the parent's next `finish` command
 - `--dry-run` — validate and print the plan without changing anything
 - `--json` — machine-readable output
 
@@ -532,6 +552,7 @@ Never pushes and never deletes a remote branch. Use `speckeep archive` when merg
 speckeep finish export-report .
 speckeep finish export-report . --into main
 speckeep finish export-report . --into dev
+speckeep finish export-report . --stack
 speckeep finish export-report . --dry-run
 ```
 

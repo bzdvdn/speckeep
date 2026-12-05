@@ -62,7 +62,7 @@ reply:    archive
 /spk-do Let a user export the current filtered report view as CSV.
 ```
 
-Агент создаёт `feature/export-report` и пишет `specs/active/export-report/do.md`:
+Агент создаёт `feature/export-report`, пишет `specs/active/export-report/do.md` и после proof фиксирует снимок через `speckeep baseline export-report .`:
 
 ```md
 # Export report as CSV
@@ -70,7 +70,7 @@ reply:    archive
 Status: in-progress
 Mode: card
 Context: REPOSITORY_MAP.md, server/report_export/CONTEXT.md, CONSTITUTION.md
-Baseline: HEAD
+Baseline: worktree:1a2b3c4d
 
 ## Goal
 Let a user export the current filtered report view as CSV.
@@ -101,7 +101,7 @@ Out: XLSX export and scheduled exports.
 
 - у каждого `[x]` есть строка `Proof: <kind> <path> [<anchor>]` прямо под ним; `trace`, `doctor` и `archive` читают только эти строки;
 - `Touches:` — это план; `git diff --name-only` — факт; всё, что не объяснено, — нарушение scope;
-- карточка держится в пределах ~10 задач; дальше эскалируйте в пакет.
+- лимита на число задач и строк нет: дробите по независимому deliverable/контракту, а не по числу задач.
 
 Проверяйте готовность по ходу работы:
 
@@ -148,7 +148,7 @@ $ speckeep archive export-report .
 - `tasks.md` — `Surface Map`, задачи с `Touches:` и `Proof:`, `## Implementation Context`, `## Acceptance Coverage`;
 - только по требованию: `plan.md` (реальные дизайн-выборы, migration/rollout), `data-model.md`, `contracts/api.md`, `research.md`.
 
-Держите пакеты небольшими: `spec.md` ≤ ~80 строк, `tasks.md` ≤ ~150. Если он перерастает одну спеку, остановитесь и разделите на отдельные slug.
+Держите `spec.md` ≤ ~80 строк; в `tasks.md` столько задач, сколько нужно deliverable. Дробите package только по независимому deliverable/контракту, никогда по числу задач или сессий.
 
 Когда артефакты готовы, полоса останавливается на чекпоинте: показывает `spec.md`/`tasks.md` и покрытие AC, затем ждёт явного «да» до написания кода.
 

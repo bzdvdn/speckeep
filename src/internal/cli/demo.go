@@ -1,11 +1,15 @@
 package cli
 
 import (
+	"context"
 	"strings"
 
 	"github.com/spf13/cobra"
 	"speckeep/src/internal/agents"
+	"speckeep/src/internal/config"
+	"speckeep/src/internal/featurepaths"
 	"speckeep/src/internal/project"
+	"speckeep/src/internal/workflow"
 )
 
 func newDemoCmd() *cobra.Command {
@@ -35,6 +39,15 @@ The demo also includes REPOSITORY_MAP.md and a module CONTEXT.md.`,
 			})
 			if err != nil {
 				return err
+			}
+			// The demo repo has no commits, so a commit-SHA baseline would be
+			// unresolvable. Record the worktree snapshot instead.
+			if cfg, cfgErr := config.Load(context.Background(), result.RootAbs); cfgErr == nil {
+				if specsDir, specsErr := cfg.SpecsDir(result.RootAbs); specsErr == nil {
+					if cardPath, ok := featurepaths.ResolveTaskCard(specsDir, result.ExampleSlug); ok {
+						_, _ = workflow.SnapshotCardBaseline(result.RootAbs, cardPath)
+					}
+				}
 			}
 
 			w := cmd.OutOrStdout()

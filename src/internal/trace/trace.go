@@ -2,10 +2,12 @@ package trace
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"speckeep/src/internal/config"
@@ -17,12 +19,14 @@ import (
 //   - [x] T1.1 Implement export (AC-001). Touches: src/internal/export.go
 //     Proof: code src/internal/export.go RunExport
 type Entry struct {
-	Slug   string
-	TaskID string
-	ACID   string
-	Kind   string // code|test|docs|chore
-	File   string
-	Anchor string
+	Slug    string
+	TaskID  string
+	ACID    string
+	Kind    string // code|test|docs|chore|command
+	File    string
+	Anchor  string
+	Command string
+	Exit    int
 }
 
 // LegacyMarker is a leftover @sk-task/@sk-test/@ds-* annotation in source code.
@@ -41,7 +45,7 @@ var (
 	taskLinePattern      = regexp.MustCompile(`^\s*- \[x\]\s+(T[0-9]+\.[0-9]+)\b`)
 	checkboxTokenPattern = regexp.MustCompile(`^\s*- \[([ x])\]`)
 	taskIDPattern        = regexp.MustCompile(`T[0-9]+\.[0-9]+`)
-	proofLinePattern     = regexp.MustCompile(`^\s*Proof:\s*(\S+)\s+(\S+)(?:\s+(\S+))?\s*$`)
+	proofLinePattern     = regexp.MustCompile(`^\s*Proof:\s*(\S+)\s+(.*?)\s*$`)
 	acceptanceIDPattern  = regexp.MustCompile(`AC-[0-9][0-9][0-9]`)
 	legacyMarkerPattern  = regexp.MustCompile(`@(?:ds|sk)-(?:task|test)\b`)
 )
@@ -125,19 +129,13 @@ func parseFile(root, slug, tasksPath string) ([]Entry, error) {
 			continue
 		}
 
-		proof := proofLinePattern.FindStringSubmatch(line)
-		if proof == nil || curTask == "" || !curClosed {
+		entry, ok := parseProofLine(line)
+		if !ok || curTask == "" || !curClosed {
 			continue
 		}
-
-		entry := Entry{
-			Slug:   slug,
-			TaskID: curTask,
-			ACID:   curACID,
-			Kind:   proof[1],
-			File:   proof[2],
-			Anchor: proof[3],
-		}
+		entry.Slug = slug
+		entry.TaskID = curTask
+		entry.ACID = curACID
 		entries = append(entries, entry)
 	}
 
@@ -163,6 +161,9 @@ func ResolveFile(root string, e Entry) string {
 
 // FileExists reports whether the Proof entry file exists.
 func FileExists(root string, e Entry) bool {
+	if strings.EqualFold(e.Kind, "command") {
+		return strings.TrimSpace(e.Command) != ""
+	}
 	path := ResolveFile(root, e)
 	if path == "" {
 		return false
@@ -175,6 +176,17 @@ func FileExists(root string, e Entry) bool {
 // when an anchor is present, that the anchor symbol can be found in it.
 func CheckEntry(root string, e Entry) []EntryProblem {
 	var problems []EntryProblem
+	if strings.EqualFold(e.Kind, "command") {
+		if strings.TrimSpace(e.Command) == "" {
+			problems = append(problems, EntryProblem{Kind: "command-missing", Message: nameEntry(e) + " has an empty command proof"})
+			return problems
+		}
+		if e.Exit != 0 {
+			problems = append(problems, EntryProblem{Kind: "command-failed",
+				Message: fmt.Sprintf("%s records exit=%d for %q — a failing command is not proof", nameEntry(e), e.Exit, e.Command)})
+		}
+		return problems
+	}
 	if !FileExists(root, e) {
 		problems = append(problems, EntryProblem{
 			Kind:    "file-missing",
@@ -198,6 +210,49 @@ func CheckEntry(root string, e Entry) []EntryProblem {
 		})
 	}
 	return problems
+}
+
+// parseProofLine parses one Proof: line.
+//
+// Legacy form: `Proof: <kind> <path> [<anchor>]`.
+// Command form: `Proof: command [exit=N] <command...>`.
+func parseProofLine(line string) (Entry, bool) {
+	proof := proofLinePattern.FindStringSubmatch(line)
+	if len(proof) != 3 {
+		return Entry{}, false
+	}
+	kind := strings.TrimSpace(proof[1])
+	rest := strings.TrimSpace(proof[2])
+	if strings.EqualFold(kind, "command") {
+		// The exit code is mandatory: a gate proof must say which result it
+		// observed, otherwise exit=0 would be an unchecked assumption.
+		if !strings.HasPrefix(rest, "exit=") {
+			return Entry{}, false
+		}
+		head, tail, found := strings.Cut(rest, " ")
+		value := strings.TrimPrefix(head, "exit=")
+		parsed, err := strconv.Atoi(value)
+		if err != nil {
+			return Entry{}, false
+		}
+		if !found {
+			return Entry{}, false
+		}
+		rest = strings.TrimSpace(tail)
+		if rest == "" {
+			return Entry{}, false
+		}
+		return Entry{Kind: "command", Command: rest, Exit: parsed}, true
+	}
+	fields := strings.Fields(rest)
+	if len(fields) == 0 {
+		return Entry{}, false
+	}
+	entry := Entry{Kind: kind, File: fields[0]}
+	if len(fields) > 1 {
+		entry.Anchor = fields[1]
+	}
+	return entry, true
 }
 
 func nameEntry(e Entry) string {

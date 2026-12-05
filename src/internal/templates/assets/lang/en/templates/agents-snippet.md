@@ -15,7 +15,7 @@ Core rules:
 - Scope/load: current slug only; no broad scans or other slugs' artifacts; prefer `Touches:` surfaces. For shapes/examples use `.speckeep/templates/*`, never other slugs.
 - Git safety: never run `git commit`, `git push`, or `git tag`, and never open a PR — the human commits. Only `speckeep finish`, on an explicit local merge/close request, commits.
 - Done: never mark a task done without observable proof (file path, test output, or command result). Every artifact must be reviewable by a peer without extra explanation.
-- Proof: every `[x]` task needs `Proof: <kind> <path> [<anchor>]` (`code|test|docs|chore`) directly under it in `tasks.md` or `do.md`; otherwise it is not done. `trace`, `doctor`, and archive read only these lines.
+- Proof: every `[x]` task needs `Proof: <kind> <path> [<anchor>]` (`code|test|docs|chore`) or `Proof: command exit=0 <cmd>` directly under it in `tasks.md` or `do.md`; otherwise it is not done. `trace`, `doctor`, and archive read only these lines.
 - Trace: after `feature/<slug>`, run `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] trace init <slug>`. `Touches:` is the plan; `trace <slug> --files` shows actual changes (`Unmapped` = drift); `trace --file <path>` finds who changed a file.
 - Token discipline: same phase → continue in-session; do not re-invoke the same skill (full prompt reload). A phase transition loads the next prompt once.
 - End block (single source; prompts reference it): `Slug / Status / Artifacts / Blockers / Ready for`; when blocked use `Return to: /spk-<phase> <slug>`. `Ready for` may carry `(alt: ...)` — the first command wins.

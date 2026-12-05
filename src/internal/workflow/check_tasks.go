@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"speckeep/src/internal/config"
+	"speckeep/src/internal/trace"
 )
 
 func CheckTasksReady(ctx context.Context, cfg config.Config, root, slug string) (CheckResult, error) {
@@ -24,7 +25,7 @@ func CheckTasksReady(ctx context.Context, cfg config.Config, root, slug string) 
 	contractsDisplay, contractsAbs := resolveContractsDisplayPath(root, cfg.Paths.SpecsDir, slug)
 	checkFile(&result, cfg.Project.ConstitutionFile, absFromRoot(root, cfg.Project.ConstitutionFile))
 	checkFile(&result, specDisplay, specAbs)
-	checkOptionalFile(&result, planDisplay, planAbs, "no plan.md — express mode: derive tasks from spec.md only (plan is optional for small changes)")
+	checkOptionalFile(&result, planDisplay, planAbs, "no plan.md — express mode; derive tasks from spec.md and add plan.md only for real design decisions")
 	checkOptionalFile(&result, dataModelDisplay, dataModelAbs, "no data-model.md — optional on-demand: create it only when the feature changes data model/state, otherwise keep the note in plan.md")
 	checkFile(&result, tasksTemplateDisplay, absFromRoot(root, tasksTemplateDisplay))
 	if isDir(contractsAbs) {
@@ -177,8 +178,21 @@ func extractTouchesRefs(tasksContent string) []string {
 }
 
 func checkTouchesFilesExist(result *CheckResult, root, tasksDisplay, tasksContent string) {
+	seen := map[string]bool{}
 	for _, line := range strings.Split(tasksContent, "\n") {
 		for _, value := range parseTouchRefs(line) {
+			if seen[value] {
+				continue
+			}
+			seen[value] = true
+			if trace.HasGlob(value) {
+				matches, err := trace.GlobPaths(root, value)
+				if err != nil || len(matches) == 0 {
+					result.AddStructuredWarn("touches_glob_empty", CategoryTraceability, tasksDisplay,
+						fmt.Sprintf("Touches: glob matches no paths: %s", value), value)
+				}
+				continue
+			}
 			absPath := absFromRoot(root, value)
 			if !fileExists(absPath) && !isDir(absPath) {
 				result.AddStructuredWarn("touches_file_missing", CategoryTraceability, tasksDisplay,

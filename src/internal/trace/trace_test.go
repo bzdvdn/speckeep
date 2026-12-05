@@ -194,3 +194,35 @@ func TestParseAllMissingSpecsDir(t *testing.T) {
 		t.Errorf("entries = %+v, want none", entries)
 	}
 }
+
+func TestParseCommandProof(t *testing.T) {
+	entry, ok := parseProofLine("  Proof: command exit=0 docker compose run --rm backend pytest")
+	if !ok {
+		t.Fatal("expected command proof to parse")
+	}
+	if entry.Kind != "command" || entry.Exit != 0 || entry.Command != "docker compose run --rm backend pytest" {
+		t.Fatalf("unexpected entry: %+v", entry)
+	}
+	root := t.TempDir()
+	if !FileExists(root, entry) {
+		t.Fatal("command proof must not require a file")
+	}
+	if problems := CheckEntry(root, entry); len(problems) != 0 {
+		t.Fatalf("unexpected problems: %+v", problems)
+	}
+
+	failed, ok := parseProofLine("  Proof: command exit=1 make check")
+	if !ok || failed.Exit != 1 || failed.Command != "make check" {
+		t.Fatalf("unexpected failed-command entry: %+v", failed)
+	}
+	if problems := CheckEntry(root, failed); len(problems) == 0 {
+		t.Fatal("a non-zero command exit must be reported as a proof problem")
+	}
+
+	if _, ok := parseProofLine("  Proof: command exit=abc make check"); ok {
+		t.Fatal("an invalid exit code must not parse as a valid command proof")
+	}
+	if _, ok := parseProofLine("  Proof: command make check"); ok {
+		t.Fatal("a command proof must state exit=<code>")
+	}
+}

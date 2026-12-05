@@ -14,6 +14,8 @@
 
 Перед гейтируемой фазой запустите `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>`. У вспомогательных команд readiness-гейта нет.
 
+Карточка: после proof выполните `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] baseline <slug> .` — он запишет `Baseline: worktree:<digest>` по `Touches:`. Если затронутые файлы изменились, повторите proof и baseline.
+
 ## Аудит (опционально, без readiness-гейта)
 
 - `/spk-audit` — один независимый аудит: `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`. Он самодостаточен; legacy phase prompt-файлы не генерируются.
@@ -31,5 +33,7 @@
 
 - `speckeep archive <slug> .` — по умолчанию: только архив артефактов (PR/ручной merge, deferred/abandoned). Для `completed` нужны закрытые задачи, `Proof:` у каждой `[x]` и `verify: pass` при `workflow.verify: required`; non-completed статусы могут архивировать незавершённую работу. Старые `completed`-фичи без `Proof:` должны добавить evidence или архивироваться с non-completed статусом и причиной.
 - `speckeep archive <slug> .` никогда не коммитит — только переносит артефакты, коммитит человек. `speckeep finish <slug> .` — локальное закрытие: archive + commit снимка + merge `--no-ff` в базовую ветку + удаление локальной feature-ветки. Только когда пользователь явно просит merge/close. Если пользователь называет target-ветку, передай `--into <branch>` (например, `--into dev`); она должна существовать локально. Никогда не push и не удаляет remote-ветки.
+
+Для стопки фич (`catalog → knowledge → agent`) закрывайте верхнюю: `speckeep finish <slug> . --stack` мерджит в ближайшую ветку-предок и подсказывает следующий `finish`.
 
 Пользователь может ответить просто `archive` или `finish`; переведи это в соответствующую CLI-команду. `archive` — безопасный дефолт.

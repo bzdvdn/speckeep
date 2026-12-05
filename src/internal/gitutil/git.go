@@ -73,6 +73,18 @@ func IsRepository(ctx context.Context, root string) bool {
 	return err == nil
 }
 
+// ResolveCommit resolves a revision (HEAD, a branch, a short SHA) to a commit.
+func ResolveCommit(ctx context.Context, root, rev string) (string, error) {
+	out, stderr, err := run(ctx, root, "git", "rev-parse", "--verify", "--quiet", strings.TrimSpace(rev)+"^{commit}")
+	if err != nil {
+		if strings.TrimSpace(stderr) != "" {
+			return "", fmt.Errorf("git rev-parse %s: %w: %s", rev, err, strings.TrimSpace(stderr))
+		}
+		return "", fmt.Errorf("git rev-parse %s: %w", rev, err)
+	}
+	return strings.TrimSpace(out), nil
+}
+
 // Head returns the current HEAD commit SHA.
 func Head(ctx context.Context, root string) (string, error) {
 	stdout, _, err := run(ctx, root, "git", "rev-parse", "HEAD")
@@ -311,6 +323,57 @@ func DefaultTargetBranch(ctx context.Context, root string) (string, error) {
 		}
 	}
 	return "", fmt.Errorf("neither main nor master exists; pass --into <branch>")
+}
+
+// LocalBranches returns the short names of local branches.
+func LocalBranches(ctx context.Context, root string) ([]string, error) {
+	out, stderr, err := run(ctx, root, "git", "for-each-ref", "--format=%(refname:short)", "refs/heads")
+	if err != nil {
+		if strings.TrimSpace(stderr) != "" {
+			return nil, fmt.Errorf("git for-each-ref: %w: %s", err, strings.TrimSpace(stderr))
+		}
+		return nil, fmt.Errorf("git for-each-ref: %w", err)
+	}
+	var branches []string
+	for _, line := range strings.Split(out, "\n") {
+		line = strings.TrimSpace(line)
+		if line != "" {
+			branches = append(branches, line)
+		}
+	}
+	return branches, nil
+}
+
+// StackParent returns the nearest local branch that is an ancestor of branch,
+// which is the base of a stacked feature. It falls back to main/master when no
+// other feature branch is closer.
+func StackParent(ctx context.Context, root, branch string) (string, error) {
+	branches, err := LocalBranches(ctx, root)
+	if err != nil {
+		return "", err
+	}
+	best := ""
+	bestDistance := 0
+	for _, candidate := range branches {
+		if candidate == branch {
+			continue
+		}
+		if !IsAncestor(ctx, root, candidate, branch) {
+			continue
+		}
+		distance, err := CommitsAhead(ctx, root, candidate, branch)
+		if err != nil || distance == 0 {
+			continue
+		}
+		if best == "" || distance < bestDistance {
+			best = candidate
+			bestDistance = distance
+		}
+	}
+	if best == "" {
+		return "", fmt.Errorf("no ancestor branch found for %s; pass --into <branch>", branch)
+	}
+	return best, nil
 }
 
 // CommitsAhead returns the number of commits reachable from branch but not from

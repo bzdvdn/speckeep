@@ -15,6 +15,17 @@ if (-not [string]::IsNullOrWhiteSpace($SpeckeepBin)) {
   exit 1
 }
 
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$RootDir = Split-Path -Parent (Split-Path -Parent $ScriptDir)
+$ProjectBin = Join-Path $RootDir ".speckeep/bin/speckeep.exe"
+if (-not (Test-Path -LiteralPath $ProjectBin -PathType Leaf)) {
+  $ProjectBin = Join-Path $RootDir ".speckeep/bin/speckeep"
+}
+if (Test-Path -LiteralPath $ProjectBin -PathType Leaf) {
+  & $ProjectBin @args
+  exit $LASTEXITCODE
+}
+
 $defaultCommand = Get-Command -Name "speckeep" -ErrorAction SilentlyContinue
 if ($null -ne $defaultCommand) {
   & speckeep @args

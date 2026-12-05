@@ -57,6 +57,7 @@ func CheckVerifyReady(ctx context.Context, cfg config.Config, root, slug string)
 		result.Merge(proofResult)
 		if tasksContent, readErr := os.ReadFile(tasksAbs); readErr == nil {
 			checkTouchesFilesExist(&result, root, tasksDisplay, string(tasksContent))
+			checkDocsSync(&result, tasksDisplay, string(tasksContent))
 		}
 	}
 	planDisplay, planAbs := resolvePlanDisplayPath(root, cfg.Paths.SpecsDir, slug)
@@ -169,7 +170,7 @@ func computeTaskState(tasksPath string) (TaskStateSummary, error) {
 		return TaskStateSummary{}, fmt.Errorf("read tasks file: %w", err)
 	}
 	text := string(content)
-	total, completed, open, err := taskCounts(tasksPath)
+	total, completed, open, _, err := taskCounts(tasksPath)
 	if err != nil {
 		return TaskStateSummary{}, err
 	}

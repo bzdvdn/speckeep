@@ -138,7 +138,7 @@ Turns the plan (when present) or the spec into executable tasks. `tasks.md` live
 
 SpecKeep uses **Lazy Decomposition** to keep context narrow:
 
-- **Phase `tasks`**: Produces a high-level map (5-10 tasks) tied to functional boundaries. Micro-tasks (1-5 lines of code) are discouraged at this stage to save tokens.
+- **Phase `tasks`**: Produces a phase-based map tied to functional boundaries. The task count is not capped: a package uses as many tasks as the deliverable needs; micro-tasks (1-5 lines of code) are still discouraged. One artifact may take several passes — a session is not a deliverable.
 - **Phase `implement`**: The agent can perform **In-place Decomposition** by adding indented sub-tasks (e.g., `T1.1.1`) to the active task only.
 
 Tasks should be grouped by phase and use phase-scoped task IDs such as `T1.1`, `T1.2`, and `T2.1`.

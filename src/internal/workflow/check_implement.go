@@ -25,7 +25,7 @@ func CheckImplementReady(ctx context.Context, cfg config.Config, root, slug stri
 	contractsDisplay, contractsAbs := resolveContractsDisplayPath(root, cfg.Paths.SpecsDir, slug)
 	checkFile(&result, cfg.Project.ConstitutionFile, absFromRoot(root, cfg.Project.ConstitutionFile))
 	checkFile(&result, specDisplay, specAbs)
-	checkOptionalFile(&result, planDisplay, planAbs, "no plan.md — express mode: tiny/low-risk feature closed from spec.md + tasks.md")
+	checkOptionalFile(&result, planDisplay, planAbs, "no plan.md — express mode; add plan.md only for real design decisions")
 	checkFile(&result, tasksDisplay, tasksAbs)
 	checkOptionalFile(&result, dataModelDisplay, dataModelAbs, "no data-model.md — optional on-demand: needed only when the feature changes data model/state")
 	if isDir(contractsAbs) {

@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **`speckeep status --next`**: one compact JSON line (`slug`, `phase`, `open`, `next`, `blocked`, `blockers`) for scripts and agents; blockers come from the same check pipeline as `speckeep check`.
+- **Docs-sync warning**: `check`/`verify`/`archive` warn `docs_sync_missing` when `Touches:` covers run/wiring entrypoints (`cmd/`, `migrations/`, `deploy/`, `main.py`, `Dockerfile`, `package.json`, ...) but no `README.md`, `REPOSITORY_MAP.md`, `CONTEXT.md`, or `docs/` (any case, including `Docs/`); broad source roots like `src/app/` do not trigger it.
+- **`speckeep baseline`**: records `Baseline: worktree:<digest>` over a card's `Touches:` (files, directories, globs). In the no-commit do-lane `check` then reports `stale_evidence` only when a touched file really changed; a commit SHA, `HEAD`, or a branch name still compares via git, and only an unresolvable ref warns `baseline_unsupported`.
+- **`speckeep finish --stack`**: merges a stacked feature into the nearest ancestor branch (found by commit distance) instead of `main`/`master`, and suggests the parent's next `finish --stack` command.
+- **`Touches:` globs**: `Touches:` accepts `backend/app/**`, `src/**/*.go`, and directories; recursive `**` matches across levels, `check` warns `touches_glob_empty` only when a glob resolves to nothing, and changed files still map back to tasks.
 - **`/spk-do` one-pass lane**: the new default entry for an ordinary task. It writes one `specs/active/<slug>/do.md` (Goal, acceptance criteria, tasks, proof, coverage) and closes through `speckeep check`/`archive` without `spec.md`, `plan.md`, or `tasks.md`. Full packages remain available as an escalation for multi-module, contract/data/security, cross-service, or unclear work. `task.md` is kept as a legacy read fallback.
 - **Card-aware CLI**: `check`, `trace`, `archive`, `status`, `export`, `context`, and `list-specs` now understand `do.md`; `speckeep check` validates the card structure, AC coverage, `Touches:`, `Proof:`, and branch policy.
 - **`check-ready do`**: readiness gate checks the constitution, `templates/do.md`, `templates/prompts/do.md`, optional `REPOSITORY_MAP.md`, and the `feature/<slug>` branch.
@@ -29,12 +34,21 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **No count-based decomposition limits**: the card's >10-task, >120-line, and >8-path warnings are gone (a `Touches:` path outside `Scope In:` is now a consistency warning); split only for an independent deliverable/contract, different owners, risk isolation, or an unreviewable diff. A card or package may take several passes — a session is not a deliverable, and prompts say to resume from the first open task.
+- **`archive --compact` requires a clean worktree**: the git-pointer mode now refuses uncommitted artifacts up front with an explanation instead of failing after writing the snapshot.
+- **Package progress shows phases**: `check` renders `tasks: 0/20 done (20 open) · 4 phases` and adds a hint at 10+ tasks that the task count is not a limit and splitting is only about independent deliverables.
+- **Archive records worktree changes**: `speckeep archive` now writes `changes.json` from the worktree by default (uncommitted changes included, `worktree: true`); `--committed-only` restores the old committed-history behavior. `finish` keeps the committed-only path because it requires a clean tree.
+- **`Proof: command`**: completed tasks may prove a gate with `Proof: command exit=0 <command>`; `exit=` is mandatory and a non-zero or unparsable value is a proof problem. No file or anchor is required; `trace` and `verify` accept it.
+- **Project-pinned binary**: generated `run-speckeep` scripts prefer `.speckeep/bin/speckeep` over PATH. `doctor` reports the pin without executing it and warns only when the **global** binary is 1.x and would shadow v2.
+- **Packages scale by phases, not task count**: package prompts and docs state that `tasks.md` has no cap and a package is split only for an independent deliverable/contract; the card's >10-task trigger is removed too. A workflow test covers a 20-task package.
 - **The agent never commits on its own**: `git commit`, `git push`, `git tag`, and PRs are forbidden outside an explicit request; `archive` never commits, and `speckeep finish` is the only command that commits, only on an explicit local merge/close request. The rule is in the always-on block, `rules.md`, and the `do`/`package` gate steps; tests guard it.
 - **Definition of Ready now blocks a completed close**: an empty Goal, a missing Scope, or a Scope without `Out:` are errors, so `archive completed` cannot land an unready card; `check` reports blocked. Parking with a non-completed status still bypasses card checks.
 - **Footprint budgets redesigned**: per-prompt ceilings (EN/RU), a rules.md ceiling, an always-on cap (managed block + summary), and a demo-summary format test (≤120 words, MUST/MUST NOT/Checks). `release-check` prints `context --project` for visibility.
 
 ### Fixed
 
+- **Review pass on the new surface**: `Proof: command` now requires `exit=` and rejects non-zero; `Docs/`/`documentation` count as documentation and broad source roots (`app/`, `server/`, `scripts/`) no longer trigger `docs_sync_missing`; the demo records a worktree baseline; `finish` rejects `--stack` with `--into`; `check` says an archived feature is already archived; `baseline` skips vendor/node_modules and caps the tree at 2000 files.
+- **Express-mode wording**: `check` no longer calls a package without `plan.md` "tiny/low-risk"; it now says the plan is optional and only needed for real design decisions.
 - **Review pass on the 2.0 surface**: `overview` now shows the real workspace layout (card, `rules.md`, `agents-core.md`) and the FAQ footprint numbers match the split; DoR warnings are no longer duplicated; `context --project` labels a hand-written `AGENTS.md` honestly and uses the same rough-token scale as the feature view; `doctor` points at `speckeep refresh .` for missing managed files; `guard` says "no active features" instead of "all 0 features".
 - **Blocked checks no longer advertise a close**: a failing gate keeps lane steps (`/spk-do`, `/spk-package`, a branch switch) but drops `archive`/`finish` and the `reply:` hint; the close hint line is suppressed too.
 - **`guard` ignores archived features**: after a successful archive the CI gate returned exit 1 forever; archived features are now treated as closed.

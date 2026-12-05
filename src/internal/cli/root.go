@@ -39,8 +39,9 @@ CLI commands:
   speckeep dashboard .                   — visual dashboard
   speckeep status <slug> . [--json]      — compact state packet
   speckeep context <slug> .              — per-artifact context budget
+  speckeep baseline <slug> .             — snapshot card Touches as the proof baseline
   speckeep archive <slug> . [--compact]  — archive a closeable feature
-  speckeep finish <slug> .               — archive + merge --no-ff + delete local branch
+  speckeep finish <slug> . [--stack]     — archive + merge --no-ff + delete local branch
   speckeep trace <slug> . --files        — changed files mapped to tasks
   speckeep trace --file <path> .         — which feature changed a file
   speckeep feature <slug> .              — detailed view for one feature
@@ -91,6 +92,7 @@ Documentation:
 	cmd.AddCommand(newSchemaCmd())
 	cmd.AddCommand(newRiskCmd())
 	cmd.AddCommand(newInternalCmd())
+	cmd.AddCommand(newBaselineCmd())
 	cmd.AddCommand(newArchiveCmd())
 	cmd.AddCommand(newFinishCmd())
 	cmd.AddCommand(newListArchiveCmd())

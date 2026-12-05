@@ -381,11 +381,23 @@ func printCheck(cmd *cobra.Command, state workflow.FeatureState, result checkRes
 		fmt.Fprintln(w)
 		fmt.Fprintln(w, "hint:     plan.md is optional — /spk-package continues from spec.md; use plan only for design-heavy work")
 	}
-	if !result.Blocked && state.TasksExists && state.TasksTotal > 0 && state.TasksOpen == 0 {
+	if state.SpecExists && state.TasksExists && state.TasksTotal > 10 {
+		phaseNote := ""
+		if state.TasksPhases > 1 {
+			phaseNote = fmt.Sprintf(" in %d phases", state.TasksPhases)
+		}
+		fmt.Fprintln(w)
+		fmt.Fprintf(w, "hint:     %d tasks%s — normal package size; split only by independent deliverable\n", state.TasksTotal, phaseNote)
+	}
+	if state.Archived {
+		fmt.Fprintln(w)
+		fmt.Fprintln(w, "hint:     feature is already archived — nothing to do")
+	}
+	if !state.Archived && !result.Blocked && state.TasksExists && state.TasksTotal > 0 && state.TasksOpen == 0 {
 		fmt.Fprintln(w)
 		fmt.Fprintln(w, "hint:     feature looks closeable — run `/spk-audit loop` (fast loop) or `speckeep guard .` (CI gate)")
 	}
-	if !result.Blocked && state.CardExists && !state.SpecExists && state.TasksTotal > 0 && state.TasksOpen == 0 {
+	if !state.Archived && !result.Blocked && state.CardExists && !state.SpecExists && state.TasksTotal > 0 && state.TasksOpen == 0 {
 		fmt.Fprintln(w)
 		fmt.Fprintln(w, "hint:     card looks closeable — run `speckeep archive "+state.Slug+" .`")
 	}
@@ -435,6 +447,9 @@ func taskDetail(state workflow.FeatureState) string {
 	tasksDetail := fmt.Sprintf("%d/%d done", state.TasksCompleted, state.TasksTotal)
 	if state.TasksOpen > 0 {
 		tasksDetail += fmt.Sprintf("  (%d open)", state.TasksOpen)
+	}
+	if state.TasksPhases > 1 {
+		tasksDetail += fmt.Sprintf(" · %d phases", state.TasksPhases)
 	}
 	return tasksDetail
 }
@@ -545,7 +560,7 @@ func phaseCheckResult(ctx context.Context, cfg config.Config, root string, state
 		if state.CardExists && !state.SpecExists {
 			return workflow.CheckCardReady(ctx, cfg, root, state.Slug, true)
 		}
-		return workflow.CheckResult{}, nil
+		return workflow.ValidateArchiveReady(ctx, cfg, root, state.Slug, "completed", "")
 	default:
 		return workflow.CheckResult{}, nil
 	}

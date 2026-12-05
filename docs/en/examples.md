@@ -62,7 +62,7 @@ Request:
 /spk-do Let a user export the current filtered report view as CSV.
 ```
 
-The agent creates `feature/export-report` and writes `specs/active/export-report/do.md`:
+The agent creates `feature/export-report`, writes `specs/active/export-report/do.md`, and snapshots proof with `speckeep baseline export-report .`:
 
 ```md
 # Export report as CSV
@@ -70,7 +70,7 @@ The agent creates `feature/export-report` and writes `specs/active/export-report
 Status: in-progress
 Mode: card
 Context: REPOSITORY_MAP.md, server/report_export/CONTEXT.md, CONSTITUTION.md
-Baseline: HEAD
+Baseline: worktree:1a2b3c4d
 
 ## Goal
 Let a user export the current filtered report view as CSV.
@@ -101,7 +101,7 @@ Rules that matter in that file:
 
 - every `[x]` has a `Proof: <kind> <path> [<anchor>]` line right under it; `trace`, `doctor`, and `archive` read only these lines;
 - `Touches:` is the plan; `git diff --name-only` is the fact — anything unexplained is a scope violation;
-- the card stays under ~10 tasks; beyond that, escalate to a package.
+- there is no task or line cap: split for an independent deliverable/contract, not for task count.
 
 Check readiness while working:
 
@@ -148,7 +148,7 @@ The lane writes:
 - `tasks.md` — `Surface Map`, tasks with `Touches:` and `Proof:`, `## Implementation Context`, `## Acceptance Coverage`;
 - on demand only: `plan.md` (real design choices, migration/rollout), `data-model.md`, `contracts/api.md`, `research.md`.
 
-Keep packages small: `spec.md` ≤ ~80 lines, `tasks.md` ≤ ~150. If it grows past one spec, stop and split into separate slugs.
+Keep `spec.md` ≤ ~80 lines; `tasks.md` holds as many tasks as the deliverable needs. Split a package only for an independent deliverable/contract, never for task or session count.
 
 When the artifacts are ready the lane stops at a checkpoint: it reports `spec.md`/`tasks.md` and the AC coverage, then waits for an explicit yes before writing code.
 

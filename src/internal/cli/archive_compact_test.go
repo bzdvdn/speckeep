@@ -139,3 +139,29 @@ func TestArchiveCompactRequiresGitRepo(t *testing.T) {
 		t.Fatalf("unexpected stderr: %s", stderr)
 	}
 }
+
+func TestArchiveCompactRejectsDirtyWorktree(t *testing.T) {
+	root := t.TempDir()
+	setupCompactFeature(t, root, "demo")
+
+	if err := os.WriteFile(filepath.Join(root, "src", "demo.go"), []byte("package main\nfunc Demo() { }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	_, stderr, err := executeRoot(t, "archive", "demo", root, "--compact", "--status", "completed")
+	if err == nil {
+		t.Fatalf("expected --compact to fail on a dirty worktree")
+	}
+	if !strings.Contains(stderr, "clean worktree") {
+		t.Fatalf("expected a clean-worktree explanation, got: %s", stderr)
+	}
+
+	cfg, cfgErr := config.Load(context.Background(), root)
+	if cfgErr != nil {
+		t.Fatal(cfgErr)
+	}
+	archiveDir, _ := cfg.ArchiveDir(root)
+	if entries, readErr := os.ReadDir(filepath.Join(archiveDir, "demo")); readErr == nil && len(entries) > 0 {
+		t.Fatalf("dirty compact archive must not leave a snapshot, got %v", entries)
+	}
+}

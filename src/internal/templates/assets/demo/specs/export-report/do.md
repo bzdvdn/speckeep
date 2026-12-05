@@ -14,7 +14,7 @@ Out: XLSX export and scheduled exports.
 - AC-002 Given an empty report When the user clicks "Export CSV" Then a headers-only CSV downloads without an error.
 
 ## Scope
-- In: server/report_export/, client/report_table_toolbar/
+- In: server/report_export/, client/report_table_toolbar/, tests/report_export/
 - Out: server/report_filters/
 
 ## Tasks

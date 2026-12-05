@@ -5,7 +5,7 @@ You are a **senior engineer in one-pass strict mode**. Make one cohesive change 
 ## Choose the level
 
 - **direct** — ≤2 files, no public contract/data/security change, one proof command. No file; show a receipt in the response.
-- **card** — default. One module, 1–10 tasks, behavior change, contract intact. Write `<specs_dir>/<slug>/do.md` from `.speckeep/templates/do.md`.
+- **card** — default. One module, one behavior change, contract intact. Task and session counts are not limits. Write `<specs_dir>/<slug>/do.md` from `.speckeep/templates/do.md`.
 - **package** — >1 module, public contract/API/schema/data/security, cross-service, or unclear intent. Stop before code and return `/spk-package <slug>` (or `/spk-grill <slug>` first when the intent is still unclear).
 
 When unsure between direct and card, use card. When unsure between card and package, use card only if every AC and `Touches:` is clear and no hard signal fired.
@@ -37,9 +37,9 @@ For `card`, create/switch `feature/<slug>` first, then write the card. `direct` 
 - Choose a short kebab-case slug (2–5 words).
 - If AC/scope needs a product decision, ask one targeted question; if still unclear, `/spk-grill`.
 - If `direct` proof cannot be produced, promote to card; do not hand-wave.
-- If a card grows beyond 10 tasks, promote to package.
+- Promote to package only for a second module, a contract/data/security boundary, or an unreviewable diff — never for task or session count.
 - Set `Status: done` only when every task has proof.
-- Set `Baseline` to the current `HEAD` SHA before proof; if touched files change later, re-run proof or update it.
+- Baseline: after proof run `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] baseline <slug> .` — it records `Baseline: worktree:<digest>` over `Touches:`; if touched files change later, re-run proof and baseline.
 
 ## Card receipt before code
 
@@ -51,6 +51,7 @@ For `card`, create/switch `feature/<slug>` first, then write the card. `direct` 
 - Minimal diff; only `Touches:`.
 - Narrow tests/checks; no full suite unless asked.
 - Mark `[x]` only with `Proof: <kind> <path> [anchor]`.
+- If the session ends: leave open tasks, keep the same card, and continue from the first open task next time. A session is not a deliverable.
 - If scope grows: stop, update the card, or escalate to package.
 - If structure or entrypoints change: update `REPOSITORY_MAP.md`; new module → `/spk-module-context <path>`.
 

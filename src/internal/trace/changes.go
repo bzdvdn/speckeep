@@ -19,6 +19,18 @@ const changeSetVersion = 1
 
 var defaultIgnorePrefixes = []string{"vendor/", "node_modules/", "dist/"}
 
+// IsIgnoredPath reports whether a repo-relative path matches the default
+// change-attribution ignores (vendor, node_modules, dist).
+func IsIgnoredPath(rel string) bool {
+	rel = strings.TrimPrefix(rel, "./")
+	for _, prefix := range defaultIgnorePrefixes {
+		if strings.HasPrefix(rel, prefix) || rel == strings.TrimSuffix(prefix, "/") {
+			return true
+		}
+	}
+	return false
+}
+
 // ChangedFile is one file attributed to a feature.
 type ChangedFile struct {
 	Path      string   `json:"path"`

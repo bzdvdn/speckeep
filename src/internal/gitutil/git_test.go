@@ -417,3 +417,58 @@ func TestFileAtMissingPathReturnsError(t *testing.T) {
 		t.Fatal("expected error for missing path")
 	}
 }
+
+func TestStackParentPicksNearestAncestor(t *testing.T) {
+	skipIfNoGit(t)
+	dir := t.TempDir()
+	initRepo(t, dir)
+	seedCommit(t, dir)
+
+	commitFile := func(name string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(name+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		for _, args := range [][]string{
+			{"add", name},
+			{"commit", "-m", "add " + name},
+		} {
+			cmd := exec.Command("git", args...)
+			cmd.Dir = dir
+			if out, err := cmd.CombinedOutput(); err != nil {
+				t.Fatalf("git %v: %v\n%s", args, err, out)
+			}
+		}
+	}
+
+	checkout := func(branch string) {
+		t.Helper()
+		cmd := exec.Command("git", "checkout", "-b", branch)
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("checkout %s: %v\n%s", branch, err, out)
+		}
+	}
+
+	checkout("feature/catalog")
+	commitFile("catalog.txt")
+	checkout("feature/knowledge")
+	commitFile("knowledge.txt")
+	checkout("feature/agent")
+	commitFile("agent.txt")
+
+	cases := map[string]string{
+		"feature/agent":     "feature/knowledge",
+		"feature/knowledge": "feature/catalog",
+		"feature/catalog":   "main",
+	}
+	for branch, want := range cases {
+		got, err := StackParent(context.Background(), dir, branch)
+		if err != nil {
+			t.Fatalf("StackParent(%s): %v", branch, err)
+		}
+		if got != want {
+			t.Errorf("StackParent(%s) = %s, want %s", branch, got, want)
+		}
+	}
+}

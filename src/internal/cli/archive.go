@@ -32,12 +32,13 @@ type ArchiveResult struct {
 
 func newArchiveCmd() *cobra.Command {
 	var (
-		status     string
-		reason     string
-		copyMode   bool
-		compact    bool
-		restore    bool
-		jsonOutput bool
+		status        string
+		reason        string
+		copyMode      bool
+		compact       bool
+		restore       bool
+		committedOnly bool
+		jsonOutput    bool
 	)
 
 	cmd := &cobra.Command{
@@ -54,7 +55,7 @@ Compact mode (--compact):
   - Stores only summary.md + snapshot.sha (git branch + commit pointer)
   - Keeps the archive lean: the full history already lives in git
   - Restore re-creates artifacts from git with 'git show'
-  - Requires a git repository
+  - Requires a git repository and a clean worktree
 
 Restore mode (--restore):
   - Restores the latest archive snapshot back to the active specs directory
@@ -80,7 +81,7 @@ Restore mode (--restore):
 				return outputArchiveResult(cmd, result, jsonOutput)
 			}
 
-			result, err := archiveFeature(root, slug, status, reason, copyMode, compact)
+			result, err := archiveFeature(root, slug, status, reason, copyMode, compact, committedOnly)
 			if err != nil {
 				return err
 			}
@@ -92,13 +93,14 @@ Restore mode (--restore):
 	cmd.Flags().StringVar(&reason, "reason", "", "Reason for archiving")
 	cmd.Flags().BoolVar(&copyMode, "copy", false, "Keep originals after archiving (copy-only mode)")
 	cmd.Flags().BoolVar(&compact, "compact", false, "Store summary.md + git pointer only (requires a git repo)")
+	cmd.Flags().BoolVar(&committedOnly, "committed-only", false, "changes.json from committed history only (default includes worktree changes)")
 	cmd.Flags().BoolVar(&restore, "restore", false, "Restore from archive instead of archiving")
 	cmd.Flags().BoolVar(&jsonOutput, "json", false, "Output as JSON")
 
 	return cmd
 }
 
-func archiveFeature(root, slug, status, reason string, copyMode, compact bool) (ArchiveResult, error) {
+func archiveFeature(root, slug, status, reason string, copyMode, compact, committedOnly bool) (ArchiveResult, error) {
 	root, err := filepath.Abs(root)
 	if err != nil {
 		return ArchiveResult{}, err
@@ -211,6 +213,19 @@ func archiveFeature(root, slug, status, reason string, copyMode, compact bool) (
 				}
 			}
 			return result, fmt.Errorf("archive blocked by evidence gaps: %s", strings.Join(gaps, "; "))
+		}
+	}
+
+	if compact {
+		if !gitutil.IsRepository(context.Background(), root) {
+			return result, fmt.Errorf("--compact requires a git repository (full history is the archive)")
+		}
+		clean, cleanErr := gitutil.WorktreeClean(context.Background(), root)
+		if cleanErr != nil {
+			return result, fmt.Errorf("check worktree for --compact: %w", cleanErr)
+		}
+		if !clean {
+			return result, fmt.Errorf("--compact requires a clean worktree: it stores a git pointer, not artifact copies, so uncommitted artifacts would be lost. Commit the feature files first, or archive without --compact")
 		}
 	}
 
@@ -352,7 +367,12 @@ func archiveFeature(root, slug, status, reason string, copyMode, compact bool) (
 	}
 
 	// Record the actual footprint of the feature for durable traceability.
-	changes, err := trace.BuildChangesCommitted(context.Background(), root, slug)
+	var changes trace.ChangeSet
+	if committedOnly {
+		changes, err = trace.BuildChangesCommitted(context.Background(), root, slug)
+	} else {
+		changes, err = trace.BuildChanges(context.Background(), root, slug)
+	}
 	if err != nil {
 		os.RemoveAll(slugArchiveDir)
 		return result, fmt.Errorf("build changes: %w", err)
@@ -362,8 +382,10 @@ func archiveFeature(root, slug, status, reason string, copyMode, compact bool) (
 		return result, fmt.Errorf("write changes: %w", err)
 	}
 	result.Files = append(result.Files, "changes.json")
-	if changes.Dirty {
-		result.Warning = "working tree had uncommitted changes; changes.json records committed history only"
+	if changes.Worktree {
+		result.Warning = "changes.json includes uncommitted worktree changes"
+	} else if changes.Dirty {
+		result.Warning = "working tree had uncommitted changes; changes.json records committed history only (use --committed-only to silence)"
 	}
 
 	// Generate summary.md

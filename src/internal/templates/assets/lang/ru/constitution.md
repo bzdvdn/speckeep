@@ -72,7 +72,7 @@
 
 - Задача считается завершенной только при observable proof: измененные файлы, вывод целевых тестов или результат команды.
 - Доказательство для завершенных задач фиксируется в `tasks.md` строкой `Proof:` непосредственно под отмеченной задачей:
-  - формат: `Proof: <kind> <path> [<anchor>]`, где `kind` — `code|test|docs|chore`, `path` — путь от корня репозитория, `anchor` — имя owning function/test/type (опционально, но рекомендуется).
+  - формат: `Proof: <kind> <path> [<anchor>]`, где `kind` — `code|test|docs|chore|command`, `path` — путь от корня репозитория, `anchor` — имя owning function/test/type (опционально, но рекомендуется).
   - примеры:
     - `Proof: code src/handlers/export.go ExportHandler`
     - `Proof: test src/tests/export_test.go TestExportFlow`

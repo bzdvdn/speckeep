@@ -317,3 +317,82 @@ func TestFinishMergesIntoNamedBranch(t *testing.T) {
 		t.Fatalf("expected feature/demo to be deleted")
 	}
 }
+
+func addStackedFeature(t *testing.T, root, slug string) {
+	t.Helper()
+	specDir := ensureSpecDir(t, root, slug)
+	specContent := "# " + slug + "\n\n## Goal\nx\n\n## Requirements\n- RQ-001 x\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
+	if err := os.WriteFile(filepath.Join(specDir, "spec.md"), []byte(specContent), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	tasksContent := "# Tasks\n\n## Phase 1\n- [x] T1.1 implement " + slug + "\n  Proof: code src/" + slug + ".go Demo\n\n## Acceptance Coverage\n- AC-001 -> T1.1\n"
+	if err := os.WriteFile(filepath.Join(specDir, "tasks.md"), []byte(tasksContent), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "src"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "src", slug+".go"), []byte("package main\n\nfunc Demo() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := gitutil.CommitAll(context.Background(), root, "feature: "+slug); err != nil {
+		t.Fatalf("feature commit: %v", err)
+	}
+}
+
+func TestFinishStackMergesIntoNearestParent(t *testing.T) {
+	root := t.TempDir()
+	if _, _, err := executeRoot(t, "init", root, "--lang", "en", "--shell", "sh"); err != nil {
+		t.Fatalf("init returned error: %v", err)
+	}
+	if err := runGit(root, "config", "user.email", "test@example.com"); err != nil {
+		t.Fatal(err)
+	}
+	if err := runGit(root, "config", "user.name", "Test"); err != nil {
+		t.Fatal(err)
+	}
+	if err := gitutil.CommitAll(context.Background(), root, "init"); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, step := range []struct{ branch, slug string }{
+		{"feature/catalog", "catalog"},
+		{"feature/knowledge", "knowledge"},
+		{"feature/agent", "agent"},
+	} {
+		if err := runGit(root, "checkout", "-b", step.branch); err != nil {
+			t.Fatalf("checkout %s: %v", step.branch, err)
+		}
+		addStackedFeature(t, root, step.slug)
+	}
+
+	stdout, stderr, err := executeRoot(t, "finish", "agent", root, "--stack", "--json")
+	if err != nil {
+		t.Fatalf("finish --stack returned error: %v\nstderr: %s", err, stderr)
+	}
+	var result FinishResult
+	if err := json.Unmarshal([]byte(stdout), &result); err != nil {
+		t.Fatalf("unmarshal: %v\n%s", err, stdout)
+	}
+	if result.TargetBranch != "feature/knowledge" {
+		t.Fatalf("target = %s, want feature/knowledge", result.TargetBranch)
+	}
+	if result.NextCommand != "speckeep finish knowledge . --stack" {
+		t.Fatalf("next command = %q", result.NextCommand)
+	}
+
+	current, err := gitutil.CurrentBranch(context.Background(), root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if current != "feature/knowledge" {
+		t.Fatalf("current branch = %s, want feature/knowledge", current)
+	}
+	exists, _ := gitutil.BranchExists(context.Background(), root, "feature/agent")
+	if exists {
+		t.Fatalf("feature/agent must be deleted after a stack merge")
+	}
+	if _, err := os.Stat(filepath.Join(root, "src", "agent.go")); err != nil {
+		t.Fatalf("agent work must be merged into the parent branch: %v", err)
+	}
+}

@@ -14,6 +14,60 @@ import (
 // cardSections returns the section headings used by the one-file task card.
 // The card intentionally reuses the spec's Goal/Acceptance vocabulary so the
 // same AC/Proof parsers keep working, without requiring a separate spec.md.
+// scopeInRefs extracts the `In:` entries from the Scope section. A card with
+// no In: list skips the consistency check (DoR covers a missing Scope).
+func scopeInRefs(scopeBody string) []string {
+	var refs []string
+	for _, line := range strings.Split(scopeBody, "\n") {
+		trimmed := strings.TrimSpace(strings.TrimLeft(strings.TrimSpace(line), "-*"))
+		if len(trimmed) < 3 || !strings.EqualFold(trimmed[:3], "in:") {
+			continue
+		}
+		for _, part := range strings.Split(trimmed[3:], ",") {
+			part = strings.Trim(strings.TrimSpace(part), "`")
+			if part != "" {
+				refs = append(refs, strings.TrimSuffix(filepath.ToSlash(part), "/"))
+			}
+		}
+	}
+	return refs
+}
+
+// withinScope reports whether a Touches ref is covered by a Scope In: entry.
+func withinScope(ref string, scopeRefs []string) bool {
+	ref = strings.TrimSuffix(strings.Trim(strings.TrimSpace(ref), "`"), "/")
+	ref = filepath.ToSlash(ref)
+	for _, in := range scopeRefs {
+		in = strings.TrimSuffix(filepath.ToSlash(strings.TrimSpace(in)), "/")
+		in = strings.TrimSuffix(in, "/**")
+		in = strings.TrimSuffix(in, "/*")
+		if in != "" && (ref == in || strings.HasPrefix(ref, in+"/")) {
+			return true
+		}
+	}
+	return false
+}
+
+// checkTouchesWithinScope warns when Touches: declares surfaces outside the
+// card's Scope In:. It is a consistency check, not a size limit: expanding a
+// card is allowed, but the Scope line must say so.
+func checkTouchesWithinScope(result *CheckResult, display, scope, text string) {
+	scopeRefs := scopeInRefs(markdownSection(text, scope))
+	if len(scopeRefs) == 0 {
+		return
+	}
+	var outside []string
+	for _, ref := range uniqueStrings(extractTouchesRefs(text)) {
+		if !withinScope(ref, scopeRefs) {
+			outside = append(outside, ref)
+		}
+	}
+	if len(outside) > 0 {
+		result.AddStructuredWarn("touches_outside_scope", CategoryConsistency, display,
+			fmt.Sprintf("Touches: paths outside Scope In: %s — widen Scope In: or drop them", strings.Join(outside, ", ")))
+	}
+}
+
 func cardSections(language string) (goal, acceptance, scope, tasks, coverage string) {
 	if strings.EqualFold(strings.TrimSpace(language), "ru") {
 		return "Цель", "Критерии приемки", "Границы", "Задачи", "Покрытие критериев приемки"
@@ -94,9 +148,6 @@ func InspectCard(ctx context.Context, cfg config.Config, root, cardPath string) 
 	if len(taskIDs) == 0 {
 		result.AddStructuredError("task_ids_missing", CategoryTraceability, "card",
 			"task card has no stable task IDs (T<phase>.<index>)")
-	} else if len(taskIDs) > 10 {
-		result.AddStructuredWarn("task_card_oversized", CategoryReadiness, "card",
-			fmt.Sprintf("task card has %d tasks; split it or promote to a package", len(taskIDs)))
 	}
 	if strings.TrimSpace(tasksBody) == "" {
 		result.AddError("empty tasks section")
@@ -105,10 +156,7 @@ func InspectCard(ctx context.Context, cfg config.Config, root, cardPath string) 
 		result.AddStructuredWarn("duplicate_task_ids", CategoryTraceability, "card",
 			"task card contains duplicate task IDs")
 	}
-	if touches := uniqueStrings(extractTouchesRefs(text)); len(touches) > 8 {
-		result.AddStructuredWarn("card_touches_wide", CategoryReadiness, "card",
-			fmt.Sprintf("card touches %d paths; split it when the diff keeps growing", len(touches)))
-	}
+	checkTouchesWithinScope(&result, cardDisplay, scope, text)
 	if missing := countTasksWithoutTouches(text); missing > 0 {
 		result.AddStructuredWarn("task_touches_missing", CategoryTraceability, "card",
 			fmt.Sprintf("%d task(s) have no Touches: field", missing))
@@ -148,21 +196,36 @@ func InspectCard(ctx context.Context, cfg config.Config, root, cardPath string) 
 	}
 
 	baseline := cardBaseline(text)
-	if isHexSHA(baseline) && gitutil.IsRepository(ctx, root) {
-		if touches := extractTouchesRefs(text); len(touches) > 0 {
-			if changed, err := gitutil.DiffPaths(ctx, root, baseline, touches); err == nil && len(changed) > 0 {
+	touches := extractTouchesRefs(text)
+	switch {
+	case strings.HasPrefix(baseline, worktreeBaselinePrefix):
+		expected := strings.TrimPrefix(baseline, worktreeBaselinePrefix)
+		if len(touches) > 0 {
+			actual, err := worktreeDigest(root, touches)
+			if err == nil && expected != "" && actual != expected {
 				result.AddStructuredWarn("stale_evidence", CategoryTraceability, cardDisplay,
-					fmt.Sprintf("touched files changed since baseline %s: %s — re-run proof or update Baseline",
-						baseline, strings.Join(changed, ", ")))
+					"touched files changed since the worktree baseline — re-run proof and `speckeep baseline`")
 			}
 		}
+	case baseline != "":
+		// A commit SHA, HEAD, or a branch name: compare against the worktree.
+		if gitutil.IsRepository(ctx, root) {
+			if _, err := gitutil.ResolveCommit(ctx, root, baseline); err == nil {
+				if len(touches) > 0 {
+					if changed, err := gitutil.DiffPaths(ctx, root, baseline, touches); err == nil && len(changed) > 0 {
+						result.AddStructuredWarn("stale_evidence", CategoryTraceability, cardDisplay,
+							fmt.Sprintf("touched files changed since baseline %s: %s — re-run proof or update Baseline",
+								baseline, strings.Join(changed, ", ")))
+					}
+				}
+				break
+			}
+		}
+		slug := filepath.Base(filepath.Dir(cardAbs))
+		result.AddStructuredWarn("baseline_unsupported", CategoryTraceability, cardDisplay,
+			fmt.Sprintf("Baseline %q is not a worktree snapshot or a resolvable git ref; run `speckeep baseline %s .`", baseline, slug))
 	}
 
-	lines := strings.Count(text, "\n") + 1
-	if lines > 120 {
-		result.AddStructuredWarn("card_too_large", CategoryReadiness, "card",
-			fmt.Sprintf("task card is %d lines; split it or promote to a package", lines))
-	}
 	return result, nil
 }
 
@@ -175,19 +238,6 @@ func cardBaseline(text string) string {
 		return strings.TrimSpace(strings.TrimPrefix(trimmed, "Baseline:"))
 	}
 	return ""
-}
-
-func isHexSHA(value string) bool {
-	if len(value) < 7 || len(value) > 40 {
-		return false
-	}
-	for _, r := range value {
-		if (r >= '0' && r <= '9') || (r >= 'a' && r <= 'f') || (r >= 'A' && r <= 'F') {
-			continue
-		}
-		return false
-	}
-	return true
 }
 
 // CheckCardReady validates a task card and the proof/scope evidence around it.
@@ -237,6 +287,7 @@ func CheckCardReady(ctx context.Context, cfg config.Config, root, slug string, r
 		return CheckResult{}, fmt.Errorf("read task card %s: %w", cardDisplay, err)
 	}
 	checkTouchesFilesExist(&result, root, cardDisplay, string(content))
+	checkDocsSync(&result, cardDisplay, string(content))
 	checkTraceDrift(ctx, &result, root, slug)
 
 	if requireComplete && !result.Failed {

@@ -62,7 +62,7 @@ Describe the implementation shape without restating the full spec. Make clear wh
 - Call out which API/event contracts are affected and how compatibility is preserved
 - State explicitly when no extra contract expansion is needed
 - `data-model.md` is optional on-demand: create it only when the feature really changes data model/state/persistence; otherwise record `Data model: no change` inline here
-- `plan.md` itself is optional for tiny/low-risk changes — close such features from `spec.md` + `tasks.md` (express mode)
+- `plan.md` itself is optional — close features from `spec.md` + `tasks.md` (express mode) when there are no real design decisions
 
 ## Implementation Strategy
 

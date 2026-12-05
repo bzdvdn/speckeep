@@ -1,6 +1,8 @@
 package trace
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"testing"
 )
@@ -84,5 +86,67 @@ func TestParseTouchesStripsTrailingIDs(t *testing.T) {
 	}
 	if got, want := surfaces[1].Touches, []string{"src/a.go", "src/b.go"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("Touches = %v, want %v", got, want)
+	}
+}
+
+func TestGlobMatchSupportsDoubleStar(t *testing.T) {
+	cases := []struct {
+		pattern string
+		file    string
+		want    bool
+	}{
+		{"backend/app/**", "backend/app/main.go", true},
+		{"backend/app/**", "backend/app/deep/nested/file.go", true},
+		{"backend/**/*.go", "backend/a/b/c.go", true},
+		{"backend/**/*.go", "backend/file.go", true},
+		{"backend/*/*.go", "backend/a/b.go", true},
+		{"backend/*/*.go", "backend/a/b/c.go", false},
+		{"**/*.go", "main.go", true},
+		{"src/**", "src/dir/", true},
+		{"src/**", "other/src/a.go", false},
+	}
+	for _, tc := range cases {
+		if got := globMatch(tc.pattern, tc.file); got != tc.want {
+			t.Errorf("globMatch(%q, %q) = %v, want %v", tc.pattern, tc.file, got, tc.want)
+		}
+	}
+}
+
+func TestGlobPathsExpandsRecursivePatterns(t *testing.T) {
+	root := t.TempDir()
+	files := []string{
+		"backend/app/main.go",
+		"backend/app/deep/nested/file.go",
+		"backend/other/note.txt",
+		"frontend/app.tsx",
+	}
+	for _, file := range files {
+		path := filepath.Join(root, filepath.FromSlash(file))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	cases := []struct {
+		ref  string
+		want int
+	}{
+		{"backend/app/**", 2},
+		{"backend/**/*.go", 2},
+		{"backend/**/*.txt", 1},
+		{"backend/*.go", 0},
+		{"backend/app/main.go", 1},
+	}
+	for _, tc := range cases {
+		got, err := GlobPaths(root, tc.ref)
+		if err != nil {
+			t.Fatalf("GlobPaths(%q): %v", tc.ref, err)
+		}
+		if len(got) != tc.want {
+			t.Errorf("GlobPaths(%q) = %v, want %d matches", tc.ref, got, tc.want)
+		}
 	}
 }

@@ -1,7 +1,10 @@
 package trace
 
 import (
+	"io/fs"
+	"os"
 	"path"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -52,13 +55,9 @@ func ParseTaskSurfaces(content string) []TaskSurface {
 		if refs := parseTouches(line); len(refs) > 0 {
 			current.Touches = append(current.Touches, refs...)
 		}
-		if proof := proofLinePattern.FindStringSubmatch(line); len(proof) > 0 {
-			current.Proofs = append(current.Proofs, Entry{
-				TaskID: current.ID,
-				Kind:   proof[1],
-				File:   proof[2],
-				Anchor: proof[3],
-			})
+		if proof, ok := parseProofLine(line); ok {
+			proof.TaskID = current.ID
+			current.Proofs = append(current.Proofs, proof)
 		}
 	}
 	flush()
@@ -175,14 +174,109 @@ func refMatches(file, ref string) bool {
 	if ref == "" {
 		return false
 	}
-	if strings.ContainsAny(ref, "*?[") {
-		ok, err := path.Match(ref, file)
-		return err == nil && ok
+	if HasGlob(ref) {
+		return globMatch(ref, file)
 	}
 	if strings.HasSuffix(ref, "/") {
 		return strings.HasPrefix(file, ref)
 	}
 	return file == ref || strings.HasPrefix(file, ref+"/")
+}
+
+// HasGlob reports whether a declared surface ref uses glob metacharacters.
+func HasGlob(ref string) bool {
+	return strings.ContainsAny(ref, "*?[")
+}
+
+// GlobPaths expands a declared surface ref into repo-relative paths. Plain
+// paths are returned unchanged; globs support `**` across directory levels.
+func GlobPaths(root, ref string) ([]string, error) {
+	ref = filepathToSlash(strings.Trim(ref, "`"))
+	ref = strings.TrimSuffix(ref, "/")
+	if ref == "" {
+		return nil, nil
+	}
+	if !HasGlob(ref) {
+		return []string{ref}, nil
+	}
+
+	base := filepath.Join(root, filepath.FromSlash(staticGlobPrefix(ref)))
+	info, err := os.Stat(base)
+	if err != nil || !info.IsDir() {
+		return nil, nil
+	}
+
+	var matches []string
+	walkErr := filepath.WalkDir(base, func(p string, d fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return nil
+		}
+		rel, err := filepath.Rel(root, p)
+		if err != nil {
+			return nil
+		}
+		rel = filepath.ToSlash(rel)
+		if d.IsDir() {
+			for _, prefix := range defaultIgnorePrefixes {
+				if strings.HasPrefix(rel+"/", prefix) {
+					return filepath.SkipDir
+				}
+			}
+			if rel == ".git" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if globMatch(ref, rel) {
+			matches = append(matches, rel)
+		}
+		return nil
+	})
+	if walkErr != nil {
+		return nil, walkErr
+	}
+	return matches, nil
+}
+
+func staticGlobPrefix(ref string) string {
+	segments := strings.Split(ref, "/")
+	var prefix []string
+	for _, segment := range segments {
+		if HasGlob(segment) {
+			break
+		}
+		prefix = append(prefix, segment)
+	}
+	return strings.Join(prefix, "/")
+}
+
+// globMatch matches a repo-relative path against a pattern where `**` spans
+// any number of directory levels.
+func globMatch(pattern, file string) bool {
+	pat := strings.Split(strings.Trim(pattern, "/"), "/")
+	name := strings.Split(strings.Trim(file, "/"), "/")
+
+	dp := make([][]bool, len(pat)+1)
+	for i := range dp {
+		dp[i] = make([]bool, len(name)+1)
+	}
+	dp[0][0] = true
+	for i := 1; i <= len(pat); i++ {
+		if pat[i-1] == "**" {
+			dp[i][0] = dp[i-1][0]
+		}
+	}
+	for i := 1; i <= len(pat); i++ {
+		for j := 1; j <= len(name); j++ {
+			if pat[i-1] == "**" {
+				dp[i][j] = dp[i-1][j] || dp[i][j-1]
+				continue
+			}
+			ok, err := path.Match(pat[i-1], name[j-1])
+			dp[i][j] = err == nil && ok && dp[i-1][j-1]
+		}
+	}
+	return dp[len(pat)][len(name)]
 }
 
 func filepathToSlash(value string) string {

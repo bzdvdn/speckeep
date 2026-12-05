@@ -15,7 +15,7 @@
 - Scope/load: только текущий slug; без широких сканов и чужих артефактов; surfaces из `Touches:`. Формы — из `.speckeep/templates/*`.
 - Git: никогда не запускай `git commit`, `git push`, `git tag` и не открывай PR — коммитит человек. Коммитит только `speckeep finish`, по явной просьбе локального merge/close.
 - Done: задача закрыта только с observable proof (файл, тест, вывод команды); артефакт должен быть понятен коллеге без пояснений.
-- Proof: под каждой `[x]` задачей в `tasks.md` или `do.md` — строка `Proof: <kind> <path> [<anchor>]` (`code|test|docs|chore`). Без `Proof:` задача не закрыта; `trace`, `doctor` и archive читают только эти строки.
+- Proof: под каждой `[x]` задачей в `tasks.md` или `do.md` — `Proof: <kind> <path> [<anchor>]` (`code|test|docs|chore`) или `Proof: command exit=0 <cmd>`. Без `Proof:` задача не закрыта; `trace`, `doctor` и archive читают только эти строки.
 - Trace: после `feature/<slug>` выполни `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] trace init <slug>`. `Touches:` — план; `trace <slug> --files` — факт (`Unmapped` = drift); `trace --file <path>` — кто менял файл.
 - Токен-дисциплина: та же фаза → продолжай в сессии; не перевызывай skill (перезагрузка промпта). Переход фазы — одна загрузка.
 - End block (единственный источник; prompt'ы ссылаются на него): `Slug / Status / Artifacts / Blockers / Готово к`; при блокере — `Вернуться к: /spk-<phase> <slug>`. `Готово к` может содержать `(alt: ...)` — главная первая команда.

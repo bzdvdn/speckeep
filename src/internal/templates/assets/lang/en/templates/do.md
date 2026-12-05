@@ -3,7 +3,7 @@
 Status: in-progress
 Mode: card
 Context: REPOSITORY_MAP.md, <module>/CONTEXT.md, constitution
-Baseline: <commit sha>
+Baseline: <commit sha or worktree:<digest> from speckeep baseline>
 
 ## Goal
 <1–2 lines: who benefits and what changes.>

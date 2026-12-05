@@ -844,17 +844,17 @@ func TestContextFootprintBudgets(t *testing.T) {
 	// trade-off, not to make a test pass.
 	perPrompt := map[string]map[string]int{
 		"en": {
-			"do": 4200, "package": 4100, "audit": 3150, "grill": 2900,
+			"do": 4500, "package": 4200, "audit": 3150, "grill": 2900,
 			"repo-map": 3000, "module-context": 3450, "constitution": 3700, "glossary": 2400,
 		},
 		"ru": {
-			"do": 6550, "package": 5900, "audit": 4700, "grill": 4350,
+			"do": 6950, "package": 6000, "audit": 4700, "grill": 4350,
 			"repo-map": 4900, "module-context": 5400, "constitution": 5600, "glossary": 3900,
 		},
 	}
 	// Backstop on the whole surface, so broad growth is caught even when every
 	// prompt stays under its own ceiling.
-	totalBudget := map[string]int{"en": 25300, "ru": 38800}
+	totalBudget := map[string]int{"en": 26000, "ru": 40000}
 	rulesBudget := map[string]int{"en": 5050, "ru": 6850}
 
 	for lang, prompts := range perPrompt {

@@ -2,6 +2,7 @@ package workflow
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -746,5 +747,123 @@ func TestCheckArchiveReadyAllowsDeferredWithOpenTasks(t *testing.T) {
 	}
 	if result.Failed {
 		t.Fatalf("deferred archive should allow open tasks, got %+v", result.Lines)
+	}
+}
+
+func TestCheckImplementReadyAllowsTwentyTasks(t *testing.T) {
+	root := t.TempDir()
+
+	_, err := project.Initialize(root, project.InitOptions{
+		InitGit:     false,
+		DefaultLang: "en",
+		Shell:       "sh",
+	})
+	if err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+
+	specDir := filepath.Join(checksSpecsDir(t, root), "demo")
+	if err := os.MkdirAll(specDir, 0o755); err != nil {
+		t.Fatalf("MkdirAll returned error: %v", err)
+	}
+	specContent := "# Demo\n\n## Goal\nx\n\n## Requirements\n- RQ-001 x\n\n## Acceptance Criteria\n### AC-001 First\n- Given x\n- When y\n- Then z\n"
+	if err := os.WriteFile(filepath.Join(specDir, "spec.md"), []byte(specContent), 0o644); err != nil {
+		t.Fatalf("WriteFile(spec) returned error: %v", err)
+	}
+
+	var tasks strings.Builder
+	tasks.WriteString("# Tasks\n\n## Surface Map\n| Surface | Tasks |\n|---------|-------|\n| go.mod | T1.1–T2.10 |\n\n## Implementation Context\n- MVP Goal: x\n\n")
+	ids := make([]string, 0, 20)
+	for phase := 1; phase <= 2; phase++ {
+		fmt.Fprintf(&tasks, "## Phase %d\n\n", phase)
+		for index := 1; index <= 10; index++ {
+			id := fmt.Sprintf("T%d.%d", phase, index)
+			ids = append(ids, id)
+			fmt.Fprintf(&tasks, "- [ ] %s Task outcome. Touches: go.mod\n", id)
+		}
+		tasks.WriteString("\n")
+	}
+	tasks.WriteString("## Acceptance Coverage\n- AC-001 -> ")
+	tasks.WriteString(strings.Join(ids, ", "))
+	tasks.WriteString("\n")
+
+	if err := os.WriteFile(filepath.Join(specDir, "tasks.md"), []byte(tasks.String()), 0o644); err != nil {
+		t.Fatalf("WriteFile(tasks) returned error: %v", err)
+	}
+
+	result, err := CheckImplementReady(context.Background(), config.Default(), root, "demo")
+	if err != nil {
+		t.Fatalf("CheckImplementReady returned error: %v", err)
+	}
+	if result.Failed {
+		t.Fatalf("expected 20 tasks to be accepted, got %+v", result.Findings)
+	}
+	for _, finding := range result.Findings {
+		code := strings.ToLower(finding.Code)
+		if strings.Contains(code, "oversized") || strings.Contains(code, "too_large") || strings.Contains(code, "size") {
+			t.Fatalf("unexpected size finding for 20-task package: %+v", finding)
+		}
+	}
+}
+
+func TestCheckTouchesFilesExistAcceptsGlobs(t *testing.T) {
+	root := t.TempDir()
+	var result CheckResult
+	tasksContent := "- [x] T1.1 done. Touches: backend/app/**\n- [x] T1.2 done. Touches: docs/**\n"
+	if err := os.MkdirAll(filepath.Join(root, "backend", "app", "deep"), 0o755); err != nil {
+		t.Fatalf("MkdirAll: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "backend", "app", "deep", "main.go"), []byte("package main"), 0o644); err != nil {
+		t.Fatalf("WriteFile: %v", err)
+	}
+
+	checkTouchesFilesExist(&result, root, "tasks.md", tasksContent)
+
+	if !containsFinding(result.Findings, "touches_glob_empty") {
+		t.Fatalf("expected touches_glob_empty for docs/**, got %+v", result.Findings)
+	}
+	if result.Warnings != 1 {
+		t.Fatalf("expected exactly 1 warning (empty docs/**), got %d", result.Warnings)
+	}
+}
+
+func TestCheckDocsSyncAcceptsUppercaseDocs(t *testing.T) {
+	result := CheckResult{}
+	checkDocsSync(&result, "card", "## Tasks\n- [ ] T1.1 Ship — Touches: src/cmd/main.go, Docs/architecture/system-overview.md\n")
+	if containsFinding(result.Findings, "docs_sync_missing") {
+		t.Fatalf("a Docs/ path must count as documentation, got %+v", result.Findings)
+	}
+}
+
+func TestCheckDocsSyncIgnoresBroadSourceDirs(t *testing.T) {
+	result := CheckResult{}
+	checkDocsSync(&result, "card", "## Tasks\n- [ ] T1.1 Ship — Touches: src/app/feature.ts, server/handlers.go\n")
+	if containsFinding(result.Findings, "docs_sync_missing") {
+		t.Fatalf("app/server source dirs must not require docs sync, got %+v", result.Findings)
+	}
+}
+
+func TestCheckDocsSyncWarnsOnEntrypointWithoutDocs(t *testing.T) {
+	var result CheckResult
+	checkDocsSync(&result, "tasks.md", "- [x] T1.1 wire it. Touches: backend/app/main.py, cmd/server/**\n")
+	if !containsFinding(result.Findings, "docs_sync_missing") {
+		t.Fatalf("expected docs_sync_missing, got %+v", result.Findings)
+	}
+	if result.Warnings != 1 {
+		t.Fatalf("expected 1 warning, got %d", result.Warnings)
+	}
+}
+
+func TestCheckDocsSyncSkipsWhenDocsAreTouched(t *testing.T) {
+	var result CheckResult
+	checkDocsSync(&result, "tasks.md", "- [x] T1.1 wire it. Touches: backend/app/main.py, README.md\n")
+	if containsFinding(result.Findings, "docs_sync_missing") {
+		t.Fatalf("docs touch must suppress docs_sync_missing, got %+v", result.Findings)
+	}
+
+	result = CheckResult{}
+	checkDocsSync(&result, "tasks.md", "- [x] T1.1 domain change. Touches: internal/export/handler.go\n")
+	if containsFinding(result.Findings, "docs_sync_missing") {
+		t.Fatalf("non-entrypoint change must not warn, got %+v", result.Findings)
 	}
 }

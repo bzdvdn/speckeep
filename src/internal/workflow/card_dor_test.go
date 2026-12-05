@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 
 	"speckeep/src/internal/config"
@@ -65,7 +66,7 @@ Ship the export.
 			code: "card_out_of_scope_missing",
 		},
 		{
-			name: "wide touches",
+			name: "touches outside scope",
 			card: `# Demo card
 
 Status: in-progress
@@ -78,15 +79,16 @@ Ship the export.
 - AC-001 Given rows When export Then a CSV downloads.
 
 ## Scope
-- In: src/
+- In: src/export/
+- Out: src/filters/
 
 ## Tasks
-- [ ] T1.1 Touch many — Touches: a.go, b.go, c.go, d.go, e.go, f.go, g.go, h.go, i.go
+- [ ] T1.1 Touch outside — Touches: src/filters/f.go
 
 ## Acceptance Coverage
 - AC-001 -> T1.1
 `,
-			code: "card_touches_wide",
+			code: "touches_outside_scope",
 		},
 	}
 
@@ -105,7 +107,7 @@ Ship the export.
 					continue
 				}
 				found = true
-				if tc.code != "card_touches_wide" && finding.Severity != SeverityError {
+				if tc.code != "touches_outside_scope" && finding.Severity != SeverityError {
 					t.Fatalf("%s must be an error, got %s", tc.code, finding.Severity)
 				}
 			}
@@ -113,5 +115,43 @@ Ship the export.
 				t.Fatalf("expected finding %q, got %+v", tc.code, result.Findings)
 			}
 		})
+	}
+}
+
+func TestCardHasNoTaskOrLineLimits(t *testing.T) {
+	tasks := ""
+	for i := 1; i <= 15; i++ {
+		tasks += "- [ ] T1." + strconv.Itoa(i) + " Small step — Touches: src/export/x.go\n"
+	}
+	card := `# Large but coherent
+
+Status: in-progress
+Mode: card
+
+## Goal
+Ship the export.
+
+## Acceptance Criteria
+- AC-001 Given rows When export Then a CSV downloads.
+
+## Scope
+- In: src/export/
+- Out: src/filters/
+
+## Tasks
+` + tasks + `
+## Acceptance Coverage
+- AC-001 -> T1.1
+`
+	root := t.TempDir()
+	writeDorCard(t, root, card)
+	result, err := InspectCard(context.Background(), config.Default(), root, "specs/active/demo/do.md")
+	if err != nil {
+		t.Fatalf("InspectCard returned error: %v", err)
+	}
+	for _, code := range []string{"task_card_oversized", "card_too_large", "card_touches_wide"} {
+		if hasFinding(result, code) {
+			t.Fatalf("card must not have a %s limit, got %+v", code, result.Findings)
+		}
 	}
 }

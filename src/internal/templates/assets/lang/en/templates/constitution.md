@@ -73,7 +73,7 @@
 
 - A task is done only with observable proof: changed files, targeted test output, or command result.
 - Evidence for completed tasks is recorded in `do.md` or `tasks.md` as a `Proof:` line directly under the checked task:
-  - format: `Proof: <kind> <path> [<anchor>]`, where `kind` is `code|test|docs|chore`, `path` is a repo-root-relative path, and `anchor` is the owning function/test/type name (optional but recommended).
+  - format: `Proof: <kind> <path> [<anchor>]`, where `kind` is `code|test|docs|chore|command`, `path` is a repo-root-relative path, and `anchor` is the owning function/test/type name (optional but recommended).
   - examples:
     - `Proof: code src/handlers/export.go ExportHandler`
     - `Proof: test src/tests/export_test.go TestExportFlow`

@@ -216,3 +216,23 @@ func TestContextProjectReportsAlwaysOnFootprint(t *testing.T) {
 		t.Fatalf("on_demand must include rules.md, got %+v", payload.OnDemand)
 	}
 }
+
+func TestCheckMarksArchivedFeature(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	writeCardFeature(t, root, "demo", completedCard)
+
+	if _, _, err := executeRoot(t, "archive", "demo", root); err != nil {
+		t.Fatalf("archive returned error: %v", err)
+	}
+	stdout, _, err := executeRoot(t, "check", "demo", root)
+	if err != nil {
+		t.Fatalf("check returned error: %v", err)
+	}
+	if !strings.Contains(stdout, "already archived") {
+		t.Fatalf("check must say the feature is already archived, got:\n%s", stdout)
+	}
+	if strings.Contains(stdout, "card looks closeable") {
+		t.Fatalf("archived feature must not advertise a close, got:\n%s", stdout)
+	}
+}
