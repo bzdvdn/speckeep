@@ -6,13 +6,13 @@ Auxiliary pre-flight: **no spec, tasks, or code**; no readiness gate. **Do not c
 
 ## Contract
 
-Inputs: the user idea/design; `constitution`, `REPOSITORY_MAP.md`, and `<module>/CONTEXT.md` for facts.
+Inputs: the user idea/design; `constitution`, `REPOSITORY_MAP.md`, and `<module>/.agent/context.md` for facts.
 Outputs: a compact **Grill Summary** in chat plus a recommended lane.
 Stop if: there is nothing to grill, the user stops, the frontier is empty, the cap is reached, or a hard signal appears.
 
 ## Context
 
-Read once, in order: `constitution.summary.md`/constitution → `REPOSITORY_MAP.md` → `<module>/CONTEXT.md` → glossary. Use the map; do not scan the repo with `ls`/`find`. If context is missing, note it and continue; do not auto-load maintenance skills.
+Read once, in order: `constitution.summary.md`/constitution → `REPOSITORY_MAP.md` → `<module>/.agent/context.md` → glossary. Use the map; do not scan the repo with `ls`/`find`. If context is missing, note it and continue; do not auto-load maintenance skills.
 
 ## Design tree
 

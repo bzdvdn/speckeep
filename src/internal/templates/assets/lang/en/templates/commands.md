@@ -21,7 +21,8 @@ Run `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>` before a gated 
 ## Auxiliary skills (no readiness gate)
 
 - `/spk-repo-map` — update `REPOSITORY_MAP.md` (triggers: see `.speckeep/templates/prompts/repo-map.md`)
-- `/spk-module-context <path>` — write/refresh `<path>/CONTEXT.md`
+- `/spk-module-context <path>` — write/refresh `<path>/.agent/context.md`
+- `/spk-module-changes <slug>` — write/repair per-module `.agent/changelog/` fragments
 - `/spk-glossary` — create/update `.speckeep/glossary.md`
 - `/spk-grill` — optional pre-flight: resolve the design tree and recommend `do` or `package`
 

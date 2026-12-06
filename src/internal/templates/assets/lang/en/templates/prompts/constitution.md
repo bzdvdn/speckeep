@@ -28,7 +28,7 @@ If the constitution already exists, do not re-interview: ask up to 3 questions a
 - Include: Purpose, principles, constraints, tech stack, architecture, language policy, workflow.
 - Project-specific agent rules (forbidden edits, generated code, required checks, attribution, docs sync) live in the constitution — never propose a separate rules file.
 - 2.0 workflow: ordinary bounded tasks use `/spk-do` and a `do.md` card; package (`spec.md` + `tasks.md`) is an escalation for multi-module, contract/data/security, cross-service, or unclear work.
-- Durable context order: constitution → `REPOSITORY_MAP.md` → module `CONTEXT.md` → glossary; when docs and code disagree, code and its project manifest win and the mismatch is recorded as Known Debt.
+- Durable context order: constitution → `REPOSITORY_MAP.md` → module `.agent/context.md` → glossary; when docs and code disagree, code and its project manifest win and the mismatch is recorded as Known Debt.
 - Always use `.speckeep/templates/constitution.md` as the skeleton and output format. Do not look for “examples” in other constitutions/projects for shape: it’s wasted tokens and drift.
 - Constitution summary: write `.speckeep/constitution.summary.md` here; later phases load it first instead of the full file (see AGENTS.md).
 

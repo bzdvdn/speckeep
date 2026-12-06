@@ -9,6 +9,9 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Module bundle `.agent/`**: a module keeps its contract in `<module>/.agent/context.md` (+ a tiny `.agent/README.md`) and append-only history in `<module>/.agent/changelog/YYYY-MM-DD-HHmmss-<slug>.md`; a legacy `CONTEXT.md` stays readable. `spk-module-context` writes the bundle, `spk-module-changes` backfills fragments.
+- **History rule in always-on guidance**: substantive changes write one fragment per touched module (1–5 bullets, `Card: <slug>`), never edit old fragments, skip typo/format-only edits; `do`/`package` perform it as part of the change.
+- **`speckeep log`**: read-only history from module fragments and archive summaries (filters `--since`, `--slug`, `--module`; JSON); no shared changelog file, so parallel branches do not conflict.
 - **`speckeep status --next`**: one compact JSON line (`slug`, `phase`, `open`, `next`, `blocked`, `blockers`) for scripts and agents; blockers come from the same check pipeline as `speckeep check`.
 - **Docs-sync warning**: `check`/`verify`/`archive` warn `docs_sync_missing` when `Touches:` covers run/wiring entrypoints (`cmd/`, `migrations/`, `deploy/`, `main.py`, `Dockerfile`, `package.json`, ...) but no `README.md`, `REPOSITORY_MAP.md`, `CONTEXT.md`, or `docs/` (any case, including `Docs/`); broad source roots like `src/app/` do not trigger it.
 - **`speckeep baseline`**: records `Baseline: worktree:<digest>` over a card's `Touches:` (files, directories, globs). In the no-commit do-lane `check` then reports `stale_evidence` only when a touched file really changed; a commit SHA, `HEAD`, or a branch name still compares via git, and only an unresolvable ref warns `baseline_unsupported`.
@@ -34,6 +37,9 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **Archive layout is date-first**: new snapshots go to `<archive_dir>/<YYYY-MM-DD>/<slug>/` (a second close of the same slug in a day uses `-HHMMSS`), while legacy `<slug>/<date>` snapshots stay readable for status, restore, `trace --file`, and `list-archive`. `doctor` reports the legacy layout.
+- **Archive has a human digest**: `summary.md` now carries the goal and `## What shipped` acceptance criteria; there is no shared archive `CHANGELOG.md` (it would conflict across branches), so history is read through `speckeep log`. `list-archive --verbose` shows the goal.
+- **Cards load the constitution summary**: the card template, demo, and examples name `.speckeep/constitution.summary.md` in `Context:`; `check` warns `full_constitution_reference` when an old card still points at `CONSTITUTION.md`.
 - **No count-based decomposition limits**: the card's >10-task, >120-line, and >8-path warnings are gone (a `Touches:` path outside `Scope In:` is now a consistency warning); split only for an independent deliverable/contract, different owners, risk isolation, or an unreviewable diff. A card or package may take several passes — a session is not a deliverable, and prompts say to resume from the first open task.
 - **`archive --compact` requires a clean worktree**: the git-pointer mode now refuses uncommitted artifacts up front with an explanation instead of failing after writing the snapshot.
 - **Package progress shows phases**: `check` renders `tasks: 0/20 done (20 open) · 4 phases` and adds a hint at 10+ tasks that the task count is not a limit and splitting is only about independent deliverables.

@@ -258,7 +258,7 @@ Proof: docs docs/export.md
 
 ### `archive`
 
-Копирует завершенный, вытесненный, отклоненный, abandoned или deferred feature package в `specs/archived/<slug>/<YYYY-MM-DD>/`.
+Копирует завершенный, вытесненный, отклоненный, abandoned или deferred feature package в `specs/archived/<YYYY-MM-DD>/<slug>/` (старая схема `<slug>/<date>` остаётся читаемой).
 
 Архивация — это CLI-only шаг. Для `completed` фича должна быть детерминированно доказана: нет открытых задач, у каждой `[x]` есть валидный `Proof:`, verify-policy соблюдена; `verify.md` со статусом ≠ `pass` блокирует архив. `superseded`, `abandoned`, `rejected` и `deferred` пропускают эти гейты и могут архивировать незавершённую работу (но требуют явный `--reason`). Статус по умолчанию — `completed`. Старые `completed`-фичи без `Proof:` должны добавить evidence или архивироваться с non-completed статусом и причиной.
 
@@ -278,7 +278,8 @@ Proof: docs docs/export.md
 | `/spk-audit` | нужен независимый `intent`/`evidence`/`diff`/`loop`/`scope` | нет или отчёт по запросу |
 | `/spk-grill` | идея сырая, design tree не раскрыт | нет |
 | `/spk-repo-map` | индекс навигации устарел или отсутствует | `REPOSITORY_MAP.md` |
-| `/spk-module-context` | контракт модуля отсутствует или устарел | `<module>/CONTEXT.md` |
+| `/spk-module-context` | контракт модуля отсутствует или устарел | `<module>/.agent/context.md` (+ `.agent/README.md`) |
+| `/spk-module-changes` | история модуля отсутствует или нужен backfill | `<module>/.agent/changelog/*.md` |
 | `/spk-glossary` | нужен общий доменный язык | `.speckeep/glossary.md` |
 | `do:research` | техническую неизвестность нужно закрыть по primary sources | `research.md` |
 | `do:diagnose` | причина бага неизвестна | нет (фикс + regression test) |

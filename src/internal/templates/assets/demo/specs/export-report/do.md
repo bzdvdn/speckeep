@@ -2,7 +2,7 @@
 
 Status: in-progress
 Mode: card
-Context: REPOSITORY_MAP.md, server/report_export/CONTEXT.md, CONSTITUTION.md
+Context: .speckeep/constitution.summary.md, REPOSITORY_MAP.md, server/report_export/.agent/context.md
 Baseline: HEAD
 
 ## Goal

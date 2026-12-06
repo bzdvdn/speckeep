@@ -25,7 +25,7 @@ For agents:
   /spk-audit <mode> <slug>   — intent | evidence | diff | loop | scope | challenge
   /spk-grill <idea>          — resolve the design tree before writing anything
   /spk-repo-map              — navigation index (REPOSITORY_MAP.md)
-  /spk-module-context <path> — module contract (<path>/CONTEXT.md)
+  /spk-module-context <path> — module contract (<path>/.agent/context.md)
   /spk-glossary              — shared domain language (.speckeep/glossary.md)
 
 Close by replying archive (default) or finish (local merge); check prints both.
@@ -44,6 +44,7 @@ CLI commands:
   speckeep finish <slug> . [--stack]     — archive + merge --no-ff + delete local branch
   speckeep trace <slug> . --files        — changed files mapped to tasks
   speckeep trace --file <path> .         — which feature changed a file
+  speckeep log .                         — history: module fragments + archive closes
   speckeep feature <slug> .              — detailed view for one feature
   speckeep features .                    — workflow table for all features
   speckeep risk <slug> . [--json]        — card or package recommendation
@@ -93,6 +94,7 @@ Documentation:
 	cmd.AddCommand(newRiskCmd())
 	cmd.AddCommand(newInternalCmd())
 	cmd.AddCommand(newBaselineCmd())
+	cmd.AddCommand(newLogCmd())
 	cmd.AddCommand(newArchiveCmd())
 	cmd.AddCommand(newFinishCmd())
 	cmd.AddCommand(newListArchiveCmd())

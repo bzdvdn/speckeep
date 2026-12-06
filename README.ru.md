@@ -77,7 +77,7 @@ speckeep решает это через **discipline per token** — миним�
 - **Локальное закрытие** (`speckeep finish`) — archive, merge `--no-ff` и удаление локальной feature-ветки; `archive` остаётся для PR/ручного merge
 - **Опциональные дисциплины** — `/spk-grill` (pre-flight интервью) плюс `research`, `diagnose` и `hotfix` как ограниченные режимы внутри `/spk-do`
 - **Компактный архив** (`--compact`) — хранит только `summary.md` + git-указатель вместо копий всех артефактов
-- **Контекст модуля** (`/spk-module-context`) — попросить агента написать/обновить `CONTEXT.md` папки («что/как/зачем»), проиндексированную в `REPOSITORY_MAP.md`, чтобы агент, заходя в модуль/приложение, не терял контекст
+- **Контекст модуля** (`/spk-module-context`) — попросить агента написать/обновить `.agent/context.md` папки («что/как/зачем»), проиндексированную в `REPOSITORY_MAP.md`, чтобы агент, заходя в модуль/приложение, не терял контекст
 
 Результат на практике: агенты реже ошибаются с первого раза, хендоффы между сессиями требуют меньше контекста, а требования остаются читаемыми для человека.
 
@@ -92,7 +92,7 @@ context → /spk-package (spec + tasks) → ...     # package escalation
 
 `/spk-do` — дефолтный вход: одна задача, один `do.md`, `Proof:` и `speckeep check`. `spec`/`plan`/`tasks` создаются только при эскалации: несколько модулей, публичный контракт/API/схема/данные, security или неясный intent. Конституция обязательна: `speckeep check`, `guard` и `archive` блокируются, если она отсутствует или пуста; следующий шаг — `/spk-constitution`. `verify` остаётся опциональным аудитом; `completed`-архив требует `Proof:` у каждой `[x]`, а `deferred`/`abandoned` могут архивировать незавершённую работу с причиной.
 
-Каждая фаза загружает только минимум контекста. Опциональные скиллы: `/spk-grill` (pre-flight design tree), `/spk-audit` (независимый аудит), `/spk-repo-map`, `/spk-module-context`, `/spk-glossary`. `research`, `diagnose` и `hotfix` — режимы `/spk-do`; `handoff`, `resume`, `recap` и `rollback` сняты — их заменяют `speckeep status` и end block.
+Каждая фаза загружает только минимум контекста. Опциональные скиллы: `/spk-grill` (pre-flight design tree), `/spk-audit` (независимый аудит), `/spk-repo-map`, `/spk-module-context`, `/spk-module-changes`, `/spk-glossary`. `research`, `diagnose` и `hotfix` — режимы `/spk-do`; `handoff`, `resume`, `recap` и `rollback` сняты — их заменяют `speckeep status` и end block.
 
 ---
 
@@ -341,7 +341,9 @@ speckeep init my-project --agents opencode,claude    # раскладка 2.0 sk
   spk-repo-map/
     SKILL.md          # индекс навигации
   spk-module-context/
-    SKILL.md          # контракт модуля
+    SKILL.md          # контракт модуля (.agent/context.md)
+  spk-module-changes/
+    SKILL.md          # история модуля (.agent/changelog)
   spk-constitution/
     SKILL.md          # governance
   spk-glossary/
@@ -354,15 +356,15 @@ Legacy phase prompts (`spec`, `plan`, `tasks`, `implement`, `verify`, ...) ос�
 
 В больших мульти-проектных репо (монорепо, или front + backend + мобильные клиенты) агент быстрее всего теряет контекст. Два лёгких кусочка держат его в курсе:
 
-- **`REPOSITORY_MAP.md`** (`/spk-repo-map`) — это карта: перечисляет модули/приложения и указывает на их контекст — секция `## Modules & Context` (путь, роль, `CONTEXT.md` если есть, иначе `(no context — run /spk-module-context <path>)`).
-- **`/spk-module-context <path>`** — просит агента прочитать папку (напр. `src`, `ui`) и записать/обновить `<path>/CONTEXT.md` прозой — Purpose, Responsibilities, How it works, Key files, Public contracts, Gotchas. Зови вручную, либо после `implement` агент сам предложит, если модуль был создан/перестроен.
+- **`REPOSITORY_MAP.md`** (`/spk-repo-map`) — это карта: перечисляет модули/приложения и указывает на их контекст — секция `## Modules & Context` (путь, роль, `.agent/context.md` если есть, иначе `(no context — run /spk-module-context <path>)`).
+- **`/spk-module-context <path>`** — просит агента прочитать папку (напр. `src`, `ui`) и записать/обновить `<path>/.agent/context.md` прозой — Purpose, Responsibilities, How it works, Key files, Public contracts, Gotchas. Зови вручную, либо после `implement` агент сам предложит, если модуль был создан/перестроен.
 
-Агент, заходя в модуль, сначала читает его `CONTEXT.md` (а для общей картины — `repo-map`) вместо того, чтобы заново выводить архитектуру грепом по всему коду.
+Агент, заходя в модуль, сначала читает его `.agent/context.md` (а для общей картины — `repo-map`) вместо того, чтобы заново выводить архитектуру грепом по всему коду.
 
 ```bash
-/spk-repo-map                    # карта: модули/приложения -> ссылки на CONTEXT.md
-/spk-module-context src          # документировать Go/бэкенд-приложение в src/CONTEXT.md
-/spk-module-context ui           # документировать UI в ui/CONTEXT.md
+/spk-repo-map                    # карта: модули/приложения -> ссылки на .agent/
+/spk-module-context src          # документировать Go/бэкенд-приложение в src/.agent/context.md
+/spk-module-context ui           # документировать UI в ui/.agent/context.md
 ```
 
 Lean по замыслу: без сгенерированных графов и CLI-авто-парсинга — факты собирает и пишет агент, а `repo-map` несёт индекс.

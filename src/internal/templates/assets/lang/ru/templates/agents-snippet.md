@@ -11,9 +11,10 @@
 - Доменный язык: `.speckeep/glossary.md` — раз за сессию, если есть; переиспользуй термины, синонимы не вводи. Создаётся только `/spk-glossary`.
 - Ветки: `/spk-do` и `/spk-package` переключают/создают `feature/<slug>` (или `--branch`); остальные фазы уже должны быть на нужной ветке.
 - Скрипты: `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>` — только для `do` и `package`; aux-командам гейт не нужен. Доверяй exit code; исходники `.speckeep/scripts/*` не читай.
-- Скиллы: `spk-do` (дефолт), `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-constitution`, `spk-glossary`. Грузи только нужный.
+- Скиллы: `spk-do` (дефолт), `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-module-changes`, `spk-constitution`, `spk-glossary`. Грузи только нужный.
 - Scope/load: только текущий slug; без широких сканов и чужих артефактов; surfaces из `Touches:`. Формы — из `.speckeep/templates/*`.
 - Git: никогда не запускай `git commit`, `git push`, `git tag` и не открывай PR — коммитит человек. Коммитит только `speckeep finish`, по явной просьбе локального merge/close.
+- История: существенное изменение (поведение, контракт, инварианты, DI, конфиг, публичный API) пишет по фрагменту на затронутый модуль в `<module>/.agent/changelog/` — `YYYY-MM-DD-HHmmss-<slug>.md`, `### дата — заголовок`, 1–5 пунктов, `Card: <slug>`. Typo/format-only пропускаются; старые фрагменты не редактируются. `.agent/context.md` — контракт, история отдельно.
 - Done: задача закрыта только с observable proof (файл, тест, вывод команды); артефакт должен быть понятен коллеге без пояснений.
 - Proof: под каждой `[x]` задачей в `tasks.md` или `do.md` — `Proof: <kind> <path> [<anchor>]` (`code|test|docs|chore`) или `Proof: command exit=0 <cmd>`. Без `Proof:` задача не закрыта; `trace`, `doctor` и archive читают только эти строки.
 - Trace: после `feature/<slug>` выполни `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] trace init <slug>`. `Touches:` — план; `trace <slug> --files` — факт (`Unmapped` = drift); `trace --file <path>` — кто менял файл.

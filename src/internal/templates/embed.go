@@ -11,7 +11,7 @@ import (
 	"speckeep/src/internal/config"
 )
 
-//go:embed assets/scripts/* assets/scripts/powershell/* assets/lang/* assets/lang/*/* assets/lang/*/templates/* assets/lang/*/templates/prompts/* assets/lang/*/templates/contracts/* assets/lang/*/templates/archive/* assets/demo/* assets/demo/specs/* assets/demo/specs/export-report/* assets/demo/server/*/* assets/demo/client/*/* assets/demo/tests/*/* assets/demo/docs/*
+//go:embed assets/scripts/* assets/scripts/powershell/* assets/lang/* assets/lang/*/* assets/lang/*/templates/* assets/lang/*/templates/prompts/* assets/lang/*/templates/contracts/* assets/lang/*/templates/archive/* assets/demo/* assets/demo/specs/* assets/demo/specs/export-report/* assets/demo/server/*/* assets/demo/server/*/.agent/* assets/demo/server/*/.agent/changelog/* assets/demo/client/*/* assets/demo/tests/*/* assets/demo/docs/*
 var embedded embed.FS
 
 type File struct {
@@ -89,6 +89,7 @@ func Files(settings LanguageSettings) ([]File, error) {
 		{RelativePath: "templates/prompts/grill.md", TargetPath: "templates/prompts/grill.md", Mode: 0o644, Language: settings.Agent},
 		{RelativePath: "templates/prompts/repo-map.md", TargetPath: "templates/prompts/repo-map.md", Mode: 0o644, Language: settings.Agent},
 		{RelativePath: "templates/prompts/module-context.md", TargetPath: "templates/prompts/module-context.md", Mode: 0o644, Language: settings.Agent},
+		{RelativePath: "templates/prompts/module-changes.md", TargetPath: "templates/prompts/module-changes.md", Mode: 0o644, Language: settings.Agent},
 		{RelativePath: "templates/prompts/glossary.md", TargetPath: "templates/prompts/glossary.md", Mode: 0o644, Language: settings.Agent},
 	}
 	files := make([]File, 0, len(definitions)+9)
@@ -268,7 +269,9 @@ func DemoFiles() ([]File, error) {
 		{"assets/demo/REPOSITORY_MAP.md", "REPOSITORY_MAP.md"},
 		{"assets/demo/specs/export-report/do.md", "specs/active/export-report/do.md"},
 		{"assets/demo/server/report_export/handler.go.txt", "server/report_export/handler.go"},
-		{"assets/demo/server/report_export/CONTEXT.md", "server/report_export/CONTEXT.md"},
+		{"assets/demo/server/report_export/.agent/context.md", "server/report_export/.agent/context.md"},
+		{"assets/demo/server/report_export/.agent/README.md", "server/report_export/.agent/README.md"},
+		{"assets/demo/server/report_export/.agent/changelog/2026-12-04-120000-csv-export.md", "server/report_export/.agent/changelog/2026-12-04-120000-csv-export.md"},
 		{"assets/demo/server/report_filters/parser.go.txt", "server/report_filters/parser.go"},
 		{"assets/demo/server/auth/README.md", "server/auth/README.md"},
 		{"assets/demo/client/report_table_toolbar/README.md", "client/report_table_toolbar/README.md"},

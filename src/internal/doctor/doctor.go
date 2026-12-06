@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"speckeep/src/internal/agents"
+	"speckeep/src/internal/archivepath"
 	"speckeep/src/internal/config"
 	"speckeep/src/internal/featurepaths"
 	"speckeep/src/internal/gitutil"
@@ -141,6 +142,7 @@ func Check(ctx context.Context, root string) (Result, error) {
 		filepath.Join(templatesDir, "prompts", "grill.md"),
 		filepath.Join(templatesDir, "prompts", "repo-map.md"),
 		filepath.Join(templatesDir, "prompts", "module-context.md"),
+		filepath.Join(templatesDir, "prompts", "module-changes.md"),
 		filepath.Join(templatesDir, "prompts", "constitution.md"),
 		filepath.Join(templatesDir, "prompts", "glossary.md"),
 		filepath.Join(templatesDir, "commands.md"),
@@ -620,6 +622,12 @@ func traceabilityChecks(ctx context.Context, root string) ([]Finding, error) {
 		return nil, err
 	}
 	if archiveDir, err := cfg.ArchiveDir(root); err == nil {
+		if archivepath.HasLegacyLayout(archiveDir) {
+			findings = append(findings, Finding{
+				Level:   "warning",
+				Message: "archive uses the legacy <slug>/<date> layout; new snapshots use <date>/<slug>, and existing ones stay readable",
+			})
+		}
 		missing, err := trace.ArchivedSnapshotsWithoutChanges(archiveDir)
 		if err != nil {
 			return nil, err

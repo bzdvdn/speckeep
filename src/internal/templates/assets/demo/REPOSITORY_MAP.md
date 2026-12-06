@@ -10,9 +10,9 @@
 - `tests/report_export/` — export parity and empty-state tests
 
 ## Modules & Context
-- `server/report_export/` — CSV export handler; see `server/report_export/CONTEXT.md`
-- `server/report_filters/` — filter parser; no `CONTEXT.md` yet
-- `client/report_table_toolbar/` — toolbar UI; no `CONTEXT.md` yet
+- `server/report_export/` — CSV export handler; see `server/report_export/.agent/context.md` and `.agent/changelog/`
+- `server/report_filters/` — filter parser; no context yet
+- `client/report_table_toolbar/` — toolbar UI; no context yet
 
 ## Where To Edit
 - CSV export behavior — `server/report_export/handler.go`

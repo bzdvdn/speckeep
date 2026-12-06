@@ -3,6 +3,7 @@ package cli
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -234,5 +235,44 @@ func TestCheckMarksArchivedFeature(t *testing.T) {
 	}
 	if strings.Contains(stdout, "card looks closeable") {
 		t.Fatalf("archived feature must not advertise a close, got:\n%s", stdout)
+	}
+}
+
+func TestLogReadsModuleFragments(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	dir := filepath.Join(root, "server", "report_export", ".agent", "changelog")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	fragment := "### 2026-12-06 — CSV export\n- The toolbar reads the export flag.\n\nCard: export-report\n"
+	if err := os.WriteFile(filepath.Join(dir, "2026-12-06-140409-csv-export.md"), []byte(fragment), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	stdout, _, err := executeRoot(t, "log", root)
+	if err != nil {
+		t.Fatalf("log returned error: %v", err)
+	}
+	for _, want := range []string{"csv-export", "server/report_export", "CSV export"} {
+		if !strings.Contains(stdout, want) {
+			t.Fatalf("log missing %q, got:\n%s", want, stdout)
+		}
+	}
+
+	jsonOut, _, err := executeRoot(t, "log", root, "--json")
+	if err != nil {
+		t.Fatalf("log --json returned error: %v", err)
+	}
+	var entries []struct {
+		Slug   string `json:"slug"`
+		Module string `json:"module"`
+		Card   string `json:"card"`
+	}
+	if err := json.Unmarshal([]byte(jsonOut), &entries); err != nil {
+		t.Fatalf("decode log json: %v\n%s", err, jsonOut)
+	}
+	if len(entries) != 1 || entries[0].Slug != "csv-export" || entries[0].Module != "server/report_export" || entries[0].Card != "export-report" {
+		t.Fatalf("unexpected log entries: %+v", entries)
 	}
 }

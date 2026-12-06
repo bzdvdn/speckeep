@@ -116,6 +116,7 @@ func TestFilesBuildForSupportedLanguages(t *testing.T) {
 				"templates/prompts/grill.md",
 				"templates/prompts/repo-map.md",
 				"templates/prompts/module-context.md",
+				"templates/prompts/module-changes.md",
 				"templates/prompts/constitution.md",
 				"templates/prompts/glossary.md",
 			}
@@ -844,18 +845,18 @@ func TestContextFootprintBudgets(t *testing.T) {
 	// trade-off, not to make a test pass.
 	perPrompt := map[string]map[string]int{
 		"en": {
-			"do": 4500, "package": 4200, "audit": 3150, "grill": 2900,
-			"repo-map": 3000, "module-context": 3450, "constitution": 3700, "glossary": 2400,
+			"do": 4900, "package": 4400, "audit": 3150, "grill": 2900,
+			"repo-map": 3100, "module-context": 3900, "module-changes": 2100, "constitution": 3700, "glossary": 2400,
 		},
 		"ru": {
-			"do": 6950, "package": 6000, "audit": 4700, "grill": 4350,
-			"repo-map": 4900, "module-context": 5400, "constitution": 5600, "glossary": 3900,
+			"do": 7600, "package": 6500, "audit": 4700, "grill": 4350,
+			"repo-map": 5000, "module-context": 6000, "module-changes": 3300, "constitution": 5600, "glossary": 3900,
 		},
 	}
 	// Backstop on the whole surface, so broad growth is caught even when every
 	// prompt stays under its own ceiling.
-	totalBudget := map[string]int{"en": 26000, "ru": 40000}
-	rulesBudget := map[string]int{"en": 5050, "ru": 6850}
+	totalBudget := map[string]int{"en": 31000, "ru": 47500}
+	rulesBudget := map[string]int{"en": 5500, "ru": 7600}
 
 	for lang, prompts := range perPrompt {
 		total := 0
@@ -886,7 +887,7 @@ func TestContextFootprintBudgets(t *testing.T) {
 // TestAlwaysOnFootprintBudget caps the two files every session pays for: the
 // managed AGENTS.md block and the constitution summary.
 func TestAlwaysOnFootprintBudget(t *testing.T) {
-	budgets := map[string]int{"en": 2200, "ru": 3000}
+	budgets := map[string]int{"en": 2400, "ru": 3200}
 	summary, err := os.ReadFile(filepath.Join("assets", "demo", "constitution.summary.md"))
 	if err != nil {
 		t.Fatalf("read demo summary: %v", err)
@@ -1104,7 +1105,7 @@ func TestRulesKeepSafetyAnchors(t *testing.T) {
 // TestAgentsCoreStaysLean guards the split: AGENTS.md is a navigator, the full
 // rules live in .speckeep/rules.md and are loaded on demand.
 func TestAgentsCoreStaysLean(t *testing.T) {
-	budgets := map[string]int{"en": 1600, "ru": 2200}
+	budgets := map[string]int{"en": 1750, "ru": 2400}
 	for lang, max := range budgets {
 		content, err := localizedFileContent(lang, "templates/agents-core.md")
 		if err != nil {
@@ -1175,7 +1176,7 @@ func TestCardPromptApprovalGate(t *testing.T) {
 // the removed 1.x phase commands. Legacy prompts are reference files and are
 // intentionally excluded.
 func TestActivePromptsUseOnlyCurrentCommands(t *testing.T) {
-	active := []string{"do", "package", "audit", "grill", "repo-map", "module-context", "constitution", "glossary"}
+	active := []string{"do", "package", "audit", "grill", "repo-map", "module-context", "module-changes", "constitution", "glossary"}
 	banned := regexp.MustCompile(`/spk-(spec|propose|plan|tasks|implement|verify|inspect|converge|challenge|scope|hotfix|diagnose|research|handoff|resume|recap|rollback)\b`)
 	for _, lang := range []string{"en", "ru"} {
 		for _, name := range active {

@@ -21,7 +21,7 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 
 ## Context
 
-Load in the order from `AGENTS.md` (constitution summary → map → module `CONTEXT.md` → glossary). Targeted reads only; no `ls`/`find`. If a touched module has no `CONTEXT.md`, add a `Context debt: <module> — missing CONTEXT.md | stale CONTEXT.md` line to the card.
+Load in the order from `AGENTS.md`: `.speckeep/constitution.summary.md` (open the full constitution only when the summary is missing or insufficient) → map → module `.agent/context.md` (legacy `CONTEXT.md`) → glossary. Targeted reads only; no `ls`/`find`. If a touched module has no context, add a `Context debt: <module> — missing context | stale context` line to the card.
 
 ## Contract before code
 
@@ -54,6 +54,7 @@ For `card`, create/switch `feature/<slug>` first, then write the card. `direct` 
 - If the session ends: leave open tasks, keep the same card, and continue from the first open task next time. A session is not a deliverable.
 - If scope grows: stop, update the card, or escalate to package.
 - If structure or entrypoints change: update `REPOSITORY_MAP.md`; new module → `/spk-module-context <path>`.
+- Substantive change: add one fragment per touched module in `<module>/.agent/changelog/` (`YYYY-MM-DD-HHmmss-<slug>.md`, `### date — title`, 1–5 bullets, `Card: <slug>`); never edit old fragments.
 
 ## Gate and output
 

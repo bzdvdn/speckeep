@@ -21,7 +21,7 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 
 ## Контекст
 
-Загружай в порядке из `AGENTS.md` (constitution summary → карта → `CONTEXT.md` модуля → glossary). Только точечные чтения; без `ls`/`find`. Если у затронутого модуля нет `CONTEXT.md`, добавь в карточку строку `Context debt: <module> — missing CONTEXT.md | stale CONTEXT.md`.
+Загружай в порядке из `AGENTS.md`: `.speckeep/constitution.summary.md` (полную конституцию открывай только если summary нет или он недостаточен) → карта → `.agent/context.md` модуля (legacy `CONTEXT.md`) → glossary. Только точечные чтения; без `ls`/`find`. Если у затронутого модуля нет контекста, добавь в карточку строку `Context debt: <module> — missing context | stale context`.
 
 ## Контракт до кода
 
@@ -54,6 +54,7 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 - Если сессия закончилась: оставь открытые задачи, не дроби карточку и продолжи с первой открытой в следующий раз. Сессия — не deliverable.
 - Если scope вырос: остановись, обнови карточку или эскалируй в package.
 - Если изменились структура или entrypoints: обнови `REPOSITORY_MAP.md`; новый модуль → `/spk-module-context <path>`.
+- Существенное изменение: добавь по фрагменту на затронутый модуль в `<module>/.agent/changelog/` (`YYYY-MM-DD-HHmmss-<slug>.md`, `### дата — заголовок`, 1–5 пунктов, `Card: <slug>`); старые фрагменты не редактируй.
 
 ## Гейт и вывод
 

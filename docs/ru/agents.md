@@ -38,7 +38,7 @@ SpecKeep умеет генерировать project-local command или prompt
 
 ### Слэш-вызов: что реально проверено
 
-Каждый target получает одни и те же восемь скиллов (`spk-do`, `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-constitution`, `spk-glossary`) в своей `skills/`-эквивалентной директории. А вот работает ли реально `/spk-do` (или `@spk-do`) — зависит от того, как конкретно рантайм этого инструмента трактует Skills-директорию — это runtime-поведение вне контроля speckeep и оно отличается по инструментам. Все 19 таргетов теперь проверены индивидуально по официальной документации:
+Каждый target получает одни и те же девять скиллов (`spk-do`, `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-module-changes`, `spk-constitution`, `spk-glossary`) в своей `skills/`-эквивалентной директории. А вот работает ли реально `/spk-do` (или `@spk-do`) — зависит от того, как конкретно рантайм этого инструмента трактует Skills-директорию — это runtime-поведение вне контроля speckeep и оно отличается по инструментам. Все 19 таргетов теперь проверены индивидуально по официальной документации:
 
 | Target | Вызывается по имени? | Заметки |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ SpecKeep умеет генерировать project-local command или prompt
 
 ## Куда пишутся файлы
 
-Каждый target получает один и тот же набор из восьми самодостаточных скиллов в `<skills-dir-таргета>/`: `spk-do/`, `spk-package/`, `spk-audit/`, `spk-grill/`, `spk-repo-map/`, `spk-module-context/`, `spk-constitution/`, `spk-glossary/`, задуманных как напрямую слэш-вызываемые — какие таргеты это реально подтверждают, см. таблицу выше:
+Каждый target получает один и тот же набор из девяти самодостаточных скиллов в `<skills-dir-таргета>/`: `spk-do/`, `spk-package/`, `spk-audit/`, `spk-grill/`, `spk-repo-map/`, `spk-module-context/`, `spk-module-changes/`, `spk-constitution/`, `spk-glossary/`, задуманных как напрямую слэш-вызываемые — какие таргеты это реально подтверждают, см. таблицу выше:
 
 - Claude: `.claude/skills/spk-*/`
 - Codex: `.codex/skills/spk-*/`
@@ -98,14 +98,15 @@ Managed-блок `AGENTS.md` намеренно короткий (~1.3 KB EN): �
 
 ## Агентская дисциплина
 
-Генерируемая поверхность — восемь скиллов:
+Генерируемая поверхность — девять скиллов:
 
 - `/spk-do` — дефолтная one-pass карточка: одна `do.md` (Goal/AC/задачи/`Proof:`), без `spec.md`/`plan.md`/`tasks.md`.
 - `/spk-package` — эскалация: `spec.md` + `tasks.md`, плюс opt-in `plan.md`, `data-model.md` или `contracts/`, когда изменение реально требует.
 - `/spk-audit` — один независимый проверяющий: режимы `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`; только сообщает, никогда не переписывает.
 - `/spk-grill` — опциональное интервью до работы: раскрывает design tree до появления артефактов (по умолчанию без файлов, cap 3 раунда / 12 вопросов).
 - `/spk-repo-map` — ведёт `REPOSITORY_MAP.md` («что где»: entrypoints, ключевые пути, where-to-edit и индекс `## Modules & Context`).
-- `/spk-module-context <path>` — агент читает папку и пишет/обновляет `<path>/CONTEXT.md` (purpose, как устроен, контракты, gotchas). `REPOSITORY_MAP.md` указывает на эти файлы, чтобы агент, заходя в модуль/приложение, стартовал с его контекста, а не выводил архитектуру заново.
+- `/spk-module-context <path>` — агент читает папку и пишет/обновляет `<path>/.agent/context.md` плюс `.agent/README.md` (purpose, как устроен, контракты, gotchas); legacy `CONTEXT.md` остаётся читаемым. `REPOSITORY_MAP.md` указывает на бандл, чтобы агент, заходя в модуль/приложение, стартовал с его контекста.
+- `/spk-module-changes <slug>` — пишет или восстанавливает по фрагменту на затронутый модуль в `<module>/.agent/changelog/`; история отдельно от контракта, старые фрагменты не редактируются.
 - `/spk-constitution` — пишет и поддерживает конституцию проекта; `check`, `guard` и `archive` без непустой конституции блокируются.
 - `/spk-glossary` — ведёт `.speckeep/glossary.md`, общий доменный язык.
 

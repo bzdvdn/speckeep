@@ -41,8 +41,8 @@ specs/
         api.md
         events.md
   archived/
-    <slug>/
-      <YYYY-MM-DD>/
+    <YYYY-MM-DD>/
+      <slug>/
         summary.md
         ...
 AGENTS.md

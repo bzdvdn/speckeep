@@ -1,7 +1,7 @@
 Purpose: Demo project for exploring SpecKeep 2.0 one-pass changes.
 
 Non-negotiables:
-- MUST keep REPOSITORY_MAP.md and module CONTEXT.md current.
+- MUST keep REPOSITORY_MAP.md and module `.agent/context.md` and its `.agent/changelog/` current.
 - MUST NOT duplicate project rules outside the constitution.
 
 Stack/Architecture:

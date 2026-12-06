@@ -514,9 +514,21 @@ speckeep baseline export-report .
 speckeep baseline export-report . --json
 ```
 
+### `speckeep log [path]`
+
+Read-only хронология: фрагменты `.agent/changelog/*.md` по модулям плюс архивные summary, новые сверху. Ничего не пишет, поэтому параллельные ветки не конфликтуют в общем changelog.
+
+```bash
+speckeep log .
+speckeep log . --since 2026-11-01 --module server/report_export
+speckeep log . --slug export-report --json
+```
+
 ### `speckeep archive <slug> [path]`
 
-Переносит feature package в `<archive_dir>/<slug>/<YYYY-MM-DD>/` (по умолчанию `specs/archived/`). Archive — способ закрытия по умолчанию: не мерджит, не коммитит и не пушит.
+Переносит feature package в `<archive_dir>/<YYYY-MM-DD>/<slug>/` (по умолчанию `specs/archived/`). Если этот slug уже архивировали в тот же день, снимок уходит в `<YYYY-MM-DD>-<HHMMSS>/<slug>/`, чтобы не затереть историю; старая схема `<slug>/<date>` остаётся читаемой. Archive — способ закрытия по умолчанию: не мерджит, не коммитит и не пушит.
+
+Каждый снимок получает человеческий `summary.md` (goal, `## What shipped` с критериями приёмки). Общего архивного `CHANGELOG.md` намеренно нет: параллельные ветки конфликтовали бы в нём. Историю читает `speckeep log`, объединяя архивные summary и фрагменты модулей.
 
 Статусы:
 
@@ -569,7 +581,7 @@ speckeep finish export-report . --dry-run
 
 ### `speckeep list-archive [path]`
 
-Выводит архивированные фичи из `archive_dir/` (по умолчанию: `specs/archived/`).
+Выводит архивированные фичи из `archive_dir/` (по умолчанию: `specs/archived/`). `--verbose` добавляет goal из summary; показывается самый свежий снимок каждого slug.
 
 Показывает одну запись на slug (последний снимок) со статусом, датой архивации и причиной. Записи отсортированы по дате по убыванию. Статусы выделены цветом: `completed` — зелёный, `deferred` — жёлтый, `abandoned` и `rejected` — красный.
 

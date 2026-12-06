@@ -38,7 +38,7 @@ If you rely on a Tier 2 target and hit a mismatch with how its tool actually loa
 
 ### Slash-Invocation: What's Actually Verified
 
-Every target gets the same eight skills (`spk-do`, `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-constitution`, `spk-glossary`) in that tool's own `skills/`-equivalent directory. Whether typing `/spk-do` (or `@spk-do`) actually works, though, depends on how that specific tool's runtime treats a Skills directory — that's runtime behavior, not something speckeep controls, and it differs per tool. All 19 targets have now been individually checked against official docs:
+Every target gets the same nine skills (`spk-do`, `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-module-changes`, `spk-constitution`, `spk-glossary`) in that tool's own `skills/`-equivalent directory. Whether typing `/spk-do` (or `@spk-do`) actually works, though, depends on how that specific tool's runtime treats a Skills directory — that's runtime behavior, not something speckeep controls, and it differs per tool. All 19 targets have now been individually checked against official docs:
 
 | Target | Invocable by name? | Notes |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ If you hit a target where the documented command doesn't appear, please open an 
 
 ## Generated Locations
 
-Every target receives the same eight self-contained skills at `<target-skills-dir>/`: `spk-do/`, `spk-package/`, `spk-audit/`, `spk-grill/`, `spk-repo-map/`, `spk-module-context/`, `spk-constitution/`, `spk-glossary/`, designed to be directly slash-invocable — see the verification table above for which targets that's actually confirmed on:
+Every target receives the same nine self-contained skills at `<target-skills-dir>/`: `spk-do/`, `spk-package/`, `spk-audit/`, `spk-grill/`, `spk-repo-map/`, `spk-module-context/`, `spk-module-changes/`, `spk-constitution/`, `spk-glossary/`, designed to be directly slash-invocable — see the verification table above for which targets that's actually confirmed on:
 
 - Claude: `.claude/skills/spk-*/`
 - Codex: `.codex/skills/spk-*/`
@@ -98,14 +98,15 @@ The managed `AGENTS.md` block is deliberately short (~1.3 KB EN): lanes, the rea
 
 ## Agent Discipline
 
-The generated surface is eight skills:
+The generated surface is nine skills:
 
 - `/spk-do` — the default one-pass card: one `do.md` (Goal/AC/tasks/`Proof:`), no `spec.md`/`plan.md`/`tasks.md`.
 - `/spk-package` — the escalation lane: `spec.md` + `tasks.md`, plus opt-in `plan.md`, `data-model.md`, or `contracts/` when the change really needs them.
 - `/spk-audit` — one independent checker covering `intent`, `evidence`, `diff`, `loop`, `scope`, and `challenge`; it reports and never rewrites.
 - `/spk-grill` — optional pre-work interview: resolves the design tree before anything is written (no artifacts by default, capped at 3 rounds / 12 questions).
 - `/spk-repo-map` — maintains `REPOSITORY_MAP.md` ("what is where": entrypoints, key paths, where-to-edit, and the `## Modules & Context` index).
-- `/spk-module-context <path>` — the agent reads a folder and writes/refreshes `<path>/CONTEXT.md` (purpose, how it works, contracts, gotchas). `REPOSITORY_MAP.md` points to these files so agents onboarding into a module/app start from its context instead of re-deriving the architecture.
+- `/spk-module-context <path>` — the agent reads a folder and writes/refreshes `<path>/.agent/context.md` plus `.agent/README.md` (purpose, how it works, contracts, gotchas); a legacy `CONTEXT.md` stays readable. `REPOSITORY_MAP.md` points to the bundle so agents onboarding into a module/app start from its context instead of re-deriving the architecture.
+- `/spk-module-changes <slug>` — writes or repairs one change fragment per touched module in `<module>/.agent/changelog/`; history is separate from the contract, and fragments are never edited.
 - `/spk-constitution` — writes and maintains the project constitution; `check`, `guard`, and `archive` block without a non-empty one.
 - `/spk-glossary` — maintains `.speckeep/glossary.md`, the shared domain language.
 

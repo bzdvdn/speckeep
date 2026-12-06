@@ -228,7 +228,7 @@ func TestSurfaceKeepsCoreAndContextSkills(t *testing.T) {
 	}
 	for _, want := range []string{
 		"do", "package", "audit", "grill",
-		"repo-map", "module-context", "constitution", "glossary",
+		"repo-map", "module-context", "module-changes", "constitution", "glossary",
 	} {
 		if !names[want] {
 			t.Errorf("2.0 surface is missing %q", want)

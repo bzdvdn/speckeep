@@ -37,7 +37,7 @@ speckeep doctor .
 ```
 
 - `REPOSITORY_MAP.md` — entrypoints, top-level код, ключевые пути и индекс `## Modules & Context`. Компактный и только про код.
-- `src/billing/CONTEXT.md` — что делает модуль, его контракты, подводные камни.
+- `src/billing/.agent/context.md` — что делает модуль, его контракты, подводные камни.
 - `CONSTITUTION.md` — неоспоримые правила.
 
 После этого обычный запрос идёт сразу в `/spk-do`; агент читает карту и контекст затронутого модуля вместо того, чтобы выводить архитектуру заново каждую сессию.
@@ -69,7 +69,7 @@ reply:    archive
 
 Status: in-progress
 Mode: card
-Context: REPOSITORY_MAP.md, server/report_export/CONTEXT.md, CONSTITUTION.md
+Context: .speckeep/constitution.summary.md, REPOSITORY_MAP.md, server/report_export/.agent/context.md
 Baseline: worktree:1a2b3c4d
 
 ## Goal
@@ -129,7 +129,7 @@ reply:    archive
 $ speckeep archive export-report .
 ║ status: completed
 ║ mode: move
-║ archive_dir: .../specs/archived/export-report/2026-12-04
+║ archive_dir: .../specs/archived/2026-12-04/export-report
 ```
 
 `--compact` хранит только `summary.md` плюс git-указатель `snapshot.sha` вместо копирования всех артефактов; `--restore` возвращает файлы. Паркуйте или отклоняйте работу через `--status deferred|superseded|abandoned|rejected --reason "<why>"` — эти статусы пропускают proof-гейты, поэтому они не способ обойти отсутствующий `Proof:`.
@@ -198,7 +198,7 @@ $ speckeep archive export-report .
 ```
 
 - `REPOSITORY_MAP.md` должен оставаться честным, когда меняются entrypoints или top-level структура. Он экономит больше токенов, чем любая оптимизация промпта: агенты читают его один раз вместо globbing.
-- `CONTEXT.md` — на модуль: назначение, как он работает, контракты, подводные камни. `REPOSITORY_MAP.md` ссылается на него и никогда его не дублирует.
+- `.agent/context.md` — на модуль: назначение, как он работает, контракты, подводные камни. `REPOSITORY_MAP.md` ссылается на него и никогда его не дублирует; изменения — в `.agent/changelog/`.
 - `.speckeep/glossary.md` фиксирует доменный язык один раз (`Invoice`, `Reconciliation`, `Export run`), чтобы агент перестал выдумывать синонимы. Его создаёт только `/spk-glossary`.
 
 ## 5. Оформление сырой идеи

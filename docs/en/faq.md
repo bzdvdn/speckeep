@@ -43,7 +43,7 @@ Stay in `/spk-do` while one card can hold the work: one surface, clear ACs, no c
 
 ## I upgraded but the old commands still exist — why?
 
-Prompts and skills are project-local. Upgrading the binary does not touch `.speckeep/templates/prompts/` or the generated skill directories, so run `speckeep refresh .` (preview it with `--dry-run`). In 2.0 refresh also removes the retired `sdd` router, the per-phase skill files, and the legacy phase prompts; only the eight active skills remain.
+Prompts and skills are project-local. Upgrading the binary does not touch `.speckeep/templates/prompts/` or the generated skill directories, so run `speckeep refresh .` (preview it with `--dry-run`). In 2.0 refresh also removes the retired `sdd` router, the per-phase skill files, and the legacy phase prompts; only the nine active skills remain.
 
 ## Does `verify` review code quality?
 

@@ -28,7 +28,7 @@ Stop if: правила остаются `TBD`/placeholder или конфлик
 - Укажите: Purpose, принципы, ограничения, tech stack, архитектуру, language policy, workflow.
 - Правила проекта для агента (запреты на правку, generated-код, обязательные проверки, attribution, синхронизация доков) живут в конституции — не предлагай отдельный rules-файл.
 - Всегда используйте шаблон `.speckeep/templates/constitution.md` как каркас и формат результата. Не ищите «примеры» в чужих конституциях/проектах ради формы: это лишний токен‑расход и дрейф.
-- Порядок durable-контекста: конституция → `REPOSITORY_MAP.md` → module `CONTEXT.md` → glossary; при расхождении docs и кода побеждают код и его проектный манифест, а расхождение фиксируется как Known Debt.
+- Порядок durable-контекста: конституция → `REPOSITORY_MAP.md` → module `.agent/context.md` → glossary; при расхождении docs и кода побеждают код и его проектный манифест, а расхождение фиксируется как Known Debt.
 - Constitution summary: запиши `.speckeep/constitution.summary.md` здесь; последующие фазы загружают его первым вместо полного файла (см. AGENTS.md).
 
 ## Output expectations

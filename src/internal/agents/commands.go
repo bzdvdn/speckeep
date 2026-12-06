@@ -18,6 +18,7 @@ var coreCommandOrder = []string{
 	"grill",
 	"repo-map",
 	"module-context",
+	"module-changes",
 	"constitution",
 	"glossary",
 }
@@ -128,8 +129,16 @@ func allCommands(shell string) []CommandDefinition {
 		},
 		{
 			Name:        "module-context",
-			Description: "Document a module: write/refresh CONTEXT.md for a folder (purpose, how it works, contracts)",
+			Description: "Document a module: write/refresh .agent/context.md for a folder (purpose, how it works, contracts)",
 			PromptPath:  ".speckeep/templates/prompts/module-context.md",
+			Extras:      nil,
+			Optional:    true,
+			Category:    "workflow",
+		},
+		{
+			Name:        "module-changes",
+			Description: "Write or repair per-module change fragments in .agent/changelog",
+			PromptPath:  ".speckeep/templates/prompts/module-changes.md",
 			Extras:      nil,
 			Optional:    true,
 			Category:    "workflow",

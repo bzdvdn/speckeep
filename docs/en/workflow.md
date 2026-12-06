@@ -256,7 +256,7 @@ Note: generated `.speckeep/scripts/*` wrappers compute the project root from the
 
 ### `archive`
 
-Copies a completed, superseded, rejected, abandoned, or deferred feature package into `specs/archived/<slug>/<YYYY-MM-DD>/`.
+Copies a completed, superseded, rejected, abandoned, or deferred feature package into `specs/archived/<YYYY-MM-DD>/<slug>/` (the legacy `<slug>/<date>` layout stays readable).
 
 Archive is CLI-only. For `completed`, the feature must be deterministically proven — no open tasks, every `[x]` task has a valid `Proof:`, and the verify policy is satisfied; a `verify.md` with status other than `pass` vetoes archiving. `superseded`, `abandoned`, `rejected`, and `deferred` skip those gates and may archive incomplete work (they still require an explicit `--reason`). Default archive status is `completed`. Legacy `completed` features without `Proof:` must add evidence or be archived with a non-completed status and a reason.
 
@@ -276,7 +276,8 @@ These commands sit beside the phase chain. None of them is a gate and none is re
 | `/spk-audit` | you want an independent `intent`/`evidence`/`diff`/`loop`/`scope` check | none, or a report on request |
 | `/spk-grill` | the idea is raw and the design tree is unresolved | none |
 | `/spk-repo-map` | navigation index is stale or missing | `REPOSITORY_MAP.md` |
-| `/spk-module-context` | a module contract is missing or stale | `<module>/CONTEXT.md` |
+| `/spk-module-context` | a module contract is missing or stale | `<module>/.agent/context.md` (+ `.agent/README.md`) |
+| `/spk-module-changes` | module history is missing or needs backfill | `<module>/.agent/changelog/*.md` |
 | `/spk-glossary` | shared domain language is needed | `.speckeep/glossary.md` |
 | `do:research` | a technical unknown must be resolved from primary sources | `research.md` |
 | `do:diagnose` | a bug's cause is unknown | none (fix + regression test) |

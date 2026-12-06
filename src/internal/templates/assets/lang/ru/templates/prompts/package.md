@@ -6,7 +6,7 @@
 
 ## Контракт
 
-Вход: запрос пользователя, `constitution`, `REPOSITORY_MAP.md`, `CONTEXT.md` затронутых модулей, опционально `research.md`/grill summary.
+Вход: запрос пользователя, `constitution`, `REPOSITORY_MAP.md`, `.agent/context.md` затронутых модулей, опционально `research.md`/grill summary.
 Выход: сначала `spec.md` + `tasks.md` (+ `data-model.md` / `contracts/*` / `plan.md` только когда реально нужно), затем реализованный код после подтверждения на чекпоинте.
 Стоп, если: задача влезает в card или intent неясен (сначала `/spk-grill`).
 
@@ -17,7 +17,7 @@
 3. **Design**: `plan.md` — только для настоящих design decisions (несколько реалистичных вариантов, migration/rollout, cross-boundary impact). Иначе фиксируй разовые решения как `DEC-*` в `tasks.md` → `## Implementation Context`.
 4. **Tasks**: запиши `tasks.md` по `.speckeep/templates/tasks.md`: `## Surface Map`, `Touches:` у каждой задачи, `## Implementation Context`, `## Acceptance Coverage` (`AC-* -> T*`). Группируй задачи по фазам; задач столько, сколько нужно deliverable (20–80 — норма, лимита нет). Каждый AC покрыт ≥ 1 задачей; у каждой задачи есть наблюдаемый outcome.
 5. **Чекпоинт**: остановись до кода. Покажи артефакты (`spec.md`, `tasks.md`, опционально `plan.md`/`data-model.md`/`contracts/`) и покрытие `AC-* -> T*`, затем спроси: реализуем сейчас? Продолжай только после явного «да»; если просили end-to-end — озвучь допущение один раз. Кода до ответа нет.
-6. **Implement**: одна фаза за раз; минимальный diff; только `Touches:`; узкие тесты/проверки; обнови `REPOSITORY_MAP.md`, если изменились структура/entrypoints; предложи `/spk-module-context <path>` для нового/перестроенного модуля. Каждая `[x]` требует `Proof: <kind> <path> [anchor]`.
+6. **Implement**: одна фаза за раз; минимальный diff; только `Touches:`; узкие тесты/проверки; обнови `REPOSITORY_MAP.md`, если изменились структура/entrypoints; предложи `/spk-module-context <path>` для нового/перестроенного модуля; для существенного изменения добавь по фрагменту в `.agent/changelog/` на затронутый модуль. Каждая `[x]` требует `Proof: <kind> <path> [anchor]`.
 7. **Gate**: запусти `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug>`; исправь findings. Не коммить — оставь diff человеку. Для рискованной работы — `/spk-audit evidence <slug>` как независимый evidence/diff review.
 8. **Close**: `speckeep archive <slug> .` (alt: `speckeep finish <slug> .`, если позволяет verify-политика).
 

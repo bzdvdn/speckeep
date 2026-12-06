@@ -867,3 +867,20 @@ func TestCheckDocsSyncSkipsWhenDocsAreTouched(t *testing.T) {
 		t.Fatalf("non-entrypoint change must not warn, got %+v", result.Findings)
 	}
 }
+
+// Windows and macOS filesystems are case-insensitive, so a module context
+// written as Context.md or CONTEXT.MD still counts as navigation docs.
+func TestCheckDocsSyncRecognisesModuleContextCaseInsensitively(t *testing.T) {
+	for _, ref := range []string{
+		"server/export/.agent/context.md",
+		"server/export/.agent/Context.md",
+		"server/export/CONTEXT.md",
+		"server\\export\\.agent\\context.md",
+	} {
+		var result CheckResult
+		checkDocsSync(&result, "card", "- [ ] T1.1 Ship. Touches: cmd/main.go, "+ref+"\n")
+		if containsFinding(result.Findings, "docs_sync_missing") {
+			t.Fatalf("%s must suppress docs_sync_missing, got %+v", ref, result.Findings)
+		}
+	}
+}

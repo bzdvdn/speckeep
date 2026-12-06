@@ -93,6 +93,7 @@ func InspectCard(ctx context.Context, cfg config.Config, root, cardPath string) 
 	}
 	text := string(content)
 	goal, acceptance, scope, tasks, coverage := cardSections(cfg.Language.Docs)
+	checkConstitutionReference(&result, cfg, root, cardDisplay, text)
 
 	checkRequiredHeading(&result, text, goal)
 	checkRequiredHeading(&result, text, acceptance)
@@ -227,6 +228,29 @@ func InspectCard(ctx context.Context, cfg config.Config, root, cardPath string) 
 	}
 
 	return result, nil
+}
+
+// checkConstitutionReference warns when a card's Context: still names the full
+// constitution while the generated summary exists.
+func checkConstitutionReference(result *CheckResult, cfg config.Config, root, display, text string) {
+	draftspecDir, err := cfg.DraftspecDir(root)
+	if err != nil {
+		return
+	}
+	if !fileExists(filepath.Join(draftspecDir, "constitution.summary.md")) {
+		return
+	}
+	for _, line := range strings.Split(text, "\n") {
+		trimmed := strings.TrimSpace(line)
+		lower := strings.ToLower(trimmed)
+		if !strings.HasPrefix(lower, "context:") && !strings.HasPrefix(lower, "контекст:") {
+			continue
+		}
+		if strings.Contains(lower, "constitution.md") {
+			result.AddStructuredWarn("full_constitution_reference", CategoryReadiness, display,
+				"card Context names CONSTITUTION.md while .speckeep/constitution.summary.md exists — load the summary; the full file is a fallback")
+		}
+	}
 }
 
 func cardBaseline(text string) string {

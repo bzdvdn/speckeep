@@ -2,7 +2,7 @@
 
 Status: in-progress
 Mode: card
-Context: REPOSITORY_MAP.md, <module>/CONTEXT.md, constitution
+Context: .speckeep/constitution.summary.md, REPOSITORY_MAP.md, <module>/.agent/context.md
 Baseline: <commit sha or worktree:<digest> from speckeep baseline>
 
 ## Цель

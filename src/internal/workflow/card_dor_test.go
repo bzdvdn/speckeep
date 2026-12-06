@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 
 	"speckeep/src/internal/config"
@@ -153,5 +154,56 @@ Ship the export.
 		if hasFinding(result, code) {
 			t.Fatalf("card must not have a %s limit, got %+v", code, result.Findings)
 		}
+	}
+}
+
+func TestCardContextPrefersConstitutionSummary(t *testing.T) {
+	card := `# Demo card
+
+Status: in-progress
+Mode: card
+Context: REPOSITORY_MAP.md, CONSTITUTION.md
+Baseline: HEAD
+
+## Goal
+Ship it.
+
+## Acceptance Criteria
+- AC-001 Given x When y Then z.
+
+## Scope
+- In: src/
+- Out: none
+
+## Tasks
+- [ ] T1.1 Do it — Touches: src/x.go
+
+## Acceptance Coverage
+- AC-001 -> T1.1
+`
+	root := t.TempDir()
+	writeDorCard(t, root, card)
+	if err := os.MkdirAll(filepath.Join(root, ".speckeep"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, ".speckeep", "constitution.summary.md"), []byte("Purpose: x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	result, err := InspectCard(context.Background(), config.Default(), root, "specs/active/demo/do.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !hasFinding(result, "full_constitution_reference") {
+		t.Fatalf("expected full_constitution_reference, got %+v", result.Findings)
+	}
+
+	card = strings.Replace(card, "CONSTITUTION.md", ".speckeep/constitution.summary.md", 1)
+	writeDorCard(t, root, card)
+	result, err = InspectCard(context.Background(), config.Default(), root, "specs/active/demo/do.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if hasFinding(result, "full_constitution_reference") {
+		t.Fatalf("summary context must not warn, got %+v", result.Findings)
 	}
 }

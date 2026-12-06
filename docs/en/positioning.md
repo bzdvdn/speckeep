@@ -18,7 +18,7 @@ speckeep 2.0 follows **proof-driven development (PDD)**: the task says what to d
 | Where acceptance lives | spec | task | card |
 | "Done" means | review + tests | review + `make check` | `Proof:` + `check` / `archive` |
 | Escalation | plan/design track | epic | `package` |
-| Agent surface | prompts and rules | roles (personas) | 8 skills + audit modes |
+| Agent surface | prompts and rules | roles (personas) | 9 skills + audit modes |
 | Always-on guidance | 2–6 KB | ~4 KB | ~1.3 KB |
 
 ## What PDD borrows

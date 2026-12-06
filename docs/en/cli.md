@@ -503,9 +503,21 @@ speckeep baseline export-report .
 speckeep baseline export-report . --json
 ```
 
+### `speckeep log [path]`
+
+Read-only chronological history: per-module `.agent/changelog/*.md` fragments plus archived feature summaries, newest first. Nothing is written, so parallel branches never conflict on a shared changelog.
+
+```bash
+speckeep log .
+speckeep log . --since 2026-11-01 --module server/report_export
+speckeep log . --slug export-report --json
+```
+
 ### `speckeep archive <slug> [path]`
 
-Moves a feature package into `<archive_dir>/<slug>/<YYYY-MM-DD>/` (default `specs/archived/`). Archive is the default close: it does not merge, commit, or push.
+Moves a feature package into `<archive_dir>/<YYYY-MM-DD>/<slug>/` (default `specs/archived/`). If the same slug was already archived that day, the snapshot goes to `<YYYY-MM-DD>-<HHMMSS>/<slug>/` so earlier history is never overwritten; the legacy `<slug>/<date>` layout stays readable. Archive is the default close: it does not merge, commit, or push.
+
+Each snapshot gets a human-readable `summary.md` (goal, `## What shipped` with the acceptance criteria). There is deliberately no shared archive `CHANGELOG.md`: parallel branches would conflict on it. Read the history with `speckeep log`, which merges archived summaries and module fragments.
 
 Statuses:
 
@@ -558,7 +570,7 @@ speckeep finish export-report . --dry-run
 
 ### `speckeep list-archive [path]`
 
-Lists archived features from `archive_dir/` (default: `specs/archived/`).
+Lists archived features from `archive_dir/` (default: `specs/archived/`). `--verbose` adds the archived goal; the newest snapshot per slug is shown.
 
 Shows one entry per slug (most recent snapshot) with status, archived date, and reason. Entries are sorted by date descending. Status values are color-coded: `completed` in green, `deferred` in yellow, `abandoned` and `rejected` in red.
 

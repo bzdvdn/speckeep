@@ -8,11 +8,13 @@ import (
 // Navigation docs that a behavior/entrypoint change should refresh.
 var docsSyncDocPrefixes = []string{"docs", "documentation"}
 
+// Keys are lowercase: Windows and macOS filesystems are case-insensitive,
+// so CONTEXT.md and context.md must both count as navigation docs.
 var docsSyncDocNames = map[string]bool{
-	"README.md":         true,
-	"README":            true,
-	"REPOSITORY_MAP.md": true,
-	"CONTEXT.md":        true,
+	"readme.md":         true,
+	"readme":            true,
+	"repository_map.md": true,
+	"context.md":        true,
 }
 
 // Entrypoint directories and files whose change usually alters how the
@@ -80,7 +82,7 @@ func checkDocsSync(result *CheckResult, display, content string) {
 		return
 	}
 	result.AddStructuredWarn("docs_sync_missing", CategoryConsistency, display,
-		fmt.Sprintf("entrypoints are touched (%s) but README.md / REPOSITORY_MAP.md / docs are not — update navigation docs or add a docs task",
+		fmt.Sprintf("entrypoints are touched (%s) but README.md / REPOSITORY_MAP.md / module .agent/context.md / docs are not — update navigation docs or add a docs task",
 			strings.Join(entrypoints, ", ")))
 }
 
@@ -113,11 +115,11 @@ func isDocsRef(segments []string) bool {
 	if len(segments) == 0 {
 		return false
 	}
-	name := segments[len(segments)-1]
+	name := strings.ToLower(segments[len(segments)-1])
 	if docsSyncDocNames[name] {
 		return true
 	}
-	return strings.HasPrefix(strings.ToLower(name), "readme")
+	return strings.HasPrefix(name, "readme")
 }
 
 func isEntrypointRef(segments []string) bool {
