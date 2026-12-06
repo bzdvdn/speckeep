@@ -920,3 +920,74 @@ func TestCheckWarnsWhenAgentsLacksRulesPointer(t *testing.T) {
 		t.Fatalf("expected a warning about the missing rules pointer, got %+v", result.Findings)
 	}
 }
+
+func TestCheckWarnsAboutHistoryWithoutContext(t *testing.T) {
+	root := t.TempDir()
+	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh", AgentTargets: []string{"claude"}}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	history := filepath.Join(root, "server", "export", ".agent", "changelog")
+	if err := os.MkdirAll(history, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(history, "2026-12-06-120000-change.md"), []byte("### 2026-12-06 — change\n- Bullet.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := Check(context.Background(), root)
+	if err != nil {
+		t.Fatalf("Check returned error: %v", err)
+	}
+	if !hasFinding(result, "warning", "has .agent/changelog/ but no .agent/context.md") {
+		t.Fatalf("missing bundle warning: %+v", result.Findings)
+	}
+}
+
+func TestCheckWarnsAboutLegacyContextNextToHistory(t *testing.T) {
+	root := t.TempDir()
+	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh", AgentTargets: []string{"claude"}}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	module := filepath.Join(root, "server", "export")
+	if err := os.MkdirAll(filepath.Join(module, ".agent", "changelog"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(module, "CONTEXT.md"), []byte("# Export\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := Check(context.Background(), root)
+	if err != nil {
+		t.Fatalf("Check returned error: %v", err)
+	}
+	if !hasFinding(result, "warning", "legacy CONTEXT.md") {
+		t.Fatalf("missing legacy bundle warning: %+v", result.Findings)
+	}
+}
+
+func TestCheckWarnsAboutPluralChangelogs(t *testing.T) {
+	root := t.TempDir()
+	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh", AgentTargets: []string{"claude"}}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, ".speckeep", "changelogs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := Check(context.Background(), root)
+	if err != nil {
+		t.Fatalf("Check returned error: %v", err)
+	}
+	if !hasFinding(result, "warning", "rename it to changelog") {
+		t.Fatalf("missing plural warning: %+v", result.Findings)
+	}
+}
+
+func hasFinding(result Result, level, substring string) bool {
+	for _, finding := range result.Findings {
+		if finding.Level == level && strings.Contains(finding.Message, substring) {
+			return true
+		}
+	}
+	return false
+}

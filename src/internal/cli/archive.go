@@ -28,6 +28,7 @@ type ArchiveResult struct {
 	Files      []string `json:"files,omitempty"`
 	Restored   []string `json:"restored,omitempty"`
 	Warning    string   `json:"warning,omitempty"`
+	Hints      []string `json:"hints,omitempty"`
 	Error      string   `json:"error,omitempty"`
 }
 
@@ -143,6 +144,22 @@ func archiveFeature(root, slug, status, reason string, copyMode, compact, commit
 	archiveDir, err := cfg.ArchiveDir(root)
 	if err != nil {
 		return result, err
+	}
+
+	// Bundle hints are computed while the card is still active; they never
+	// block the close, they only name the follow-up.
+	if noContext, missingFragment := workflow.ModuleCloseHints(context.Background(), cfg, root, slug); len(noContext) > 0 || missingFragment {
+		seen := map[string]bool{}
+		for _, module := range noContext {
+			if module == "" || seen[module] {
+				continue
+			}
+			seen[module] = true
+			result.Hints = append(result.Hints, "module "+module+" keeps history without .agent/context.md — run /spk-module-context "+module)
+		}
+		if missingFragment {
+			result.Hints = append(result.Hints, "no .agent/changelog fragment for this close — run /spk-module-changes "+slug)
+		}
 	}
 
 	// Check preconditions
@@ -395,9 +412,9 @@ func archiveFeature(root, slug, status, reason string, copyMode, compact, commit
 	}
 
 	// Generate summary.md
-	goal, acs := featureDigest(cfg, root, slug)
+	goal, acs, dropped := featureDigest(cfg, root, slug)
 	summaryPath := filepath.Join(slugArchiveDir, "summary.md")
-	if err := generateArchiveSummary(summaryPath, slug, status, reason, state, result.Files, cfg, compact, branch, headSHA, goal, acs); err != nil {
+	if err := generateArchiveSummary(summaryPath, slug, status, reason, state, result.Files, cfg, compact, branch, headSHA, goal, acs, dropped); err != nil {
 		return result, fmt.Errorf("generate summary: %w", err)
 	}
 	result.Files = append([]string{"summary.md"}, result.Files...)
@@ -700,6 +717,9 @@ func outputArchiveResult(cmd *cobra.Command, result ArchiveResult, jsonOutput bo
 			fmt.Fprintf(w, "\n%s Warning: %s\n", styleWarn(w, "!"), result.Warning)
 		}
 		fmt.Fprintf(w, "\n%s Feature archived successfully\n", styleOK(w, "✓"))
+		for _, hint := range result.Hints {
+			fmt.Fprintf(w, "hint: %s\n", hint)
+		}
 	}
 
 	return nil

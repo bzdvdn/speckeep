@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -33,6 +34,7 @@ func newLogCmd() *cobra.Command {
 		slug    string
 		module  string
 		jsonOut bool
+		verbose bool
 		limit   int
 	)
 
@@ -72,7 +74,7 @@ on parallel branches.`,
 				fmt.Fprintln(cmd.OutOrStdout(), string(encoded))
 				return nil
 			}
-			printLog(cmd, entries)
+			printLog(cmd, entries, verbose)
 			return nil
 		},
 	}
@@ -81,6 +83,7 @@ on parallel branches.`,
 	cmd.Flags().StringVar(&module, "module", "", "Only module fragments under this path")
 	cmd.Flags().BoolVar(&jsonOut, "json", false, "Output as JSON")
 	cmd.Flags().IntVar(&limit, "limit", 50, "Maximum entries to print (0 = all)")
+	cmd.Flags().BoolVar(&verbose, "verbose", false, "Expand grouped fragments of one card")
 	return cmd
 }
 
@@ -238,24 +241,84 @@ func parseFragment(rel, path string) (logEntry, bool) {
 	}, true
 }
 
-func printLog(cmd *cobra.Command, entries []logEntry) {
+func printLog(cmd *cobra.Command, entries []logEntry, verbose bool) {
 	w := cmd.OutOrStdout()
 	if len(entries) == 0 {
 		fmt.Fprintln(w, "No history entries.")
 		return
 	}
-	for _, entry := range entries {
-		line := fmt.Sprintf("%s  %-20s  %-7s", entry.Date, entry.Slug, entry.Kind)
-		if entry.Module != "" {
-			line += "  " + entry.Module
+	for _, group := range groupLogEntries(entries) {
+		if len(group) == 1 {
+			printLogEntry(w, group[0])
+			continue
 		}
-		if entry.Status != "" {
-			line += "  (" + entry.Status + ")"
+		// One change may touch several owners; Card: ties the fragments
+		// together, so a human sees one change, not N lookalikes.
+		fmt.Fprintf(w, "%s  %-20s  %-7s  %d fragments (%s)", group[0].Date, group[0].Slug, group[0].Kind, len(group), logOwners(group))
+		if group[0].Title != "" {
+			fmt.Fprintf(w, "  %s", group[0].Title)
 		}
-		if entry.Title != "" {
-			line += "  " + entry.Title
+		fmt.Fprintln(w)
+		if verbose {
+			for _, entry := range group {
+				owner := entry.Module
+				if owner == "" {
+					owner = "root"
+				}
+				fmt.Fprintf(w, "    %s: %s — %s\n", owner, entry.Title, entry.Path)
+			}
 		}
-		fmt.Fprintln(w, line)
 	}
 	fmt.Fprintf(w, "\n%d entries\n", len(entries))
+}
+
+func printLogEntry(w io.Writer, entry logEntry) {
+	line := fmt.Sprintf("%s  %-20s  %-7s", entry.Date, entry.Slug, entry.Kind)
+	if entry.Module != "" {
+		line += "  " + entry.Module
+	}
+	if entry.Status != "" {
+		line += "  (" + entry.Status + ")"
+	}
+	if entry.Title != "" {
+		line += "  " + entry.Title
+	}
+	fmt.Fprintln(w, line)
+}
+
+// groupLogEntries folds change fragments that share a Card: into one group,
+// keeping the newest-first order of their first appearance. Archive closes and
+// fragments without a Card stay single.
+func groupLogEntries(entries []logEntry) [][]logEntry {
+	var groups [][]logEntry
+	index := map[string]int{}
+	for _, entry := range entries {
+		if entry.Kind == "change" && entry.Card != "" {
+			key := "card:" + entry.Card
+			if at, ok := index[key]; ok {
+				groups[at] = append(groups[at], entry)
+				continue
+			}
+			index[key] = len(groups)
+		}
+		groups = append(groups, []logEntry{entry})
+	}
+	return groups
+}
+
+func logOwners(group []logEntry) string {
+	seen := map[string]bool{}
+	var owners []string
+	for _, entry := range group {
+		owner := entry.Module
+		if owner == "" {
+			owner = "root"
+		}
+		if seen[owner] {
+			continue
+		}
+		seen[owner] = true
+		owners = append(owners, owner)
+	}
+	return strings.Join(owners, ", ")
 }

@@ -24,10 +24,10 @@ func cleanupArchiveDir(archiveDir, snapshotDir string) {
 
 // featureDigest extracts the human goal and acceptance criteria from the card
 // (do.md) or the package spec.
-func featureDigest(cfg config.Config, root, slug string) (string, []string) {
+func featureDigest(cfg config.Config, root, slug string) (string, []string, []string) {
 	specsDir, err := cfg.SpecsDir(root)
 	if err != nil {
-		return "", nil
+		return "", nil, nil
 	}
 	source, ok := featurepaths.ResolveTaskCard(specsDir, slug)
 	if !ok {
@@ -36,14 +36,14 @@ func featureDigest(cfg config.Config, root, slug string) (string, []string) {
 		}
 	}
 	if !ok {
-		return "", nil
+		return "", nil, nil
 	}
 	content, err := os.ReadFile(source)
 	if err != nil {
-		return "", nil
+		return "", nil, nil
 	}
 	text := string(content)
-	return goalFromMarkdown(text), acceptanceLines(text)
+	return goalFromMarkdown(text), acceptanceLines(text), droppedLines(text)
 }
 
 func goalFromMarkdown(text string) string {
@@ -91,7 +91,7 @@ func acceptanceLines(text string) []string {
 	return out
 }
 
-func generateArchiveSummary(path, slug, status, reason string, state workflow.FeatureState, files []string, cfg config.Config, compact bool, branch, headSHA, goal string, acs []string) error {
+func generateArchiveSummary(path, slug, status, reason string, state workflow.FeatureState, files []string, cfg config.Config, compact bool, branch, headSHA, goal string, acs, dropped []string) error {
 	var sb strings.Builder
 
 	sb.WriteString("---\n")
@@ -129,6 +129,14 @@ func generateArchiveSummary(path, slug, status, reason string, state workflow.Fe
 		}
 	}
 	sb.WriteString("\n")
+
+	if len(dropped) > 0 {
+		sb.WriteString("## Dropped\n\n")
+		for _, entry := range dropped {
+			sb.WriteString(fmt.Sprintf("- %s\n", entry))
+		}
+		sb.WriteString("\n")
+	}
 
 	sb.WriteString("## Status\n\n")
 	sb.WriteString(fmt.Sprintf("- tasks: %d/%d completed\n", state.TasksCompleted, state.TasksTotal))
@@ -181,4 +189,27 @@ func yamlScalar(value string) string {
 		return `""`
 	}
 	return fmt.Sprintf("%q", value)
+}
+
+// droppedLines reads the ## Dropped section of a card so the archive summary
+// keeps the reasons instead of silently losing work that was not shipped.
+func droppedLines(text string) []string {
+	var out []string
+	inSection := false
+	for _, line := range strings.Split(text, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "#") {
+			title := strings.ToLower(strings.TrimSpace(strings.TrimLeft(trimmed, "#")))
+			inSection = strings.HasPrefix(title, "dropped") || strings.HasPrefix(title, "отброшено") || strings.HasPrefix(title, "снято")
+			continue
+		}
+		if !inSection {
+			continue
+		}
+		value := strings.TrimSpace(strings.TrimLeft(trimmed, "-*"))
+		if value != "" {
+			out = append(out, value)
+		}
+	}
+	return out
 }
