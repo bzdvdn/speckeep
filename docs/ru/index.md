@@ -7,6 +7,7 @@
 Документация разбита на несколько практических разделов:
 
 - [Обзор](overview.md)
+- [Proof Cards](positioning.md)
 - [CLI](cli.md)
 - [Модель workflow](workflow.md)
 - [Архитектура](architecture.md)

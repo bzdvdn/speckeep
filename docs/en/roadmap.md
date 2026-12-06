@@ -4,7 +4,7 @@ This roadmap focuses on the next practical iterations for SpecKeep rather than a
 
 ## Direction
 
-SpecKeep should continue to position itself between heavier spec-driven systems and looser change-driven systems:
+speckeep positions itself through Proof Cards — between heavier spec-driven systems and looser change-driven ones:
 
 - stricter than OpenSpec
 - lighter than spec-kit

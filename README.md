@@ -7,9 +7,9 @@
 [![Go Report Card](https://goreportcard.com/badge/github.com/bzdvdn/speckeep)](https://goreportcard.com/report/github.com/bzdvdn/speckeep)
 [![docs](https://img.shields.io/badge/docs-online-3c8772)](https://bzdvdn.github.io/speckeep/)
 
-**Strict, lightweight spec-driven development for coding agents.** `speckeep` keeps specs, plans, tasks, and traceability in plain files so agents and people stay aligned — without heavy process.
+**Proof Cards: task-first development for coding agents.** One card per deliverable, checked evidence for every closed task, and history beside the code — plain files, no heavy process.
 
-English · [Русский](README.ru.md) · [Docs](https://bzdvdn.github.io/speckeep/) · [Approach: proof-driven development](docs/en/positioning.md) · [Roadmap](docs/en/roadmap.md) · [Releases](https://github.com/bzdvdn/speckeep/releases)
+English · [Русский](README.ru.md) · [Docs](https://bzdvdn.github.io/speckeep/) · [Approach: Proof Cards](docs/en/positioning.md) · [Roadmap](docs/en/roadmap.md) · [Releases](https://github.com/bzdvdn/speckeep/releases)
 
 ![speckeep demo: init → do card → check → archive](demo/speckeep-demo.gif)
 
@@ -126,7 +126,7 @@ speckeep trace <slug> [path] [--tests|--files]
 speckeep trace --file <path> [path]
 speckeep trace init <slug> [path]
 speckeep log [path] [--since <YYYY-MM-DD>] [--slug <slug>] [--module <path>] [--json]
-speckeep task list|next|show|add|close|reopen <slug> [task-id|title] [path] [--proof "..."] [--touches <path>] [--json]
+speckeep task list|next|show|add|edit|drop|close|reopen <slug> [task-id|title] [path] [--proof "..."] [--touches <path>] [--json]
 speckeep resume <slug> [path] [--json] [--history <n>]
 speckeep where <path> [path] [--archived] [--json]
 speckeep checks <slug> [path] [--run] [--json]

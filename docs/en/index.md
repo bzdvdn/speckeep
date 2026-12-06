@@ -7,6 +7,7 @@
 This documentation is organized into a few practical guides:
 
 - [Overview](overview.md)
+- [Proof Cards](positioning.md)
 - [CLI Reference](cli.md)
 - [Workflow Model](workflow.md)
 - [Architecture](architecture.md)

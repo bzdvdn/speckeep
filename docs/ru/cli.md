@@ -200,6 +200,8 @@ speckeep archive legacy-feature . --status deferred --reason "pre-1.4 work witho
 
 Используй `--json`, если нужен machine-readable output для automation и CI.
 
+`doctor` также сообщает о несоответствиях бандла: модуль с `.agent/changelog/`, но без `.agent/context.md` (включая legacy `CONTEXT.md` рядом с новой историей), и папка `changelogs/`, которую `speckeep log` не читает.
+
 ### `speckeep dashboard [path]`
 
 Отображает визуальный дашборд всех активных фич в проекте.
@@ -520,13 +522,15 @@ speckeep baseline export-report . --json
 
 Read-only хронология: фрагменты `.agent/changelog/*.md` по модулям плюс архивные summary, новые сверху. Ничего не пишет, поэтому параллельные ветки не конфликтуют в общем changelog.
 
+Фрагменты одного изменения несут один `Card:` и показываются одной строкой — `2 fragments (server/export, root)` — потому что изменение может задевать нескольких владельцев. `--verbose` раскрывает каждый фрагмент с путём; `--json` остаётся плоским списком.
+
 ```bash
 speckeep log .
 speckeep log . --since 2026-11-01 --module server/report_export
 speckeep log . --slug export-report --json
 ```
 
-### `speckeep task <list|next|show|add|close|reopen> <slug> [path]`
+### `speckeep task <list|next|show|add|edit|drop|close|reopen> <slug> [path]`
 
 Детерминированные правки карточки или `tasks.md`: агенту не нужно вручную писать markdown задач. Каждый вызов меняет одну задачу и сохраняет остальное — переводы строк (LF или CRLF), UTF-8 BOM, отступы и посторонние секции.
 
@@ -538,9 +542,13 @@ speckeep task add export-report "Cover the empty state" --touches tests/report_e
 speckeep task reopen export-report T1.3
 speckeep task next export-report .            # одна строка: T1.3 Add the toolbar button
 speckeep task show export-report T1.3         # только блок этой задачи
+speckeep task edit export-report T1.2 --title "Wire endpoint and validate the filter"
+speckeep task drop export-report T1.4 --reason "covered by T1.1"
 ```
 
-`close` сначала проверяет proof: `code`/`test`/`docs`/`chore`/`manual` требуют существующий файл (папка отклоняется, потому что `trace` сопоставляет proof с файлом), `command` — `exit=0`. `add` продолжает нумерацию последней фазы и вставляет задачу до следующей секции. У всех подкоманд есть `--json` и `--dry-run`.
+`close` сначала проверяет proof: `code`/`test`/`docs`/`chore`/`manual` требуют существующий файл (папка отклоняется, потому что `trace` сопоставляет proof с файлом), `command` — `exit=0`. `add` продолжает нумерацию последней фазы и вставляет задачу до следующей секции.
+
+`edit` и `drop` — пара для сверки. `edit --title/--touches` переписывает строку задачи, не трогая чекбокс, id и `Proof:`. `drop --reason` удаляет задачу, вычищает её id из `## Acceptance Coverage` и записывает в `## Dropped` — снятая задача никогда не становится `[x]` с чужим proof. Если критерий приёмки теряет последнюю задачу, `drop` предупреждает, а `check` продолжает падать (`acceptance_without_task`), пока AC не обновят или не заменят. Запись в `## Dropped` без причины даёт `dropped_without_reason`. У всех подкоманд есть `--json` и `--dry-run`.
 
 ### `speckeep resume <slug> [path]`
 
@@ -584,6 +592,8 @@ speckeep fix export-report . --brief          # одна строка: N auto, M
 ```
 
 ### `speckeep archive <slug> [path]`
+
+При успехе печатает максимум две подсказки: модуль, который держит историю без `.agent/context.md` (`/spk-module-context <path>`), и закрытие без фрагмента `.agent/changelog` (`/spk-module-changes <slug>`). Подсказки никогда не блокируют закрытие.
 
 Переносит feature package в `<archive_dir>/<YYYY-MM-DD>/<slug>/` (по умолчанию `specs/archived/`). Если этот slug уже архивировали в тот же день, снимок уходит в `<YYYY-MM-DD>-<HHMMSS>/<slug>/`, чтобы не затереть историю; старая схема `<slug>/<date>` остаётся читаемой. Archive — способ закрытия по умолчанию: не мерджит, не коммитит и не пушит.
 

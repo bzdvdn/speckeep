@@ -200,6 +200,8 @@ Checks workspace health.
 
 Use `--json` for machine-readable output in automation and CI.
 
+`doctor` also reports bundle inconsistencies: a module with `.agent/changelog/` but no `.agent/context.md` (including a legacy `CONTEXT.md` kept next to new history), and a `changelogs/` directory, which `speckeep log` does not read.
+
 ### `speckeep dashboard [path]`
 
 Displays a visual dashboard of all active features in the project.
@@ -508,13 +510,15 @@ speckeep baseline export-report . --json
 
 Read-only chronological history: per-module `.agent/changelog/*.md` fragments plus archived feature summaries, newest first. Nothing is written, so parallel branches never conflict on a shared changelog.
 
+Fragments of one change carry the same `Card:` and are shown as one line — `2 fragments (server/export, root)` — because a change may span several owners. `--verbose` expands each fragment with its path; `--json` stays a flat entry list.
+
 ```bash
 speckeep log .
 speckeep log . --since 2026-11-01 --module server/report_export
 speckeep log . --slug export-report --json
 ```
 
-### `speckeep task <list|next|show|add|close|reopen> <slug> [path]`
+### `speckeep task <list|next|show|add|edit|drop|close|reopen> <slug> [path]`
 
 Deterministic edits to a card or `tasks.md`, so an agent never hand-writes the task markdown. Each call changes one task and preserves the rest of the file: line endings (LF or CRLF), a UTF-8 BOM, indentation and unrelated sections.
 
@@ -526,9 +530,13 @@ speckeep task add export-report "Cover the empty state" --touches tests/report_e
 speckeep task reopen export-report T1.3
 speckeep task next export-report .            # one line: T1.3 Add the toolbar button
 speckeep task show export-report T1.3         # only that task block
+speckeep task edit export-report T1.2 --title "Wire endpoint and validate the filter"
+speckeep task drop export-report T1.4 --reason "covered by T1.1"
 ```
 
-`close` validates the proof first: `code`/`test`/`docs`/`chore`/`manual` need an existing file (a directory is rejected, because `trace` resolves proofs to files), and `command` must state `exit=0`. `add` continues the numbering of the last phase and appends before the next section. All subcommands accept `--json` and `--dry-run`.
+`close` validates the proof first: `code`/`test`/`docs`/`chore`/`manual` need an existing file (a directory is rejected, because `trace` resolves proofs to files), and `command` must state `exit=0`. `add` continues the numbering of the last phase and appends before the next section.
+
+`edit` and `drop` are the reconciliation pair. `edit --title/--touches` rewrites the task line without touching its checkbox, id or `Proof:`. `drop --reason` removes the task, clears its id from `## Acceptance Coverage`, and records it under `## Dropped` — a dropped task is never `[x]` with a borrowed proof. If an acceptance criterion loses its last task, `drop` warns and `check` keeps failing (`acceptance_without_task`) until the AC is updated or replaced. A `## Dropped` entry without a reason is reported as `dropped_without_reason`. All subcommands accept `--json` and `--dry-run`.
 
 ### `speckeep resume <slug> [path]`
 
@@ -572,6 +580,8 @@ speckeep fix export-report . --brief          # one line: N auto, M manual
 ```
 
 ### `speckeep archive <slug> [path]`
+
+On success it prints at most two follow-up hints: a module that keeps history without `.agent/context.md` (`/spk-module-context <path>`) and a close with no `.agent/changelog` fragment (`/spk-module-changes <slug>`). Hints never block the close.
 
 Moves a feature package into `<archive_dir>/<YYYY-MM-DD>/<slug>/` (default `specs/archived/`). If the same slug was already archived that day, the snapshot goes to `<YYYY-MM-DD>-<HHMMSS>/<slug>/` so earlier history is never overwritten; the legacy `<slug>/<date>` layout stays readable. Archive is the default close: it does not merge, commit, or push.
 

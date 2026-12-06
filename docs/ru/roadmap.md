@@ -4,7 +4,7 @@
 
 ## Направление
 
-SpecKeep должен и дальше занимать позицию между тяжелыми spec-driven системами и более свободными change-driven системами:
+speckeep держит позицию через Proof Cards — между тяжёлыми spec-driven системами и более свободными change-driven:
 
 - строже, чем OpenSpec
 - легче, чем spec-kit
