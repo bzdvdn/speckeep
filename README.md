@@ -309,7 +309,7 @@ During implementation, record evidence for each completed task as a `Proof:` lin
   Proof: test src/tests/export_test.go TestExportFlow
 ```
 
-`Proof: <kind> <path> [<anchor>]`, where `kind` is `code|test|docs|chore`. A checked task without a `Proof:` entry is not done — `speckeep check` and a `completed` archive block it. Evidence is read only from `tasks.md` and `do.md`; there are no trace markers in source code.
+`Proof: <kind> <path> [<anchor>]`, where `kind` is `code|test|docs|chore` (or `command exit=0 <cmd>`, or `manual <path> <note>`); `speckeep task close` writes and validates it. A checked task without a `Proof:` entry is not done — `speckeep check` and a `completed` archive block it. Evidence is read only from `tasks.md` and `do.md`; there are no trace markers in source code.
 
 Verify with:
 

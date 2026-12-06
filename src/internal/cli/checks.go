@@ -47,8 +47,9 @@ depend on shell syntax are reported instead of being guessed.`,
 		Example: `  speckeep checks export-report .
   speckeep checks export-report . --run
   speckeep checks export-report . --json`,
-		Args:         cobra.RangeArgs(1, 2),
-		SilenceUsage: true,
+		Args:          cobra.RangeArgs(1, 2),
+		SilenceUsage:  true,
+		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := "."
 			if len(args) > 1 {

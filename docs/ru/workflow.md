@@ -177,7 +177,7 @@ AC-001 -> T1.1, T2.1
 
 Для каждой завершенной задачи (`[x]`) в `tasks.md` записывается строка **`Proof:`** непосредственно под отмеченной задачей. Доказательства живут только в `tasks.md` — trace-маркеров в исходном коде нет.
 
-Формат записи: `Proof: <kind> <path> [<anchor>]`, где `kind` — одно из `code|test|docs|chore`, `path` — путь относительно корня репозитория, `anchor` — owning-функция/тест/тип (опционален, но рекомендуется).
+Формат записи: `Proof: <kind> <path> [<anchor>]`, где `kind` — одно из `code|test|docs|chore` (или `command exit=0 <cmd>`, или `manual <path> <note>`), `path` — путь относительно корня репозитория, `anchor` — owning-функция/тест/тип (опционален, но рекомендуется).
 
 ```text
 Proof: code src/handlers/export.go ExportHandler

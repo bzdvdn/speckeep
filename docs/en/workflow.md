@@ -182,7 +182,7 @@ Evidence for completed work is recorded as `Proof:` entries in `tasks.md` — th
 
 For every completed task (`[x]`) in `tasks.md`, write a `Proof:` line directly under the checked task:
 
-- format: `Proof: <kind> <path> [<anchor>]`, where `kind` is `code|test|docs|chore`, `path` is a repo-root-relative path, and `anchor` is the owning function/test/type name (optional but recommended)
+- format: `Proof: <kind> <path> [<anchor>]`, where `kind` is `code|test|docs|chore` (or `command exit=0 <cmd>`, or `manual <path> <note>`), `path` is a repo-root-relative path, and `anchor` is the owning function/test/type name (optional but recommended)
 - examples: `Proof: code src/handlers/export.go ExportHandler`, `Proof: test src/tests/export_test.go TestExportFlow`, `Proof: docs docs/export.md`
 - a `[x]` task without at least one `Proof:` entry is NOT done; `speckeep check` and a `completed` archive block it
 - `Proof:` entries MUST point to existing files (missing file is a hardened error); anchors SHOULD resolve to owning symbols (missing anchor is a warning)

@@ -52,7 +52,9 @@ active features that touch the path, and points at the checks to run. Test
 locations are marked as guesses, never as facts.`,
 		Example: `  speckeep where server/report_export/handler.go
   speckeep where src\export . --json`,
-		Args: cobra.RangeArgs(1, 2),
+		Args:          cobra.RangeArgs(1, 2),
+		SilenceUsage:  true,
+		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := "."
 			if len(args) > 1 {

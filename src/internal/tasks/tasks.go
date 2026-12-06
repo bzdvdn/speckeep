@@ -307,6 +307,11 @@ func nextTaskID(all []Task) string {
 // ValidateProof checks the shape of "kind path [anchor]" and, for commands,
 // requires an explicit zero exit code. A proof that cannot be checked is not a
 // proof.
+//
+// The kinds match trace and rules.md: code, test, docs (doc is an accepted
+// alias), chore, command, manual. manual still needs a real path — a screenshot
+// or a report — so `speckeep trace` resolves a file instead of reading the rest
+// of the sentence as one.
 func ValidateProof(root, proof string) error {
 	fields := strings.Fields(strings.TrimSpace(proof))
 	if len(fields) == 0 {
@@ -314,13 +319,20 @@ func ValidateProof(root, proof string) error {
 	}
 	kind := strings.ToLower(fields[0])
 	switch kind {
-	case "code", "test", "doc":
+	case "code", "test", "docs", "doc", "chore", "manual":
 		if len(fields) < 2 {
-			return fmt.Errorf("proof %q needs a path, e.g. code internal/export/handler.go ExportHandler", proof)
+			return fmt.Errorf("proof %q needs a path, e.g. %s internal/export/handler.go ExportHandler", proof, kind)
 		}
 		path := filepath.Join(root, filepath.FromSlash(strings.ReplaceAll(fields[1], "\\", "/")))
-		if _, err := os.Stat(path); err != nil {
+		info, err := os.Stat(path)
+		if err != nil {
 			return fmt.Errorf("proof path %q does not exist under the project root", fields[1])
+		}
+		// trace resolves a proof to a file; a directory would be reported as
+		// missing, so reject it here instead of writing a proof that cannot
+		// be checked.
+		if info.IsDir() {
+			return fmt.Errorf("proof path %q is a directory; point at the test or artifact file", fields[1])
 		}
 		return nil
 	case "command":
@@ -334,13 +346,8 @@ func ValidateProof(root, proof string) error {
 			return fmt.Errorf("proof %q records a non-zero exit; a failing command is not proof", proof)
 		}
 		return nil
-	case "manual":
-		if len(fields) < 2 {
-			return errors.New("manual proof needs a short description")
-		}
-		return nil
 	default:
-		return fmt.Errorf("unknown proof kind %q: use code, test, command, doc, or manual", kind)
+		return fmt.Errorf("unknown proof kind %q: use code, test, docs, chore, command, or manual <path>", kind)
 	}
 }
 

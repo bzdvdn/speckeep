@@ -28,7 +28,15 @@
 - `/spk-glossary` — создать/обновить `.speckeep/glossary.md`
 - `/spk-grill` — опциональный pre-flight: раскрыть design tree и рекомендовать `do` или `package`
 
-`research`, `diagnose` и `hotfix` — inline-режимы `/spk-do`. `handoff`, `resume`, `recap` и `rollback` сняты: используй `speckeep status` / `speckeep context` и end block.
+`research`, `diagnose` и `hotfix` — inline-режимы `/spk-do`. `handoff`, `recap` и `rollback` сняты как скиллы: используй `speckeep status` и end block. Скилл `resume` тоже снят, но `speckeep resume <slug> .` остаётся read-only пакетом (первая открытая задача, её Touches, контекст модуля, checks).
+
+## Помощники агента (только CLI)
+
+- `speckeep where <path>` — модуль, контракт, история, владельцы и проверки для одного пути; дешевле `ls`/`find`.
+- `speckeep resume <slug> .` — первая открытая задача, её `Touches:`, контекст модуля, checks, blockers.
+- `speckeep task close <slug> <id> --proof "…"` — пишет `[x]` + `Proof:` и проверяет путь или `exit=0`; `task add` и `task reopen` дополняют набор.
+- `speckeep checks <slug> --run` — command-proofs + `## Verify` модулей + `workflow.checks`, запуск без shell.
+- `speckeep log .` — фрагменты изменений модулей и закрытия архива, новые сверху; общего файла changelog нет.
 
 ## Закрытие (только CLI)
 

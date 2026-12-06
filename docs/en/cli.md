@@ -329,7 +329,7 @@ speckeep context --project . --json
 Parses `Proof:` entries from `tasks.md` to map completed tasks to implementation evidence. It does not scan source code.
 
 The `Proof:` line directly under each completed `[x]` task follows the format:
-- `Proof: <kind> <path> [<anchor>]`, where `kind` is `code|test|docs|chore|command`, `path` is a repo-root-relative path, and `anchor` is the owning function/test/type name (optional but recommended). For gates use `Proof: command exit=0 <command>`; the `exit=` token is mandatory and `command` needs no file or anchor.
+- `Proof: <kind> <path> [<anchor>]`, where `kind` is `code|test|docs|chore|command` (and `manual <path> <note>`), `path` is a repo-root-relative path, and `anchor` is the owning function/test/type name (optional but recommended). For gates use `Proof: command exit=0 <command>`; the `exit=` token is mandatory and `command` needs no file or anchor.
 - examples: `Proof: code src/handlers/export.go ExportHandler`, `Proof: test src/tests/export_test.go TestExportFlow`, `Proof: docs docs/export.md`.
 
 This command reports orphaned/duplicate/missing proof, missing files, and warns on missing anchors.
@@ -525,7 +525,7 @@ speckeep task add export-report "Cover the empty state" --touches tests/report_e
 speckeep task reopen export-report T1.3
 ```
 
-`close` validates the proof first: `code`/`test`/`doc` need an existing path, `command` must state `exit=0`, `manual` needs a description. `add` continues the numbering of the last phase and appends before the next section. All subcommands accept `--json` and `--dry-run`.
+`close` validates the proof first: `code`/`test`/`docs`/`chore`/`manual` need an existing file (a directory is rejected, because `trace` resolves proofs to files), and `command` must state `exit=0`. `add` continues the numbering of the last phase and appends before the next section. All subcommands accept `--json` and `--dry-run`.
 
 ### `speckeep resume <slug> [path]`
 

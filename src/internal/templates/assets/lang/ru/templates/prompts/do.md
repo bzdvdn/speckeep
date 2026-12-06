@@ -21,7 +21,7 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 
 ## Контекст
 
-Загружай в порядке из `AGENTS.md`: `.speckeep/constitution.summary.md` (полную конституцию открывай только если summary нет или он недостаточен) → карта → `.agent/context.md` модуля (legacy `CONTEXT.md`) → glossary. Только точечные чтения; без `ls`/`find`. Если у затронутого модуля нет контекста, добавь в карточку строку `Context debt: <module> — missing context | stale context`.
+Загружай в порядке из `AGENTS.md`: `.speckeep/constitution.summary.md` (полную конституцию открывай только если summary нет или он недостаточен) → карта → `.agent/context.md` модуля (legacy `CONTEXT.md`) → glossary. Только точечные чтения; `speckeep where <path>` назовёт модуль файла; без `ls`/`find`. Если у затронутого модуля нет контекста, добавь в карточку строку `Context debt: <module> — missing context | stale context`.
 
 ## Контракт до кода
 
@@ -49,7 +49,7 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 ## Выполнение
 
 - Минимальный diff; только `Touches:`.
-- Узкие тесты/проверки; без полного прогона, если не просили.
+- Узкие проверки: `speckeep checks <slug> --run`; без полного прогона, если не просили.
 - `[x]` ставь только с `Proof: <kind> <path> [anchor]`; `speckeep task close <slug> <id> --proof "…"` запишет это за тебя, `speckeep task add` добавит задачу.
 - Если сессия закончилась: оставь открытые задачи, не дроби карточку; в следующий раз начни с `speckeep resume <slug> .` (первая открытая задача, её Touches, контекст модуля, checks). Сессия — не deliverable.
 - Если scope вырос: остановись, обнови карточку или эскалируй в package.

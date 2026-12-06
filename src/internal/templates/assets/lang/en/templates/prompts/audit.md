@@ -17,7 +17,7 @@ Default: `evidence` + `diff` for a completed card/package; `intent` for a draft.
 
 - Start with the deterministic gate: `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug>`. Fix findings before deeper reading.
 - Read only the touched surfaces; each file once.
-- A task is proven only when `[x]` has a valid `Proof:` line pointing at an existing file/anchor.
+- A task is proven only when `[x]` has a valid `Proof:` line pointing at an existing file/anchor; `speckeep checks <slug>` is the canonical list of commands to re-run.
 - A `pass` row requires observed evidence; partial evidence is `concerns`, missing critical evidence is `blocked`.
 - For a deep persisted report, write `verify.md`/`inspect.md` only when the user asks; otherwise keep the audit in chat.
 - When there are more than 3 ACs, include a compact matrix: `| AC | Tasks | Evidence | Verdict |`. For 1–3 ACs, keep evidence inline.

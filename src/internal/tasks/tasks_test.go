@@ -167,6 +167,17 @@ func TestValidateProof(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, "server", "export", "handler.go"), []byte("package export\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.MkdirAll(filepath.Join(root, "docs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"README.md", "check.md"} {
+		if err := os.WriteFile(filepath.Join(root, "docs", name), []byte("# doc\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(root, "Makefile"), []byte("tidy:\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	cases := []struct {
 		proof string
 		ok    bool
@@ -174,10 +185,14 @@ func TestValidateProof(t *testing.T) {
 		{"code server/export/handler.go ExportHandler", true},
 		{`code server\export\handler.go ExportHandler`, true},
 		{"code server/export/missing.go Handler", false},
+		{"test server/export/", false},
 		{"command exit=0 go test ./server/export/...", true},
 		{"command exit=1 go test ./server/export/...", false},
 		{"command go test ./server/export/...", false},
-		{"manual clicked the toolbar in Safari", true},
+		{"docs docs/README.md", true},
+		{"chore Makefile tidy", true},
+		{"manual docs/check.md clicked the toolbar in Safari", true},
+		{"manual clicked the toolbar in Safari", false},
 		{"nonsense", false},
 		{"", false},
 	}

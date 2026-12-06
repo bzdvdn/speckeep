@@ -53,7 +53,9 @@ pass. Nothing is written.
 This is a CLI command, not the retired resume skill.`,
 		Example: `  speckeep resume export-report .
   speckeep resume export-report . --json`,
-		Args: cobra.RangeArgs(1, 2),
+		Args:          cobra.RangeArgs(1, 2),
+		SilenceUsage:  true,
+		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := "."
 			if len(args) > 1 {

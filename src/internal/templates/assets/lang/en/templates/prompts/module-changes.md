@@ -22,6 +22,7 @@ Stop if: there is no substantive change, or the change belongs to no module (fal
 
 ## Output
 
+- Read existing history with `speckeep log . --module <path>` before adding; the fragments themselves are the source.
 - List written fragment paths and the module each belongs to.
 - If a module already has a suitable fragment for this change, say so instead of duplicating.
 - End with the canonical end block from `AGENTS.md` and `Ready for: /spk-do <slug>` (or `/spk-package <slug>`, or `speckeep archive <slug> .` when the change is already closed).

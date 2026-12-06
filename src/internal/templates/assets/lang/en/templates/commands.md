@@ -26,7 +26,15 @@ Run `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>` before a gated 
 - `/spk-glossary` — create/update `.speckeep/glossary.md`
 - `/spk-grill` — optional pre-flight: resolve the design tree and recommend `do` or `package`
 
-`research`, `diagnose`, and `hotfix` are inline `/spk-do` modes. `handoff`, `resume`, `recap`, and `rollback` are retired: use `speckeep status` / `speckeep context` and the end block instead.
+`research`, `diagnose`, and `hotfix` are inline `/spk-do` modes. `handoff`, `recap`, and `rollback` are retired as skills: use `speckeep status` and the end block. The `resume` skill is retired too, but `speckeep resume <slug> .` exists as a read-only packet (first open task, its Touches, module context, checks).
+
+## Agent helpers (CLI-only)
+
+- `speckeep where <path>` — module, contract, history, owners and checks for one path; cheaper than `ls`/`find`.
+- `speckeep resume <slug> .` — first open task, its `Touches:`, module context, checks, blockers.
+- `speckeep task close <slug> <id> --proof "…"` — writes `[x]` + `Proof:` and validates the path or `exit=0`; `task add` and `task reopen` complete the set.
+- `speckeep checks <slug> --run` — command proofs + module `## Verify` + `workflow.checks`, executed without a shell.
+- `speckeep log .` — module change fragments and archive closes, newest first; there is no shared changelog file.
 
 ## Close (CLI-only)
 

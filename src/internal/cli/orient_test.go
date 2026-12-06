@@ -75,7 +75,7 @@ func TestTaskCloseAndListRoundTrip(t *testing.T) {
 	initTestProject(t, root)
 	writeOrientFeature(t, root, "export-report", true)
 
-	stdout, stderr, err := executeRoot(t, "task", "close", "export-report", "T1.2", root, "--proof", "test tests/report_export/")
+	stdout, stderr, err := executeRoot(t, "task", "close", "export-report", "T1.2", root, "--proof", "chore REPOSITORY_MAP.md")
 	if err != nil {
 		t.Fatalf("task close returned error: %v\nstderr: %s", err, stderr)
 	}
@@ -90,7 +90,7 @@ func TestTaskCloseAndListRoundTrip(t *testing.T) {
 	if !strings.Contains(string(card), "- [x] T1.2 Cover the empty state") {
 		t.Fatalf("task not closed:\n%s", card)
 	}
-	if !strings.Contains(string(card), "Proof: test tests/report_export/") {
+	if !strings.Contains(string(card), "Proof: chore REPOSITORY_MAP.md") {
 		t.Fatalf("proof not written:\n%s", card)
 	}
 	if strings.Count(string(card), "- [x]") != 2 {
@@ -270,5 +270,35 @@ func overrideVerify(t *testing.T, root, modulePath, command string) {
 	body := "# Module\n\n## Verify\n- " + command + "\n"
 	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// A manual proof must name a real artifact; otherwise trace reads the rest of
+// the sentence ("clicked") as a path.
+func TestManualProofResolvesToAFileInTrace(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	writeOrientFeature(t, root, "export-report", true)
+	if err := os.MkdirAll(filepath.Join(root, "docs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "docs", "manual-check.md"), []byte("# check\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, stderr, err := executeRoot(t, "task", "close", "export-report", "T1.2", root,
+		"--proof", "manual docs/manual-check.md clicked in Safari"); err != nil {
+		t.Fatalf("manual proof with a path must be accepted: %v\nstderr: %s", err, stderr)
+	}
+
+	out, stderr, err := executeRoot(t, "trace", "export-report", root, "--files")
+	if err != nil {
+		t.Fatalf("trace returned error: %v\nstderr: %s", err, stderr)
+	}
+	if !strings.Contains(out, "docs/manual-check.md") {
+		t.Fatalf("trace lost the manual artifact:\n%s", out)
+	}
+	if strings.Contains(out, "clicked") {
+		t.Fatalf("trace read the note as a path:\n%s", out)
 	}
 }

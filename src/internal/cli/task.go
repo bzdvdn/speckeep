@@ -61,10 +61,11 @@ func taskPathArgs(args []string) (slug, root string, err error) {
 func newTaskListCmd() *cobra.Command {
 	var jsonOut bool
 	cmd := &cobra.Command{
-		Use:          "list <slug> [path]",
-		Short:        "List the tasks of a card or tasks.md",
-		Args:         cobra.RangeArgs(1, 2),
-		SilenceUsage: true,
+		Use:           "list <slug> [path]",
+		Short:         "List the tasks of a card or tasks.md",
+		Args:          cobra.RangeArgs(1, 2),
+		SilenceUsage:  true,
+		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			slug, root, err := taskPathArgs(args)
 			if err != nil {
@@ -132,8 +133,9 @@ short description. Use the same value the card format uses:
 
   speckeep task close export-report T1.1 \
     --proof "code server/report_export/handler.go ExportHandler"`,
-		Args:         cobra.RangeArgs(2, 3),
-		SilenceUsage: true,
+		Args:          cobra.RangeArgs(2, 3),
+		SilenceUsage:  true,
+		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			slug := args[0]
 			id := args[1]
@@ -216,8 +218,9 @@ last phase. Touches: is required by the card checks and can be repeated:
 
   speckeep task add export-report "Cover the empty state" \
     --touches tests/report_export/ --proof "test tests/report_export/README.md"`,
-		Args:         cobra.RangeArgs(2, 3),
-		SilenceUsage: true,
+		Args:          cobra.RangeArgs(2, 3),
+		SilenceUsage:  true,
+		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			slug := args[0]
 			title := args[1]
@@ -283,9 +286,11 @@ func newTaskReopenCmd() *cobra.Command {
 		dryRun  bool
 	)
 	cmd := &cobra.Command{
-		Use:   "reopen <slug> <task-id> [path]",
-		Short: "Reopen a task and drop its proof",
-		Args:  cobra.RangeArgs(2, 3),
+		Use:           "reopen <slug> <task-id> [path]",
+		Short:         "Reopen a task and drop its proof",
+		Args:          cobra.RangeArgs(2, 3),
+		SilenceUsage:  true,
+		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			slug := args[0]
 			id := args[1]

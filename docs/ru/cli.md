@@ -330,7 +330,7 @@ speckeep context --project . --json
 
 Формат записи `Proof:` для каждой завершенной задачи (`[x]`) в `tasks.md`:
 
-- `Proof: <kind> <path> [<anchor>]`, где `kind` — одно из `code|test|docs|chore|command`, `path` — путь относительно корня репозитория, `anchor` — owning-функция/тест/тип (опционален, но рекомендуется). Для гейтов используйте `Proof: command exit=0 <команда>`; токен `exit=` обязателен, файл и anchor для `command` не нужны.
+- `Proof: <kind> <path> [<anchor>]`, где `kind` — одно из `code|test|docs|chore|command` (и `manual <path> <note>`), `path` — путь относительно корня репозитория, `anchor` — owning-функция/тест/тип (опционален, но рекомендуется). Для гейтов используйте `Proof: command exit=0 <команда>`; токен `exit=` обязателен, файл и anchor для `command` не нужны.
 
 Примеры:
 
@@ -536,7 +536,7 @@ speckeep task add export-report "Cover the empty state" --touches tests/report_e
 speckeep task reopen export-report T1.3
 ```
 
-`close` сначала проверяет proof: `code`/`test`/`doc` требуют существующий путь, `command` — `exit=0`, `manual` — описание. `add` продолжает нумерацию последней фазы и вставляет задачу до следующей секции. У всех подкоманд есть `--json` и `--dry-run`.
+`close` сначала проверяет proof: `code`/`test`/`docs`/`chore`/`manual` требуют существующий файл (папка отклоняется, потому что `trace` сопоставляет proof с файлом), `command` — `exit=0`. `add` продолжает нумерацию последней фазы и вставляет задачу до следующей секции. У всех подкоманд есть `--json` и `--dry-run`.
 
 ### `speckeep resume <slug> [path]`
 

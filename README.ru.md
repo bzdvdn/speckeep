@@ -311,7 +311,7 @@ next:     /spk-do eksport-otchetov-v-csv
   Proof: test src/tests/export_test.go TestExportFlow
 ```
 
-`Proof: <kind> <path> [<anchor>]`, где `kind` — `code|test|docs|chore`. Отмеченная задача без записи `Proof:` не завершена — `speckeep check` и `archive` со статусом `completed` блокируют её. Evidence читается только из `tasks.md` и `do.md`; trace-маркеров в исходном коде нет.
+`Proof: <kind> <path> [<anchor>]`, где `kind` — `code|test|docs|chore` (или `command exit=0 <cmd>`, или `manual <path> <note>`); `speckeep task close` пишет и проверяет его. Отмеченная задача без записи `Proof:` не завершена — `speckeep check` и `archive` со статусом `completed` блокируют её. Evidence читается только из `tasks.md` и `do.md`; trace-маркеров в исходном коде нет.
 
 Проверьте:
 

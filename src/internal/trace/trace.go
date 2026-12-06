@@ -22,7 +22,7 @@ type Entry struct {
 	Slug    string
 	TaskID  string
 	ACID    string
-	Kind    string // code|test|docs|chore|command
+	Kind    string // code|test|docs|chore|command|manual
 	File    string
 	Anchor  string
 	Command string
