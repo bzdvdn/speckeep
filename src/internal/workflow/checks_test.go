@@ -884,3 +884,26 @@ func TestCheckDocsSyncRecognisesModuleContextCaseInsensitively(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckAcceptanceWithoutTaskIsAnError(t *testing.T) {
+	var result CheckResult
+	checkAcceptanceHasTasks(&result, "card", "- AC-001 ->\n- AC-002 -> T1.1\n")
+	if !containsFinding(result.Findings, "acceptance_without_task") {
+		t.Fatalf("expected acceptance_without_task, got %+v", result.Findings)
+	}
+}
+
+func TestCheckDroppedRequiresReason(t *testing.T) {
+	var result CheckResult
+	body := "## Dropped\n- T1.2 Two — dropped: covered by T1.1\n- T1.3 Three\n"
+	checkDroppedEntries(&result, "card", body)
+	found := 0
+	for _, finding := range result.Findings {
+		if finding.Code == "dropped_without_reason" {
+			found++
+		}
+	}
+	if found != 1 {
+		t.Fatalf("expected exactly one dropped_without_reason, got %+v", result.Findings)
+	}
+}

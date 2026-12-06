@@ -21,7 +21,7 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 
 ## Контекст
 
-Загружай в порядке из `AGENTS.md`: `.speckeep/constitution.summary.md` (полную конституцию открывай только если summary нет или он недостаточен) → карта → `.agent/context.md` модуля (legacy `CONTEXT.md`) → glossary. Только точечные чтения; `speckeep where <path>` назовёт модуль файла; без `ls`/`find`. Если у затронутого модуля нет контекста, добавь в карточку строку `Context debt: <module> — missing context | stale context`.
+Загружай в порядке из `AGENTS.md`: `.speckeep/constitution.summary.md` (полную конституцию открывай только если summary нет или он недостаточен) → карта → `.agent/context.md` модуля (legacy `CONTEXT.md`) → glossary. Только точечные чтения; `speckeep where <path>` назовёт модуль файла; без `ls`/`find`. Нет контекста модуля → добавь `Context debt: <module>` в карточку.
 
 ## Контракт до кода
 
@@ -30,7 +30,7 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 - Scope In/Out и `Touches:` у каждой задачи.
 - Запланированный `Proof:` у каждой задачи.
 
-Для `card` сначала создай/переключись на `feature/<slug>`, затем запиши карточку. `direct` остаётся на текущей ветке; `package` управляет веткой в своём prompt. Если карточка уже есть — продолжай с первой открытой задачи.
+Для `card` сначала создай/переключись на `feature/<slug>`, затем запиши карточку. `direct` остаётся на текущей ветке; `package` владеет своей веткой. Если карточка уже есть — продолжай с первой открытой задачи.
 
 ## Guardrails
 
@@ -52,9 +52,9 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 - Узкие проверки: `speckeep checks <slug> --run --quiet`; без полного прогона, если не просили.
 - `[x]` ставь только с `Proof: <kind> <path> [anchor]`; `speckeep task close <slug> <id> --proof "…"` запишет это за тебя, `speckeep task add` добавит задачу.
 - Сессия закончилась: карточку не дроби; продолжай с `speckeep resume <slug> .` (или `task next` для одной задачи) и не перечитывай карточку целиком. Сессия — не deliverable.
-- Если scope вырос: остановись, обнови карточку или эскалируй в package.
+- Scope или задачи изменились: приведи карточку в том же проходе (`task edit`/`task drop --reason`); эскалируй только если меняется deliverable.
 - Если изменились структура или entrypoints: обнови `REPOSITORY_MAP.md`; новый модуль → `/spk-module-context <path>`.
-- Существенное изменение: добавь по фрагменту на затронутый модуль в `<module>/.agent/changelog/` (`YYYY-MM-DD-HHmmss-<slug>.md`, `### дата — заголовок`, 1–5 пунктов, `Card: <slug>`); старые фрагменты не редактируй.
+- Существенное изменение: добавь по фрагменту на владельца (модуль или `.speckeep/changelog/` для корневых файлов) (`YYYY-MM-DD-HHmmss-<slug>.md`, `### дата — заголовок`, 1–5 пунктов, `Card: <slug>`); старые фрагменты не редактируй.
 
 ## Гейт и вывод
 

@@ -517,3 +517,192 @@ func extractProof(block []string) string {
 	}
 	return ""
 }
+
+// DroppedEntry is one task removed from the plan, with the reason.
+type DroppedEntry struct {
+	ID     string `json:"id"`
+	Title  string `json:"title,omitempty"`
+	Reason string `json:"reason,omitempty"`
+}
+
+var droppedLinePattern = regexp.MustCompile(`(?i)^\s*[-*]\s+(T\d+(?:\.\d+)?)\s+(.*)$`)
+var droppedReasonPattern = regexp.MustCompile(`(?i)^(.*?)\s+—\s+dropped:\s*(.*)$`)
+
+// Dropped returns the entries under the ## Dropped section (## Отброшено is
+// accepted too).
+func (d *Document) Dropped() []DroppedEntry {
+	var out []DroppedEntry
+	inSection := false
+	for _, line := range d.Lines {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "#") {
+			inSection = droppedHeading(trimmed)
+			continue
+		}
+		if !inSection {
+			continue
+		}
+		match := droppedLinePattern.FindStringSubmatch(trimmed)
+		if match == nil {
+			continue
+		}
+		entry := DroppedEntry{ID: match[1], Title: strings.TrimSpace(match[2])}
+		if reason := droppedReasonPattern.FindStringSubmatch(entry.Title); reason != nil {
+			entry.Title = strings.TrimSpace(reason[1])
+			entry.Reason = strings.TrimSpace(reason[2])
+		}
+		out = append(out, entry)
+	}
+	return out
+}
+
+// Drop removes a task from the plan, records it under ## Dropped with a
+// reason, and removes its id from acceptance coverage. It returns the removed
+// task and the acceptance criteria that no longer map to any task.
+func (d *Document) Drop(id, reason string) (Task, []string, error) {
+	task, err := d.Find(id)
+	if err != nil {
+		return Task{}, nil, err
+	}
+	reason = strings.TrimSpace(reason)
+	if reason == "" {
+		return Task{}, nil, errors.New("drop reason is required")
+	}
+	d.Lines = append(d.Lines[:task.Line], d.Lines[task.End:]...)
+	empty := d.removeFromCoverage(id)
+	d.appendDropped(task.ID, task.Title, reason)
+	d.Modified = true
+	return task, empty, nil
+}
+
+// Edit rewrites a task's title and/or Touches: without touching its checkbox,
+// id, proof or continuation lines. At least one of title or touches must be
+// supplied.
+func (d *Document) Edit(id, title string, touches []string) (Task, error) {
+	task, err := d.Find(id)
+	if err != nil {
+		return Task{}, err
+	}
+	title = strings.TrimSpace(title)
+	if title == "" && touches == nil {
+		return Task{}, errors.New("nothing to edit: pass a title or touches")
+	}
+	if title == "" {
+		title = task.Title
+	}
+	line := task.Indent + "- [" + checkboxOf(d.Lines[task.Line]) + "] " + task.ID + " " + title
+	effectiveTouches := task.Touches
+	if touches != nil {
+		effectiveTouches = touches
+	}
+	if len(effectiveTouches) > 0 {
+		line += " — Touches: " + strings.Join(effectiveTouches, ", ")
+	}
+	d.Lines[task.Line] = line
+	d.Modified = true
+	task.Title = title
+	task.Touches = effectiveTouches
+	return task, nil
+}
+
+func checkboxOf(line string) string {
+	match := taskPattern.FindStringSubmatch(line)
+	if match == nil {
+		return " "
+	}
+	return match[2]
+}
+
+// removeFromCoverage removes one task id from ## Acceptance Coverage and
+// returns the AC ids left without any task.
+func (d *Document) removeFromCoverage(id string) []string {
+	var empty []string
+	inSection := false
+	token := regexp.MustCompile(`\b` + regexp.QuoteMeta(id) + `\b`)
+	for i, line := range d.Lines {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "#") {
+			inSection = coverageHeading(trimmed)
+			continue
+		}
+		if !inSection || !token.MatchString(line) {
+			continue
+		}
+		d.Lines[i] = stripTaskFromCoverageLine(line, token)
+		arrow := strings.Index(d.Lines[i], "->")
+		if arrow < 0 {
+			continue
+		}
+		ac := acRefPattern.FindString(d.Lines[i][:arrow])
+		if ac != "" && !taskRefPattern.MatchString(d.Lines[i][arrow+2:]) {
+			empty = append(empty, ac)
+		}
+	}
+	return empty
+}
+
+var (
+	acRefPattern   = regexp.MustCompile(`AC-[0-9][0-9][0-9]`)
+	taskRefPattern = regexp.MustCompile(`\bT[0-9]+\.[0-9]+\b`)
+)
+
+func stripTaskFromCoverageLine(line string, token *regexp.Regexp) string {
+	arrow := strings.Index(line, "->")
+	if arrow < 0 {
+		return strings.TrimRight(token.ReplaceAllString(line, ""), " ,")
+	}
+	prefix := line[:arrow+2]
+	var refs []string
+	for _, part := range strings.Split(line[arrow+2:], ",") {
+		value := strings.TrimSpace(part)
+		if value == "" || token.MatchString(value) {
+			continue
+		}
+		refs = append(refs, value)
+	}
+	if len(refs) == 0 {
+		return prefix
+	}
+	return prefix + " " + strings.Join(refs, ", ")
+}
+
+func (d *Document) appendDropped(id, title, reason string) {
+	entry := "- " + id + " " + strings.TrimSpace(title) + " — dropped: " + reason
+	heading := -1
+	for i, line := range d.Lines {
+		if droppedHeading(strings.TrimSpace(line)) {
+			heading = i
+			break
+		}
+	}
+	if heading < 0 {
+		for len(d.Lines) > 0 && strings.TrimSpace(d.Lines[len(d.Lines)-1]) == "" {
+			d.Lines = d.Lines[:len(d.Lines)-1]
+		}
+		d.Lines = append(d.Lines, "", "## Dropped", entry, "")
+		return
+	}
+	insertAt := heading + 1
+	for i := heading + 1; i < len(d.Lines); i++ {
+		trimmed := strings.TrimSpace(d.Lines[i])
+		if strings.HasPrefix(trimmed, "#") {
+			break
+		}
+		if trimmed == "" {
+			continue
+		}
+		insertAt = i + 1
+	}
+	d.Lines = insertLine(d.Lines, insertAt, entry)
+}
+
+func droppedHeading(line string) bool {
+	title := strings.ToLower(strings.TrimSpace(strings.TrimLeft(line, "#")))
+	return strings.HasPrefix(title, "dropped") || strings.HasPrefix(title, "отброшено") || strings.HasPrefix(title, "снято")
+}
+
+func coverageHeading(line string) bool {
+	title := strings.ToLower(strings.TrimSpace(strings.TrimLeft(line, "#")))
+	return strings.HasPrefix(title, "acceptance coverage") ||
+		strings.HasPrefix(title, "покрытие")
+}

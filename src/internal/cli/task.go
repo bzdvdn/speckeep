@@ -42,7 +42,7 @@ indentation and unrelated sections survive.
 
 A completed task must carry Proof:, and a command proof must state exit=0.`,
 	}
-	cmd.AddCommand(newTaskListCmd(), newTaskNextCmd(), newTaskShowCmd(), newTaskCloseCmd(), newTaskAddCmd(), newTaskReopenCmd())
+	cmd.AddCommand(newTaskListCmd(), newTaskNextCmd(), newTaskShowCmd(), newTaskCloseCmd(), newTaskAddCmd(), newTaskReopenCmd(), newTaskDropCmd(), newTaskEditCmd())
 	return cmd
 }
 
@@ -460,5 +460,177 @@ func newTaskShowCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().BoolVar(&jsonOut, "json", false, "Output as JSON")
+	return cmd
+}
+
+func newTaskDropCmd() *cobra.Command {
+	var (
+		reason  string
+		jsonOut bool
+		dryRun  bool
+	)
+	cmd := &cobra.Command{
+		Use:   "drop <slug> <task-id> [path] --reason \"…\"",
+		Short: "Remove a task that is no longer needed, and say why",
+		Long: `Removes the task from ## Tasks, clears its id from ## Acceptance Coverage, and
+records it under ## Dropped with a reason. A dropped task is not "done": it
+never gets a fake Proof:. If an acceptance criterion loses its last task, the
+command warns, and check keeps failing until the AC is updated or replaced.`,
+		Args:          cobra.RangeArgs(2, 3),
+		SilenceUsage:  true,
+		SilenceErrors: true,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			slug := args[0]
+			id := args[1]
+			root := "."
+			if len(args) > 2 {
+				root = args[2]
+			}
+			if strings.TrimSpace(reason) == "" {
+				return fmt.Errorf("--reason is required: a dropped task must say why")
+			}
+			path, err := taskFile(context.Background(), root, slug)
+			if err != nil {
+				return err
+			}
+			doc, err := tasks.Parse(path)
+			if err != nil {
+				return err
+			}
+			task, err := doc.Find(id)
+			if err != nil {
+				return err
+			}
+			_, empty, err := doc.Drop(id, reason)
+			if err != nil {
+				return err
+			}
+			if !dryRun {
+				if err := doc.Save(); err != nil {
+					return err
+				}
+			}
+			if jsonOut {
+				payload, err := json.MarshalIndent(map[string]any{
+					"slug":     slug,
+					"path":     path,
+					"task":     id,
+					"title":    task.Title,
+					"reason":   strings.TrimSpace(reason),
+					"dry_run":  dryRun,
+					"applied":  !dryRun,
+					"warnings": empty,
+				}, "", "  ")
+				if err != nil {
+					return err
+				}
+				fmt.Fprintln(cmd.OutOrStdout(), string(payload))
+				return nil
+			}
+			verb := "dropped"
+			if dryRun {
+				verb = "would drop"
+			}
+			fmt.Fprintf(cmd.OutOrStdout(), "%s %s — %s\n%s\n", verb, id, task.Title, path)
+			for _, ac := range empty {
+				fmt.Fprintf(cmd.OutOrStdout(), "warning: %s no longer maps to any task — update the AC or add a replacement\n", ac)
+			}
+			return nil
+		},
+	}
+	cmd.Flags().StringVar(&reason, "reason", "", "Why the task is no longer needed (required)")
+	cmd.Flags().BoolVar(&jsonOut, "json", false, "Output as JSON")
+	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "Validate without writing")
+	return cmd
+}
+
+func newTaskEditCmd() *cobra.Command {
+	var (
+		title   string
+		touches []string
+		jsonOut bool
+		dryRun  bool
+	)
+	cmd := &cobra.Command{
+		Use:   "edit <slug> <task-id> [path] [--title \"…\"] [--touches <path>]",
+		Short: "Reword a task or its Touches to match what shipped",
+		Long: `Rewrites the task line without touching its checkbox, id, Proof: or
+continuation lines. Use it during reconciliation so the card reads as what
+shipped instead of the original plan.`,
+		Args:          cobra.RangeArgs(2, 3),
+		SilenceUsage:  true,
+		SilenceErrors: true,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			slug := args[0]
+			id := args[1]
+			root := "."
+			if len(args) > 2 {
+				root = args[2]
+			}
+			titleSet := cmd.Flags().Changed("title")
+			touchesSet := cmd.Flags().Changed("touches")
+			if !titleSet && !touchesSet {
+				return fmt.Errorf("nothing to edit: pass --title or --touches")
+			}
+			if touchesSet {
+				if err := tasks.TouchesRequirement(touches); err != nil {
+					return err
+				}
+			}
+			path, err := taskFile(context.Background(), root, slug)
+			if err != nil {
+				return err
+			}
+			doc, err := tasks.Parse(path)
+			if err != nil {
+				return err
+			}
+			original, err := doc.Find(id)
+			if err != nil {
+				return err
+			}
+			var editTouches []string
+			if touchesSet {
+				editTouches = touches
+			}
+			updated, err := doc.Edit(id, title, editTouches)
+			if err != nil {
+				return err
+			}
+			warnings := doc.OutsideScope(updated.Touches)
+			if !dryRun {
+				if err := doc.Save(); err != nil {
+					return err
+				}
+			}
+			if jsonOut {
+				payload, err := json.MarshalIndent(map[string]any{
+					"slug":     slug,
+					"path":     path,
+					"task":     updated,
+					"previous": original,
+					"dry_run":  dryRun,
+					"applied":  !dryRun,
+					"warnings": warnings,
+				}, "", "  ")
+				if err != nil {
+					return err
+				}
+				fmt.Fprintln(cmd.OutOrStdout(), string(payload))
+				return nil
+			}
+			verb := "edited"
+			if dryRun {
+				verb = "would edit"
+			}
+			fmt.Fprintf(cmd.OutOrStdout(), "%s %s — %s\n%s\n", verb, id, updated.Title, path)
+			printScopeWarnings(cmd, warnings)
+			return nil
+		},
+	}
+	cmd.Flags().StringVar(&title, "title", "", "New task title")
+	cmd.Flags().StringArrayVar(&touches, "touches", nil, "Replace Touches: with these paths (repeatable)")
+	cmd.Flags().BoolVar(&jsonOut, "json", false, "Output as JSON")
+	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "Validate without writing")
 	return cmd
 }

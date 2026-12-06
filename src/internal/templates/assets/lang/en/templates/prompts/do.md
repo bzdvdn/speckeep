@@ -21,7 +21,7 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 
 ## Context
 
-Load in the order from `AGENTS.md`: `.speckeep/constitution.summary.md` (open the full constitution only when the summary is missing or insufficient) → map → module `.agent/context.md` (legacy `CONTEXT.md`) → glossary. Targeted reads only; `speckeep where <path>` names a file's module; no `ls`/`find`. If a touched module has no context, add a `Context debt: <module> — missing context | stale context` line to the card.
+Load in the order from `AGENTS.md`: `.speckeep/constitution.summary.md` (open the full constitution only when the summary is missing or insufficient) → map → module `.agent/context.md` (legacy `CONTEXT.md`) → glossary. Targeted reads only; `speckeep where <path>` names a file's module; no `ls`/`find`. No module context → add `Context debt: <module>` to the card.
 
 ## Contract before code
 
@@ -30,7 +30,7 @@ Load in the order from `AGENTS.md`: `.speckeep/constitution.summary.md` (open th
 - Scope In/Out and `Touches:` per task.
 - Planned `Proof:` per task.
 
-For `card`, create/switch `feature/<slug>` first, then write the card. `direct` stays on the current branch; `package` owns its branch in the package prompt. If the card already exists, resume from the first open task.
+For `card`, create/switch `feature/<slug>` first, then write the card. `direct` stays on the current branch; `package` owns its branch. If the card already exists, resume from the first open task.
 
 ## Guardrails
 
@@ -52,9 +52,9 @@ For `card`, create/switch `feature/<slug>` first, then write the card. `direct` 
 - Narrow checks: `speckeep checks <slug> --run --quiet`; no full suite unless asked.
 - Mark `[x]` only with `Proof: <kind> <path> [anchor]`; `speckeep task close <slug> <id> --proof "…"` writes it for you, `speckeep task add` appends one.
 - If the session ends: keep the card; continue with `speckeep resume <slug> .` (or `task next` for one task) — never re-read the whole card. A session is not a deliverable.
-- If scope grows: stop, update the card, or escalate to package.
+- Scope or tasks change: fix the card in the same pass (`task edit`/`task drop --reason`); escalate only if the deliverable changes.
 - If structure or entrypoints change: update `REPOSITORY_MAP.md`; new module → `/spk-module-context <path>`.
-- Substantive change: add one fragment per touched module in `<module>/.agent/changelog/` (`YYYY-MM-DD-HHmmss-<slug>.md`, `### date — title`, 1–5 bullets, `Card: <slug>`); never edit old fragments.
+- Substantive change: add one fragment per owner (module, or `.speckeep/changelog/` for root files) (`YYYY-MM-DD-HHmmss-<slug>.md`, `### date — title`, 1–5 bullets, `Card: <slug>`); never edit old fragments.
 
 ## Gate and output
 

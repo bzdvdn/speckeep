@@ -17,7 +17,7 @@ Stop if: the task fits a card, or the intent is unclear (`/spk-grill` first).
 3. **Design**: add `plan.md` only for real design decisions (multiple realistic options, migration/rollout, cross-boundary impact). Otherwise record one-off choices as `DEC-*` in `tasks.md` → `## Implementation Context`.
 4. **Tasks**: write `tasks.md` from `.speckeep/templates/tasks.md`: `## Surface Map`, `Touches:` on every task, `## Implementation Context`, `## Acceptance Coverage` (`AC-* -> T*`). Group tasks into phases; use as many tasks as the deliverable needs (20–80 is normal, no cap). Every AC maps to at least one task; every task has an observable outcome. Split a package by independent deliverable/contract, not by task count.
 5. **Checkpoint**: stop before code. Report the artifacts (`spec.md`, `tasks.md`, optional `plan.md`/`data-model.md`/`contracts/`) and the `AC-* -> T*` coverage, then ask: implement now? Only an explicit yes continues; if the request was end-to-end, state that assumption once. No code before the answer.
-6. **Implement**: one phase at a time; minimal diff; only `Touches:`; narrow tests/checks; update `REPOSITORY_MAP.md` when structure/entrypoints change; suggest `/spk-module-context <path>` for a new/restructured module; add one `.agent/changelog/` fragment per touched module for a substantive change. Every `[x]` needs `Proof: <kind> <path> [anchor]`; write it with `speckeep task close <slug> <id> --proof "…"` (`task add` appends), and start each new phase with `speckeep resume <slug> .`.
+6. **Implement**: one phase at a time; minimal diff; only `Touches:`; narrow tests/checks; update `REPOSITORY_MAP.md` when structure/entrypoints change; suggest `/spk-module-context <path>` for a new/restructured module; add one `.agent/changelog/` fragment per owner for a substantive change. At the checkpoint and before close, align `spec.md` + `tasks.md` with what shipped (`task edit`/`task drop --reason`). Every `[x]` needs `Proof: <kind> <path> [anchor]`; write it with `speckeep task close <slug> <id> --proof "…"` (`task add` appends), and start each new phase with `speckeep resume <slug> .`.
 7. **Gate**: run `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug>`; fix findings. Do not commit — leave the diff for the human. For high-risk work, run `/spk-audit evidence <slug>` for an independent evidence/diff review.
 8. **Close**: `speckeep archive <slug> .` (alt: `speckeep finish <slug> .` when the verify policy allows).
 
@@ -25,7 +25,7 @@ Stop if: the task fits a card, or the intent is unclear (`/spk-grill` first).
 
 - `spec.md` / `tasks.md` — exactly the shape from Flow steps 2 and 4.
 - `plan.md`, `data-model.md`, `contracts/*` — only when Flow steps 2–4 call for them.
-- Keep `spec.md` ≤ ~80 lines. The number of tasks in `tasks.md` is not capped: 20–40 is normal when grouped by phases. Split only for independent deliverable/contract.
+- Keep `spec.md` ≤ ~80 lines. The number of tasks is not capped. Split only for an independent deliverable/contract.
 
 ## Rules
 

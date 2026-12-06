@@ -36,6 +36,7 @@
 - `speckeep where <path>` — модуль, контракт, история, владельцы и проверки для одного пути; дешевле `ls`/`find`.
 - `speckeep resume <slug> .` — первая открытая задача, её `Touches:`, контекст модуля, checks, blockers.
 - `speckeep task next <slug> .` / `task show <slug> <id>` — одна задача вместо всей карточки.
+- `speckeep task drop <slug> <id> --reason "…"` / `task edit` — сверка: убери работу, которую не будешь делать, переформулируй под то, что сделано.
 - `speckeep task close <slug> <id> --proof "…"` — пишет `[x]` + `Proof:` и проверяет путь или `exit=0`; `task add` и `task reopen` дополняют набор.
 - `speckeep checks <slug> --run` — command-proofs + `## Verify` модулей + `workflow.checks`, запуск без shell.
 - `speckeep fix <slug> --apply` — расширяет `Scope In:` под уже объявленные `Touches:` и обновляет устаревший worktree-baseline; остальное печатается с командой починки.

@@ -12,6 +12,7 @@ Non-negotiables:
 - No `[x]` without `Proof: <kind> <path> [anchor]` directly under it; `speckeep task close` writes and validates it.
 - Scope is `Touches:`; an unexplained `git diff` is a violation.
 - Never run `git commit`, `git push`, or `git tag`; never open a PR. The human commits. The only exception is `speckeep finish`, and only on an explicit local merge/close request. Never read or commit secrets.
+- The card is a record, not a plan: at close it says what shipped; undone work is dropped with a reason, never closed with a fake `Proof:`.
 - No archive while `check` fails or the constitution is missing.
 - `workflow.approvals: all` → stop after `do.md` for an explicit yes.
 - End every phase with the end block: `Slug / Status / Artifacts / Blockers / Ready for`.

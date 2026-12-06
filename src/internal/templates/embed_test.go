@@ -887,7 +887,7 @@ func TestContextFootprintBudgets(t *testing.T) {
 // TestAlwaysOnFootprintBudget caps the two files every session pays for: the
 // managed AGENTS.md block and the constitution summary.
 func TestAlwaysOnFootprintBudget(t *testing.T) {
-	budgets := map[string]int{"en": 2400, "ru": 3200}
+	budgets := map[string]int{"en": 2600, "ru": 3400}
 	summary, err := os.ReadFile(filepath.Join("assets", "demo", "constitution.summary.md"))
 	if err != nil {
 		t.Fatalf("read demo summary: %v", err)
@@ -1105,7 +1105,7 @@ func TestRulesKeepSafetyAnchors(t *testing.T) {
 // TestAgentsCoreStaysLean guards the split: AGENTS.md is a navigator, the full
 // rules live in .speckeep/rules.md and are loaded on demand.
 func TestAgentsCoreStaysLean(t *testing.T) {
-	budgets := map[string]int{"en": 1750, "ru": 2400}
+	budgets := map[string]int{"en": 1900, "ru": 2750}
 	for lang, max := range budgets {
 		content, err := localizedFileContent(lang, "templates/agents-core.md")
 		if err != nil {

@@ -177,6 +177,8 @@ func InspectCard(ctx context.Context, cfg config.Config, root, cardPath string) 
 	if len(coverageIDs) > 0 {
 		result.AddOK(fmt.Sprintf("acceptance coverage entries: %d", len(coverageIDs)))
 	}
+	checkAcceptanceHasTasks(&result, cardDisplay, coverageBody)
+	checkDroppedEntries(&result, cardDisplay, text)
 
 	baseline := cardBaseline(text)
 	touches := extractTouchesRefs(text)
@@ -340,4 +342,61 @@ func CheckDoReady(ctx context.Context, cfg config.Config, root, slug string) (Ch
 		}
 	}
 	return result, nil
+}
+
+// checkAcceptanceHasTasks fails when a coverage line names an AC but no task.
+// This is the state a drop leaves behind, so check forces the AC to be updated
+// or replaced instead of silently counting as covered.
+func checkAcceptanceHasTasks(result *CheckResult, display, coverageBody string) {
+	for _, line := range strings.Split(coverageBody, "\n") {
+		arrow := strings.Index(line, "->")
+		if arrow < 0 {
+			arrow = strings.Index(line, "→")
+		}
+		if arrow < 0 {
+			continue
+		}
+		ids := ExtractUniqueMatches(line[:arrow], `AC-[0-9][0-9][0-9]`)
+		if len(ids) == 0 {
+			continue
+		}
+		if len(ExtractUniqueMatches(line[arrow:], `T[0-9]+\.[0-9]+`)) == 0 {
+			result.AddStructuredError("acceptance_without_task", CategoryTraceability, display,
+				fmt.Sprintf("acceptance criterion %s maps to no task — update the AC or add a replacement", ids[0]), ids[0])
+		}
+	}
+}
+
+// checkDroppedEntries warns when a task was dropped without a reason, because
+// the reason is the only trace of work that will not ship.
+func checkDroppedEntries(result *CheckResult, display, text string) {
+	inSection := false
+	for _, line := range strings.Split(text, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "#") {
+			title := strings.ToLower(strings.TrimSpace(strings.TrimLeft(trimmed, "#")))
+			inSection = strings.HasPrefix(title, "dropped") ||
+				strings.HasPrefix(title, "отброшено") ||
+				strings.HasPrefix(title, "снято")
+			continue
+		}
+		if !inSection {
+			continue
+		}
+		value := strings.TrimSpace(strings.TrimLeft(trimmed, "-*"))
+		if value == "" {
+			continue
+		}
+		lower := strings.ToLower(value)
+		idx := strings.Index(lower, "dropped:")
+		if idx < 0 {
+			result.AddStructuredWarn("dropped_without_reason", CategoryTraceability, display,
+				"dropped task has no reason: "+value)
+			continue
+		}
+		if strings.TrimSpace(value[idx+len("dropped:"):]) == "" {
+			result.AddStructuredWarn("dropped_without_reason", CategoryTraceability, display,
+				"dropped task has an empty reason: "+value)
+		}
+	}
 }

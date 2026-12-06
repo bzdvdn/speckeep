@@ -249,3 +249,100 @@ func TestScopeHeadingAcceptsRussian(t *testing.T) {
 		t.Fatalf("unexpected russian scope: %#v", scope)
 	}
 }
+
+func TestDropRemovesTaskCoverageAndRecordsReason(t *testing.T) {
+	body := "# Card\n\n## Scope\n- In: a/, b/\n\n## Tasks\n" +
+		"- [x] T1.1 One — Touches: a/x.go\n      Proof: code a/x.go X\n" +
+		"- [ ] T1.2 Two — Touches: b/y.go\n" +
+		"- [ ] T1.3 Three — Touches: b/z.go\n\n" +
+		"## Acceptance Coverage\n- AC-001 -> T1.1, T1.2\n- AC-002 -> T1.3\n"
+	doc, err := Parse(writeTemp(t, body, "\n", false))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, empty, err := doc.Drop("T1.2", "covered by T1.1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(empty) != 0 {
+		t.Fatalf("AC-001 still has T1.1, unexpected empty: %#v", empty)
+	}
+	text := strings.Join(doc.Lines, "\n")
+	if strings.Contains(text, "- [ ] T1.2 Two") {
+		t.Fatalf("dropped task stayed in the list:\n%s", text)
+	}
+	if !strings.Contains(text, "- AC-001 -> T1.1\n") {
+		t.Fatalf("coverage not cleaned:\n%s", text)
+	}
+	if !strings.Contains(text, "## Dropped") || !strings.Contains(text, "- T1.2 Two — dropped: covered by T1.1") {
+		t.Fatalf("drop not recorded:\n%s", text)
+	}
+}
+
+func TestDropWarnsWhenAcceptanceLosesItsTasks(t *testing.T) {
+	body := "# Card\n\n## Tasks\n- [ ] T1.1 One — Touches: a/x.go\n\n## Acceptance Coverage\n- AC-001 -> T1.1\n- AC-002 -> T1.1\n"
+	doc, err := Parse(writeTemp(t, body, "\n", false))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, empty, err := doc.Drop("T1.1", "not needed")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(empty) != 2 || empty[0] != "AC-001" || empty[1] != "AC-002" {
+		t.Fatalf("expected both ACs to lose their tasks, got %#v", empty)
+	}
+}
+
+func TestDropRequiresReason(t *testing.T) {
+	doc, err := Parse(writeTemp(t, "# Card\n\n## Tasks\n- [ ] T1.1 One — Touches: a/x.go\n", "\n", false))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := doc.Drop("T1.1", "  "); err == nil {
+		t.Fatal("drop without a reason must fail")
+	}
+}
+
+func TestEditRewritesTitleAndTouchesOnly(t *testing.T) {
+	body := "# Card\n\n## Tasks\n- [x] T1.1 Planned title — Touches: a/x.go\n      Proof: code a/x.go X\n"
+	doc, err := Parse(writeTemp(t, body, "\n", false))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := doc.Edit("T1.1", "Shipped title", []string{"a/x.go", "b/y.go"}); err != nil {
+		t.Fatal(err)
+	}
+	text := strings.Join(doc.Lines, "\n")
+	if !strings.Contains(text, "- [x] T1.1 Shipped title — Touches: a/x.go, b/y.go") {
+		t.Fatalf("title/touches not rewritten:\n%s", text)
+	}
+	if !strings.Contains(text, "Proof: code a/x.go X") {
+		t.Fatalf("proof was lost:\n%s", text)
+	}
+}
+
+func TestDropPreservesCRLF(t *testing.T) {
+	body := "# Card\r\n\r\n## Tasks\r\n- [ ] T1.1 One — Touches: a/x.go\r\n\r\n## Acceptance Coverage\r\n- AC-001 -> T1.1\r\n"
+	path := writeTemp(t, body, "\r\n", false)
+	doc, err := Parse(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := doc.Drop("T1.1", "not needed"); err != nil {
+		t.Fatal(err)
+	}
+	if err := doc.Save(); err != nil {
+		t.Fatal(err)
+	}
+	content, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(strings.ReplaceAll(string(content), "\r\n", ""), "\n") {
+		t.Fatal("a bare LF appeared in a CRLF file")
+	}
+	if !strings.Contains(string(content), "## Dropped") {
+		t.Fatalf("dropped section missing:\n%s", content)
+	}
+}
