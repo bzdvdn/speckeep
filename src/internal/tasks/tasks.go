@@ -1,0 +1,460 @@
+// Package tasks parses and edits the task list of a task card or tasks.md.
+//
+// Agents are unreliable at reproducing exact markdown. These helpers change
+// one task at a time and preserve everything else in the file: line endings
+// (LF or CRLF), a UTF-8 BOM, indentation and unrelated prose. Nothing is
+// rewritten wholesale, so a Windows checkout keeps its CRLF and a card edited
+// in an IDE does not turn into a full-file diff.
+package tasks
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
+)
+
+// Task is one "- [ ] T1.1 …" entry with its continuation lines.
+type Task struct {
+	ID      string   `json:"id"`
+	Title   string   `json:"title"`
+	Done    bool     `json:"done"`
+	Touches []string `json:"touches,omitempty"`
+	Proof   string   `json:"proof,omitempty"`
+	Line    int      `json:"line"`
+	End     int      `json:"end"`
+	Indent  string   `json:"-"`
+}
+
+var (
+	taskPattern = regexp.MustCompile(`^([ \t]*)[-*][ \t]+\[([ xX])\][ \t]+(\S+)[ \t]*(.*)$`)
+	headingPatt = regexp.MustCompile(`^#{1,6}[ \t]`)
+	touchesPatt = regexp.MustCompile(`(?i)Touches?:[ \t]*(.+)`)
+	proofPatt   = regexp.MustCompile(`(?i)Proof:[ \t]*(.*)$`)
+	taskIDPatt  = regexp.MustCompile(`^([A-Za-z]+)(\d+)\.(\d+)$`)
+	ErrTaskMiss = errors.New("task not found")
+	ErrNoTaskID = errors.New("no task id")
+)
+
+// Document is a parsed markdown file ready for a single in-place edit.
+type Document struct {
+	Path     string
+	Lines    []string
+	Newline  string
+	BOM      bool
+	Modified bool
+}
+
+// Parse reads path and returns a document that keeps its original line
+// endings and BOM. The file is not written until Save is called.
+func Parse(path string) (*Document, error) {
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	doc := &Document{Path: path, Newline: "\n"}
+	text := string(content)
+	if strings.HasPrefix(text, "\ufeff") {
+		doc.BOM = true
+		text = strings.TrimPrefix(text, "\ufeff")
+	}
+	if strings.Contains(text, "\r\n") {
+		doc.Newline = "\r\n"
+		text = strings.ReplaceAll(text, "\r\n", "\n")
+	}
+	doc.Lines = strings.Split(text, "\n")
+	return doc, nil
+}
+
+// Save writes the document back atomically, restoring its BOM and line
+// endings. A reader holding the file open on Windows makes the rename fail:
+// that error is reported as an actionable "close the file" message.
+func (d *Document) Save() error {
+	if !d.Modified {
+		return nil
+	}
+	text := strings.Join(d.Lines, d.Newline)
+	if d.BOM {
+		text = "\ufeff" + text
+	}
+	dir := filepath.Dir(d.Path)
+	tmp, err := os.CreateTemp(dir, ".speckeep-tmp-*")
+	if err != nil {
+		return fmt.Errorf("write %s: %w", d.Path, err)
+	}
+	tmpName := tmp.Name()
+	defer os.Remove(tmpName)
+	if _, err := tmp.WriteString(text); err != nil {
+		tmp.Close()
+		return fmt.Errorf("write %s: %w", d.Path, err)
+	}
+	if err := tmp.Close(); err != nil {
+		return fmt.Errorf("write %s: %w", d.Path, err)
+	}
+	if err := os.Chmod(tmpName, 0o644); err != nil && !os.IsPermission(err) {
+		return fmt.Errorf("write %s: %w", d.Path, err)
+	}
+	if err := os.Rename(tmpName, d.Path); err != nil {
+		if isLocked(err) {
+			return fmt.Errorf("cannot update %s: the file is open in another program — close it and retry", d.Path)
+		}
+		return fmt.Errorf("write %s: %w", d.Path, err)
+	}
+	d.Modified = false
+	return nil
+}
+
+func isLocked(err error) bool {
+	message := strings.ToLower(err.Error())
+	return strings.Contains(message, "being used by another process") ||
+		strings.Contains(message, "access is denied") ||
+		strings.Contains(message, "permission denied")
+}
+
+// Tasks returns every task in document order.
+func (d *Document) Tasks() []Task {
+	var out []Task
+	for i := 0; i < len(d.Lines); i++ {
+		match := taskPattern.FindStringSubmatch(d.Lines[i])
+		if match == nil {
+			continue
+		}
+		task := Task{
+			Indent: match[1],
+			Done:   !strings.EqualFold(match[2], " "),
+			ID:     match[3],
+			Line:   i,
+			End:    i + 1,
+		}
+		rest := match[4]
+		if idx := strings.Index(rest, "—"); idx >= 0 {
+			task.Title = strings.TrimSpace(rest[:idx])
+			rest = rest[idx:]
+		} else {
+			task.Title = strings.TrimSpace(rest)
+		}
+		if idx := touchesPatt.FindStringIndex(task.Title); idx != nil {
+			task.Title = strings.TrimSpace(task.Title[:idx[0]])
+		}
+		block := []string{rest}
+		for j := i + 1; j < len(d.Lines); j++ {
+			line := d.Lines[j]
+			if taskPattern.MatchString(line) || headingPatt.MatchString(line) {
+				break
+			}
+			if strings.TrimSpace(line) == "" {
+				break
+			}
+			if leadingSpaces(line) <= len(task.Indent) {
+				break
+			}
+			block = append(block, line)
+			task.End = j + 1
+		}
+		task.Touches = extractTouches(strings.Join(block, " "))
+		task.Proof = extractProof(block)
+		out = append(out, task)
+	}
+	return out
+}
+
+// Find returns the task with the given id.
+func (d *Document) Find(id string) (Task, error) {
+	if strings.TrimSpace(id) == "" {
+		return Task{}, ErrNoTaskID
+	}
+	for _, task := range d.Tasks() {
+		if strings.EqualFold(task.ID, id) {
+			return task, nil
+		}
+	}
+	return Task{}, fmt.Errorf("%w: %s", ErrTaskMiss, id)
+}
+
+// Close marks a task done and records its proof. The proof is validated by the
+// caller; here it is only stored exactly as authored.
+func (d *Document) Close(id, proof string) (Task, error) {
+	task, err := d.Find(id)
+	if err != nil {
+		return Task{}, err
+	}
+	d.Lines[task.Line] = setCheckbox(d.Lines[task.Line], true)
+	if strings.TrimSpace(proof) == "" {
+		d.Modified = true
+		task.Done = true
+		return task, nil
+	}
+	proofLine := proofIndent(d, task) + "Proof: " + strings.TrimSpace(proof)
+	replaced := false
+	for i := task.Line + 1; i < task.End; i++ {
+		if proofPatt.MatchString(d.Lines[i]) {
+			d.Lines[i] = proofLine
+			replaced = true
+			break
+		}
+	}
+	if !replaced {
+		d.Lines = insertLine(d.Lines, task.Line+1, proofLine)
+	}
+	d.Modified = true
+	task.Done = true
+	task.Proof = strings.TrimSpace(proof)
+	return task, nil
+}
+
+// Reopen flips a task back to open and drops its proof line, so the card never
+// claims evidence for work that is no longer done.
+func (d *Document) Reopen(id string) (Task, error) {
+	task, err := d.Find(id)
+	if err != nil {
+		return Task{}, err
+	}
+	d.Lines[task.Line] = setCheckbox(d.Lines[task.Line], false)
+	for i := task.End - 1; i > task.Line; i-- {
+		if proofPatt.MatchString(d.Lines[i]) {
+			d.Lines = append(d.Lines[:i], d.Lines[i+1:]...)
+		}
+	}
+	d.Modified = true
+	task.Done = false
+	task.Proof = ""
+	return task, nil
+}
+
+// Add appends a task to the end of the existing list, reusing the last task's
+// phase and continuing its numbering.
+func (d *Document) Add(title string, touches, proof []string) (Task, error) {
+	title = strings.TrimSpace(title)
+	if title == "" {
+		return Task{}, errors.New("task title is empty")
+	}
+	all := d.Tasks()
+	prev, hasPrev := Task{}, false
+	if len(all) > 0 {
+		prev = all[len(all)-1]
+		hasPrev = true
+	}
+	id := nextTaskID(all)
+	indent := ""
+	insertAt := -1
+	if hasPrev {
+		indent = prev.Indent
+		insertAt = prev.End
+	} else {
+		insertAt = d.tasksSectionEnd()
+	}
+	header := indent + "- [ ] " + id + " " + title
+	if len(touches) > 0 {
+		header += " — Touches: " + strings.Join(touches, ", ")
+	}
+	added := []string{header}
+	if len(proof) > 0 {
+		added = append(added, indent+"      Proof: "+strings.Join(proof, " "))
+	}
+	if insertAt < 0 || insertAt > len(d.Lines) {
+		insertAt = len(d.Lines)
+	}
+	d.Lines = append(d.Lines[:insertAt], append(added, d.Lines[insertAt:]...)...)
+	d.Modified = true
+	return Task{
+		ID:      id,
+		Title:   title,
+		Touches: touches,
+		Proof:   strings.Join(proof, " "),
+		Line:    insertAt,
+		End:     insertAt + len(added),
+		Indent:  indent,
+	}, nil
+}
+
+// tasksSectionEnd returns the line index just after the last task, or after a
+// "## Tasks" heading when the list is still empty.
+func (d *Document) tasksSectionEnd() int {
+	for i := len(d.Lines) - 1; i >= 0; i-- {
+		if strings.HasPrefix(strings.ToLower(strings.TrimSpace(d.Lines[i])), "## tasks") {
+			return i + 1
+		}
+	}
+	return len(d.Lines)
+}
+
+func nextTaskID(all []Task) string {
+	if len(all) == 0 {
+		return "T1.1"
+	}
+	last := all[len(all)-1]
+	match := taskIDPatt.FindStringSubmatch(last.ID)
+	if match == nil {
+		return last.ID + ".1"
+	}
+	prefix, phase := match[1], match[2]
+	maxMinor := 0
+	for _, task := range all {
+		m := taskIDPatt.FindStringSubmatch(task.ID)
+		if m == nil || m[1] != prefix || m[2] != phase {
+			continue
+		}
+		if minor, err := strconv.Atoi(m[3]); err == nil && minor > maxMinor {
+			maxMinor = minor
+		}
+	}
+	return fmt.Sprintf("%s%s.%d", prefix, phase, maxMinor+1)
+}
+
+// ValidateProof checks the shape of "kind path [anchor]" and, for commands,
+// requires an explicit zero exit code. A proof that cannot be checked is not a
+// proof.
+func ValidateProof(root, proof string) error {
+	fields := strings.Fields(strings.TrimSpace(proof))
+	if len(fields) == 0 {
+		return errors.New("proof is empty")
+	}
+	kind := strings.ToLower(fields[0])
+	switch kind {
+	case "code", "test", "doc":
+		if len(fields) < 2 {
+			return fmt.Errorf("proof %q needs a path, e.g. code internal/export/handler.go ExportHandler", proof)
+		}
+		path := filepath.Join(root, filepath.FromSlash(strings.ReplaceAll(fields[1], "\\", "/")))
+		if _, err := os.Stat(path); err != nil {
+			return fmt.Errorf("proof path %q does not exist under the project root", fields[1])
+		}
+		return nil
+	case "command":
+		if len(fields) < 3 {
+			return fmt.Errorf("proof %q needs an exit code and a command, e.g. command exit=0 go test ./...", proof)
+		}
+		if !strings.HasPrefix(fields[1], "exit=") {
+			return fmt.Errorf("proof %q must state exit=0, e.g. command exit=0 go test ./...", proof)
+		}
+		if strings.TrimPrefix(fields[1], "exit=") != "0" {
+			return fmt.Errorf("proof %q records a non-zero exit; a failing command is not proof", proof)
+		}
+		return nil
+	case "manual":
+		if len(fields) < 2 {
+			return errors.New("manual proof needs a short description")
+		}
+		return nil
+	default:
+		return fmt.Errorf("unknown proof kind %q: use code, test, command, doc, or manual", kind)
+	}
+}
+
+// TouchesRequirement reports whether the touched paths look well formed. It is
+// a light check so `task add` cannot write an empty or absolute Touches value.
+func TouchesRequirement(touches []string) error {
+	if len(touches) == 0 {
+		return nil
+	}
+	for _, touch := range touches {
+		value := strings.TrimSpace(touch)
+		if value == "" {
+			return errors.New("touches contains an empty path")
+		}
+		if filepath.IsAbs(value) || strings.HasPrefix(value, "/") {
+			return fmt.Errorf("touches path %q must be repo-relative", value)
+		}
+		if strings.Contains(value, "..") {
+			return fmt.Errorf("touches path %q must stay inside the repository", value)
+		}
+	}
+	return nil
+}
+
+func setCheckbox(line string, done bool) string {
+	match := taskPattern.FindStringSubmatchIndex(line)
+	if match == nil {
+		return line
+	}
+	// Group 2 is the checkbox character.
+	start, end := match[4], match[5]
+	box := " "
+	if done {
+		box = "x"
+	}
+	return line[:start] + box + line[end:]
+}
+
+// proofIndent mirrors the indentation of an existing continuation line, so an
+// inserted Proof: lines up with what the author already wrote.
+func proofIndent(d *Document, task Task) string {
+	for i := task.Line + 1; i < task.End; i++ {
+		if proofPatt.MatchString(d.Lines[i]) {
+			return leadingWhitespace(d.Lines[i])
+		}
+	}
+	return task.Indent + "      "
+}
+
+func leadingWhitespace(line string) string {
+	for i, r := range line {
+		if r != ' ' && r != '\t' {
+			return line[:i]
+		}
+	}
+	return ""
+}
+
+func leadingSpaces(line string) int {
+	count := 0
+	for _, r := range line {
+		switch r {
+		case ' ':
+			count++
+		case '\t':
+			count += 4
+		default:
+			return count
+		}
+	}
+	return count
+}
+
+func insertLine(lines []string, at int, line string) []string {
+	if at < 0 || at > len(lines) {
+		at = len(lines)
+	}
+	lines = append(lines, "")
+	copy(lines[at+1:], lines[at:])
+	lines[at] = line
+	return lines
+}
+
+func extractTouches(text string) []string {
+	match := touchesPatt.FindStringSubmatch(text)
+	if match == nil {
+		return nil
+	}
+	raw := strings.TrimSpace(match[1])
+	if idx := strings.Index(raw, "Proof:"); idx >= 0 {
+		raw = raw[:idx]
+	}
+	if idx := strings.Index(strings.ToLower(raw), "proof:"); idx >= 0 {
+		raw = raw[:idx]
+	}
+	raw = strings.TrimRight(raw, ".")
+	parts := strings.Split(raw, ",")
+	out := make([]string, 0, len(parts))
+	for _, part := range parts {
+		value := strings.TrimSpace(strings.Trim(part, "`"))
+		if value != "" {
+			out = append(out, value)
+		}
+	}
+	return out
+}
+
+func extractProof(block []string) string {
+	for _, line := range block {
+		match := proofPatt.FindStringSubmatch(line)
+		if match == nil {
+			continue
+		}
+		return strings.TrimSpace(match[1])
+	}
+	return ""
+}

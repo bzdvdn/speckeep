@@ -97,6 +97,10 @@ type Workflow struct {
 	// "package" (default) asks only in /spk-package, "all" also stops the
 	// card after do.md, before any code.
 	Approvals string `yaml:"approvals,omitempty"`
+	// Checks lists commands that must keep passing. `speckeep checks` merges
+	// them with each touched module's "## Verify" commands and with command
+	// proofs recorded on the card.
+	Checks []string `yaml:"checks,omitempty"`
 }
 
 // ApprovalsAll reports whether every lane must wait for an explicit go-ahead.

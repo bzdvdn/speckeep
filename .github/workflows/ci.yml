@@ -42,6 +42,24 @@ jobs:
       - name: Run test suite
         run: go test ./...
 
+  windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Build
+        run: go build ./...
+
+      - name: Run test suite
+        run: go test ./...
+
   release-gate:
     runs-on: ubuntu-latest
 

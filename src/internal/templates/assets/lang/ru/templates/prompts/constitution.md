@@ -38,7 +38,7 @@ Stop if: правила остаются `TBD`/placeholder или конфлик
   - `Purpose:` одна строка, ≤15 слов
   - `Non-negotiables:` 3–5 bullets; каждый начинается с `MUST` или `MUST NOT`, ≤12 слов
   - `Stack/Architecture:` 2–4 bullets, ≤10 слов каждый
-  - `Checks:` точные команды, которые должны проходить до заявления «готово»
+  - `Checks:` точные команды, которые должны проходить до заявления «готово»; продублируй их в `workflow.checks` в `.speckeep/speckeep.yaml`, чтобы `speckeep checks` мог их запускать
   - `Workflow/DoD:` только проектное — docs sync, generated-код, миграции, attribution
   - `Branching:` одна строка
   - `Languages:` одна строка (`docs=...`, `agent=...`, `comments=...`)

@@ -14,6 +14,9 @@ SpecKeep is split into a few practical layers:
 - `src/internal/agents/` for project-local command or prompt file generation
 - `src/internal/specs/` for reading spec files used by the public CLI
 - `src/internal/trace/` for parsing `Proof:` entries from `tasks.md`
+- `src/internal/tasks/` for deterministic card edits that preserve LF/CRLF, BOM and indentation
+- `src/internal/modules/` for module boundaries (`.agent/context.md`, legacy `CONTEXT.md`) and `## Verify` commands
+- `src/internal/archivepath/` for the date-first archive layout and legacy reads
 - `src/internal/doctor/` for workspace health checks
 
 ## CLI Layer
@@ -30,6 +33,7 @@ The public CLI is intentionally small. `src/internal/cli/` wires commands such a
 - `trace`
 - `list-specs`
 - `show-spec`
+- `log`, `task`, `resume`, `where`, `checks`
 
 The CLI layer should stay thin. Most behavior belongs in project, config, templates, agents, and doctor packages.
 

@@ -50,8 +50,8 @@ For `card`, create/switch `feature/<slug>` first, then write the card. `direct` 
 
 - Minimal diff; only `Touches:`.
 - Narrow tests/checks; no full suite unless asked.
-- Mark `[x]` only with `Proof: <kind> <path> [anchor]`.
-- If the session ends: leave open tasks, keep the same card, and continue from the first open task next time. A session is not a deliverable.
+- Mark `[x]` only with `Proof: <kind> <path> [anchor]`; `speckeep task close <slug> <id> --proof "…"` writes it for you, `speckeep task add` appends one.
+- If the session ends: leave open tasks, keep the same card, and continue next time with `speckeep resume <slug> .` (first open task, its Touches, module context, checks). A session is not a deliverable.
 - If scope grows: stop, update the card, or escalate to package.
 - If structure or entrypoints change: update `REPOSITORY_MAP.md`; new module → `/spk-module-context <path>`.
 - Substantive change: add one fragment per touched module in `<module>/.agent/changelog/` (`YYYY-MM-DD-HHmmss-<slug>.md`, `### date — title`, 1–5 bullets, `Card: <slug>`); never edit old fragments.

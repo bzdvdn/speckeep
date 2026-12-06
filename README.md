@@ -125,6 +125,11 @@ speckeep show-spec <name> [path]
 speckeep trace <slug> [path] [--tests|--files]
 speckeep trace --file <path> [path]
 speckeep trace init <slug> [path]
+speckeep log [path] [--since <YYYY-MM-DD>] [--slug <slug>] [--module <path>] [--json]
+speckeep task list|add|close|reopen <slug> [task-id|title] [path] [--proof "..."] [--touches <path>] [--json]
+speckeep resume <slug> [path] [--json] [--history <n>]
+speckeep where <path> [path] [--archived] [--json]
+speckeep checks <slug> [path] [--run] [--json]
 speckeep trace rebuild [slug] [path] [--all]
 speckeep export <slug> [path] [--output <file>]
 speckeep converge <slug> [path] [--json]
@@ -141,7 +146,7 @@ speckeep add-agent | list-agents | remove-agent | cleanup-agents [path]
 
 Custom layout: `speckeep init my-project --specs-root docs/specs` creates `docs/specs/active` and `docs/specs/archived`; `--specs-dir` / `--archive-dir` remain exact overrides.
 
-Agent support is **skills-first**: `speckeep init --agents opencode,claude` lays the 2.0 skill pack (`do`, `package`, `audit`, `grill`, `repo-map`, `module-context`, `constitution`, `glossary`) into each target's standard skills directory (`.opencode/skills/`, `.claude/skills/`, …). Each skill inlines its full prompt. The CLI stays the deterministic spine that skills call as gates (`check`, `guard`, `archive`).
+Agent support is **skills-first**: `speckeep init --agents opencode,claude` lays the 2.0 skill pack (`do`, `package`, `audit`, `grill`, `repo-map`, `module-context`, `module-changes`, `constitution`, `glossary`) into each target's standard skills directory (`.opencode/skills/`, `.claude/skills/`, …). Each skill inlines its full prompt. The CLI stays the deterministic spine that skills call as gates (`check`, `guard`, `archive`).
 
 ---
 

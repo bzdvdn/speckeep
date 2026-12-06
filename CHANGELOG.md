@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **`speckeep task`**: deterministic card edits (`list`, `add`, `close`, `reopen`) that validate `Proof:` (`code`/`test`/`doc` path exists, `command exit=0`, `manual` description) and preserve LF/CRLF, a UTF-8 BOM, indentation and unrelated sections.
+- **`speckeep resume <slug>`**: read-only packet for the next pass — first open task, only its `Touches:`, module contract and newest history fragment, checks, blockers; replaces re-reading the card, map and spec each pass.
+- **`speckeep where <path>`**: module boundary, history fragments, active/archived owners with task ids, map pointer, `## Verify` commands and a test-location guess; accepts `/` and `\` separators.
+- **`speckeep checks <slug>`**: merges command proofs, per-module `## Verify` and `workflow.checks`, prints or runs them with `exec` (no shell) so the list behaves the same on Linux, macOS and Windows; fails on a non-zero exit.
+- **`workflow.checks`**: a yaml list of commands that must keep passing, merged into `speckeep checks`.
+- **Windows CI**: a `windows-latest` job builds and runs the full test suite.
 - **Module bundle `.agent/`**: a module keeps its contract in `<module>/.agent/context.md` (+ a tiny `.agent/README.md`) and append-only history in `<module>/.agent/changelog/YYYY-MM-DD-HHmmss-<slug>.md`; a legacy `CONTEXT.md` stays readable. `spk-module-context` writes the bundle, `spk-module-changes` backfills fragments.
 - **History rule in always-on guidance**: substantive changes write one fragment per touched module (1–5 bullets, `Card: <slug>`), never edit old fragments, skip typo/format-only edits; `do`/`package` perform it as part of the change.
 - **`speckeep log`**: read-only history from module fragments and archive summaries (filters `--since`, `--slug`, `--module`; JSON); no shared changelog file, so parallel branches do not conflict.

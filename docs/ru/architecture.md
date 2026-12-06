@@ -14,6 +14,9 @@ SpecKeep разбит на несколько практических слое�
 - `src/internal/agents/` для генерации project-local command или prompt files
 - `src/internal/specs/` для чтения spec files, используемых публичным CLI
 - `src/internal/trace/` для чтения записей `Proof:` из `tasks.md`
+- `src/internal/tasks/` для детерминированных правок карточки с сохранением LF/CRLF, BOM и отступов
+- `src/internal/modules/` для границ модулей (`.agent/context.md`, legacy `CONTEXT.md`) и команд `## Verify`
+- `src/internal/archivepath/` для date-first раскладки архива и чтения legacy
 - `src/internal/doctor/` для health-check логики
 
 ## CLI-Слой
@@ -30,6 +33,7 @@ SpecKeep разбит на несколько практических слое�
 - `trace`
 - `list-specs`
 - `show-spec`
+- `log`, `task`, `resume`, `where`, `checks`
 
 CLI-слой должен оставаться тонким. Основное поведение лучше держать в пакетах project, config, templates, agents и doctor.
 

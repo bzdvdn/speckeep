@@ -39,7 +39,7 @@ If the constitution already exists, do not re-interview: ask up to 3 questions a
   - `Purpose:` one line, ≤15 words
   - `Non-negotiables:` 3–5 bullets; each starts with `MUST` or `MUST NOT`, ≤12 words
   - `Stack/Architecture:` 2–4 bullets, ≤10 words each
-  - `Checks:` the exact commands that must pass before claiming done
+  - `Checks:` the exact commands that must pass before claiming done; also write them to `workflow.checks` in `.speckeep/speckeep.yaml` so `speckeep checks` can run them
   - `Workflow/DoD:` project only — docs sync, generated code, migrations, attribution
   - `Branching:` one line
   - `Languages:` one line (`docs=...`, `agent=...`, `comments=...`)

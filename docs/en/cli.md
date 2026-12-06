@@ -513,6 +513,47 @@ speckeep log . --since 2026-11-01 --module server/report_export
 speckeep log . --slug export-report --json
 ```
 
+### `speckeep task <list|add|close|reopen> <slug> [path]`
+
+Deterministic edits to a card or `tasks.md`, so an agent never hand-writes the task markdown. Each call changes one task and preserves the rest of the file: line endings (LF or CRLF), a UTF-8 BOM, indentation and unrelated sections.
+
+```bash
+speckeep task list export-report .
+speckeep task close export-report T1.1 --proof "code server/report_export/handler.go ExportHandler"
+speckeep task close export-report T1.4 --proof "command exit=0 go test ./tests/report_export/..."
+speckeep task add export-report "Cover the empty state" --touches tests/report_export/
+speckeep task reopen export-report T1.3
+```
+
+`close` validates the proof first: `code`/`test`/`doc` need an existing path, `command` must state `exit=0`, `manual` needs a description. `add` continues the numbering of the last phase and appends before the next section. All subcommands accept `--json` and `--dry-run`.
+
+### `speckeep resume <slug> [path]`
+
+Read-only packet for the next pass: the first open task, only its `Touches:`, the module contract and newest history fragment, the checks to run, and the blockers. It replaces re-reading the card, map and spec at the start of every pass.
+
+```bash
+speckeep resume export-report .
+speckeep resume export-report . --json
+```
+
+### `speckeep where <path> [root]`
+
+Explains a path: the module that owns it (`.agent/context.md` or a legacy `CONTEXT.md`), history fragments, the active and archived features whose `Touches:` cover it (with task ids), the map pointer, its `## Verify` commands, and a test-location guess. Both `/` and `\` separators are accepted.
+
+```bash
+speckeep where server/report_export/handler.go
+speckeep where src\export . --json
+```
+
+### `speckeep checks <slug> [path]`
+
+Merges the command proofs on the card, each touched module's `## Verify` commands, and `workflow.checks` from `.speckeep/speckeep.yaml`. Without `--run` it only prints them; with `--run` it executes each directly (`exec`, no shell) so the same list works on Linux, macOS and Windows. Commands that need shell syntax are reported, not guessed. Exit code is non-zero when a check fails.
+
+```bash
+speckeep checks export-report .
+speckeep checks export-report . --run
+```
+
 ### `speckeep archive <slug> [path]`
 
 Moves a feature package into `<archive_dir>/<YYYY-MM-DD>/<slug>/` (default `specs/archived/`). If the same slug was already archived that day, the snapshot goes to `<YYYY-MM-DD>-<HHMMSS>/<slug>/` so earlier history is never overwritten; the legacy `<slug>/<date>` layout stays readable. Archive is the default close: it does not merge, commit, or push.

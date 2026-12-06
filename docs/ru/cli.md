@@ -524,6 +524,47 @@ speckeep log . --since 2026-11-01 --module server/report_export
 speckeep log . --slug export-report --json
 ```
 
+### `speckeep task <list|add|close|reopen> <slug> [path]`
+
+Детерминированные правки карточки или `tasks.md`: агенту не нужно вручную писать markdown задач. Каждый вызов меняет одну задачу и сохраняет остальное — переводы строк (LF или CRLF), UTF-8 BOM, отступы и посторонние секции.
+
+```bash
+speckeep task list export-report .
+speckeep task close export-report T1.1 --proof "code server/report_export/handler.go ExportHandler"
+speckeep task close export-report T1.4 --proof "command exit=0 go test ./tests/report_export/..."
+speckeep task add export-report "Cover the empty state" --touches tests/report_export/
+speckeep task reopen export-report T1.3
+```
+
+`close` сначала проверяет proof: `code`/`test`/`doc` требуют существующий путь, `command` — `exit=0`, `manual` — описание. `add` продолжает нумерацию последней фазы и вставляет задачу до следующей секции. У всех подкоманд есть `--json` и `--dry-run`.
+
+### `speckeep resume <slug> [path]`
+
+Read-only пакет для следующего прохода: первая открытая задача, только её `Touches:`, контракт модуля и свежий фрагмент истории, команды проверки и blockers. Заменяет перечитывание карточки, карты и spec в начале каждого прохода.
+
+```bash
+speckeep resume export-report .
+speckeep resume export-report . --json
+```
+
+### `speckeep where <path> [root]`
+
+Объясняет путь: модуль-владелец (`.agent/context.md` или legacy `CONTEXT.md`), фрагменты истории, активные и архивные фичи, чьи `Touches:` покрывают путь (с id задач), ссылка на карту, команды `## Verify` и догадка о тестах. Принимает и `/`, и `\`.
+
+```bash
+speckeep where server/report_export/handler.go
+speckeep where src\export . --json
+```
+
+### `speckeep checks <slug> [path]`
+
+Объединяет command-proofs карточки, команды `## Verify` затронутых модулей и `workflow.checks` из `.speckeep/speckeep.yaml`. Без `--run` только печатает, с `--run` выполняет каждую напрямую (`exec`, без shell) — одинаково на Linux, macOS и Windows. Команды с shell-синтаксисом не выполняются, а помечаются. При провале код выхода ненулевой.
+
+```bash
+speckeep checks export-report .
+speckeep checks export-report . --run
+```
+
 ### `speckeep archive <slug> [path]`
 
 Переносит feature package в `<archive_dir>/<YYYY-MM-DD>/<slug>/` (по умолчанию `specs/archived/`). Если этот slug уже архивировали в тот же день, снимок уходит в `<YYYY-MM-DD>-<HHMMSS>/<slug>/`, чтобы не затереть историю; старая схема `<slug>/<date>` остаётся читаемой. Archive — способ закрытия по умолчанию: не мерджит, не коммитит и не пушит.

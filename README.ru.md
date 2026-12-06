@@ -125,6 +125,11 @@ speckeep show-spec <name> [path]
 speckeep trace <slug> [path] [--tests|--files]
 speckeep trace --file <path> [path]
 speckeep trace init <slug> [path]
+speckeep log [path] [--since <YYYY-MM-DD>] [--slug <slug>] [--module <path>] [--json]
+speckeep task list|add|close|reopen <slug> [task-id|title] [path] [--proof "..."] [--touches <path>] [--json]
+speckeep resume <slug> [path] [--json] [--history <n>]
+speckeep where <path> [path] [--archived] [--json]
+speckeep checks <slug> [path] [--run] [--json]
 speckeep trace rebuild [slug] [path] [--all]
 speckeep export <slug> [path] [--output <file>]
 speckeep converge <slug> [path] [--json]
@@ -141,7 +146,7 @@ speckeep add-agent | list-agents | remove-agent | cleanup-agents [path]
 
 Кастомный layout: `speckeep init my-project --specs-root docs/specs` создаёт `docs/specs/active` и `docs/specs/archived`; `--specs-dir` / `--archive-dir` остаются точными override-флагами.
 
-Агентская поддержка **skills-first**: `speckeep init --agents opencode,claude` раскладывает 2.0 skill pack (`do`, `package`, `audit`, `grill`, `repo-map`, `module-context`, `constitution`, `glossary`) в стандартную skills-директорию таргета (`.opencode/skills/`, `.claude/skills/`, …). Каждый скилл инлайнит свой полный промпт. CLI остаётся детерминированным остовом, который скиллы зовут как гейты (`check`, `guard`, `archive`).
+Агентская поддержка **skills-first**: `speckeep init --agents opencode,claude` раскладывает 2.0 skill pack (`do`, `package`, `audit`, `grill`, `repo-map`, `module-context`, `module-changes`, `constitution`, `glossary`) в стандартную skills-директорию таргета (`.opencode/skills/`, `.claude/skills/`, …). Каждый скилл инлайнит свой полный промпт. CLI остаётся детерминированным остовом, который скиллы зовут как гейты (`check`, `guard`, `archive`).
 
 ---
 

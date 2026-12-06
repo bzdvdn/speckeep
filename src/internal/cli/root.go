@@ -43,6 +43,10 @@ CLI commands:
   speckeep archive <slug> . [--compact]  — archive a closeable feature
   speckeep finish <slug> . [--stack]     — archive + merge --no-ff + delete local branch
   speckeep trace <slug> . --files        — changed files mapped to tasks
+  speckeep task close <slug> <id> .      — mark a task done with a validated Proof
+  speckeep resume <slug> . [--json]      — smallest packet to continue the feature
+  speckeep where <path> .                — module, history, owners, checks for a path
+  speckeep checks <slug> . [--run]       — list or run the feature's checks
   speckeep trace --file <path> .         — which feature changed a file
   speckeep log .                         — history: module fragments + archive closes
   speckeep feature <slug> .              — detailed view for one feature
@@ -95,6 +99,10 @@ Documentation:
 	cmd.AddCommand(newInternalCmd())
 	cmd.AddCommand(newBaselineCmd())
 	cmd.AddCommand(newLogCmd())
+	cmd.AddCommand(newTaskCmd())
+	cmd.AddCommand(newResumeCmd())
+	cmd.AddCommand(newWhereCmd())
+	cmd.AddCommand(newChecksCmd())
 	cmd.AddCommand(newArchiveCmd())
 	cmd.AddCommand(newFinishCmd())
 	cmd.AddCommand(newListArchiveCmd())
