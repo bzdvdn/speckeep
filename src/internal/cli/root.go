@@ -47,6 +47,7 @@ CLI commands:
   speckeep resume <slug> . [--json]      — smallest packet to continue the feature
   speckeep where <path> .                — module, history, owners, checks for a path
   speckeep checks <slug> . [--run]       — list or run the feature's checks
+  speckeep fix <slug> . [--apply]        — diagnose drift and repair the safe parts
   speckeep trace --file <path> .         — which feature changed a file
   speckeep log .                         — history: module fragments + archive closes
   speckeep feature <slug> .              — detailed view for one feature
@@ -103,6 +104,7 @@ Documentation:
 	cmd.AddCommand(newResumeCmd())
 	cmd.AddCommand(newWhereCmd())
 	cmd.AddCommand(newChecksCmd())
+	cmd.AddCommand(newFixCmd())
 	cmd.AddCommand(newArchiveCmd())
 	cmd.AddCommand(newFinishCmd())
 	cmd.AddCommand(newListArchiveCmd())

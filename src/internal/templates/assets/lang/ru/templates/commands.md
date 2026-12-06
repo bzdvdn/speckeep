@@ -36,6 +36,7 @@
 - `speckeep resume <slug> .` — первая открытая задача, её `Touches:`, контекст модуля, checks, blockers.
 - `speckeep task close <slug> <id> --proof "…"` — пишет `[x]` + `Proof:` и проверяет путь или `exit=0`; `task add` и `task reopen` дополняют набор.
 - `speckeep checks <slug> --run` — command-proofs + `## Verify` модулей + `workflow.checks`, запуск без shell.
+- `speckeep fix <slug> --apply` — расширяет `Scope In:` под уже объявленные `Touches:` и обновляет устаревший worktree-baseline; остальное печатается с командой починки.
 - `speckeep log .` — фрагменты изменений модулей и закрытия архива, новые сверху; общего файла changelog нет.
 
 ## Закрытие (только CLI)

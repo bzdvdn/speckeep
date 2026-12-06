@@ -554,6 +554,18 @@ speckeep checks export-report .
 speckeep checks export-report . --run
 ```
 
+### `speckeep fix <slug> [path]`
+
+Read-only drift diagnosis with an explicit repair mode. It reports `Touches:` paths missing from `Scope In:`, a missing or stale `worktree:` baseline, touched modules without an `.agent/changelog/` fragment for this card, `Proof:` entries whose file or anchor disappeared, a branch mismatch, and missing card sections.
+
+Only the first two are written, and only with `--apply`: the scope list gains the already-declared path, and the baseline is recomputed. Everything else prints the command that fixes it — evidence and history are never invented.
+
+```bash
+speckeep fix export-report .
+speckeep fix export-report . --apply
+speckeep fix export-report . --json
+```
+
 ### `speckeep archive <slug> [path]`
 
 Moves a feature package into `<archive_dir>/<YYYY-MM-DD>/<slug>/` (default `specs/archived/`). If the same slug was already archived that day, the snapshot goes to `<YYYY-MM-DD>-<HHMMSS>/<slug>/` so earlier history is never overwritten; the legacy `<slug>/<date>` layout stays readable. Archive is the default close: it does not merge, commit, or push.

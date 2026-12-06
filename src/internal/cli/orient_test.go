@@ -141,6 +141,24 @@ func TestTaskAddContinuesThePhase(t *testing.T) {
 	if !strings.Contains(stdout, "T1.3") {
 		t.Fatalf("expected T1.3, got: %s", stdout)
 	}
+	if !strings.Contains(stdout, "outside Scope In:") {
+		t.Fatalf("out-of-scope Touches must warn at write time: %s", stdout)
+	}
+
+	packet, _, err := executeRoot(t, "task", "add", "export-report", "Another map edit", root,
+		"--touches", "REPOSITORY_MAP.md", "--json", "--dry-run")
+	if err != nil {
+		t.Fatalf("task add --json returned error: %v", err)
+	}
+	var decoded struct {
+		Warnings []string `json:"warnings"`
+	}
+	if err := json.Unmarshal([]byte(packet), &decoded); err != nil {
+		t.Fatalf("decode task add: %v\n%s", err, packet)
+	}
+	if len(decoded.Warnings) != 1 || decoded.Warnings[0] != "REPOSITORY_MAP.md" {
+		t.Fatalf("unexpected warnings: %+v", decoded.Warnings)
+	}
 }
 
 func TestResumePointsAtTheFirstOpenTask(t *testing.T) {

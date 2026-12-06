@@ -9,39 +9,21 @@ import (
 
 	"speckeep/src/internal/config"
 	"speckeep/src/internal/gitutil"
+	"speckeep/src/internal/scoperef"
 )
 
 // cardSections returns the section headings used by the one-file task card.
 // The card intentionally reuses the spec's Goal/Acceptance vocabulary so the
 // same AC/Proof parsers keep working, without requiring a separate spec.md.
-// scopeInRefs extracts the `In:` entries from the Scope section. A card with
-// no In: list skips the consistency check (DoR covers a missing Scope).
+// scopeInRefs extracts the `In:` entries from the Scope section.
 func scopeInRefs(scopeBody string) []string {
-	var refs []string
-	for _, line := range strings.Split(scopeBody, "\n") {
-		trimmed := strings.TrimSpace(strings.TrimLeft(strings.TrimSpace(line), "-*"))
-		if len(trimmed) < 3 || !strings.EqualFold(trimmed[:3], "in:") {
-			continue
-		}
-		for _, part := range strings.Split(trimmed[3:], ",") {
-			part = strings.Trim(strings.TrimSpace(part), "`")
-			if part != "" {
-				refs = append(refs, strings.TrimSuffix(filepath.ToSlash(part), "/"))
-			}
-		}
-	}
-	return refs
+	return scoperef.In(scopeBody)
 }
 
 // withinScope reports whether a Touches ref is covered by a Scope In: entry.
 func withinScope(ref string, scopeRefs []string) bool {
-	ref = strings.TrimSuffix(strings.Trim(strings.TrimSpace(ref), "`"), "/")
-	ref = filepath.ToSlash(ref)
-	for _, in := range scopeRefs {
-		in = strings.TrimSuffix(filepath.ToSlash(strings.TrimSpace(in)), "/")
-		in = strings.TrimSuffix(in, "/**")
-		in = strings.TrimSuffix(in, "/*")
-		if in != "" && (ref == in || strings.HasPrefix(ref, in+"/")) {
+	for _, entry := range scopeRefs {
+		if scoperef.Covers(ref, entry) {
 			return true
 		}
 	}

@@ -15,6 +15,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"speckeep/src/internal/scoperef"
 )
 
 // Task is one "- [ ] T1.1 …" entry with its continuation lines.
@@ -349,6 +351,56 @@ func ValidateProof(root, proof string) error {
 	default:
 		return fmt.Errorf("unknown proof kind %q: use code, test, docs, chore, command, or manual <path>", kind)
 	}
+}
+
+// ScopeIn returns the Scope In: entries of the card, or nil when the document
+// has no Scope section. The localized "Границы" heading is accepted too.
+func (d *Document) ScopeIn() []string {
+	return scoperef.In(d.scopeBody())
+}
+
+// OutsideScope returns the touches no Scope In: entry covers. It is empty when
+// the document declares no scope, so tasks.md edits never invent a warning.
+func (d *Document) OutsideScope(touches []string) []string {
+	scope := d.ScopeIn()
+	if len(scope) == 0 {
+		return nil
+	}
+	return scoperef.Outside(touches, scope)
+}
+
+func (d *Document) scopeBody() string {
+	var body []string
+	inScope := false
+	for _, line := range d.Lines {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "#") {
+			title := strings.TrimSpace(strings.TrimLeft(trimmed, "#"))
+			inScope = scopeHeading(title)
+			continue
+		}
+		if inScope {
+			body = append(body, line)
+		}
+	}
+	return strings.Join(body, "\n")
+}
+
+// IsScopeHeading reports whether a markdown heading line starts the Scope
+// section ("## Scope", "## Границы").
+func IsScopeHeading(line string) bool {
+	trimmed := strings.TrimSpace(line)
+	if !strings.HasPrefix(trimmed, "#") {
+		return false
+	}
+	return scopeHeading(strings.TrimSpace(strings.TrimLeft(trimmed, "#")))
+}
+
+func scopeHeading(title string) bool {
+	lower := strings.ToLower(strings.TrimSpace(title))
+	return strings.HasPrefix(lower, "scope") ||
+		strings.HasPrefix(lower, "границ") ||
+		strings.HasPrefix(lower, "област")
 }
 
 // TouchesRequirement reports whether the touched paths look well formed. It is

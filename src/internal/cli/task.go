@@ -165,6 +165,7 @@ short description. Use the same value the card format uses:
 			if err := tasks.ValidateProof(root, effective); err != nil {
 				return err
 			}
+			warnings := doc.OutsideScope(task.Touches)
 			if !dryRun {
 				if _, err := doc.Close(id, effective); err != nil {
 					return err
@@ -175,12 +176,13 @@ short description. Use the same value the card format uses:
 			}
 			if jsonOut {
 				payload, err := json.MarshalIndent(map[string]any{
-					"slug":    slug,
-					"path":    path,
-					"task":    id,
-					"proof":   effective,
-					"dry_run": dryRun,
-					"applied": !dryRun,
+					"slug":     slug,
+					"path":     path,
+					"task":     id,
+					"proof":    effective,
+					"dry_run":  dryRun,
+					"applied":  !dryRun,
+					"warnings": warnings,
 				}, "", "  ")
 				if err != nil {
 					return err
@@ -194,6 +196,7 @@ short description. Use the same value the card format uses:
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "%s %s — Proof: %s\n", verb, id, effective)
 			fmt.Fprintln(cmd.OutOrStdout(), path)
+			printScopeWarnings(cmd, warnings)
 			return nil
 		},
 	}
@@ -250,6 +253,7 @@ last phase. Touches: is required by the card checks and can be repeated:
 			if err != nil {
 				return err
 			}
+			warnings := doc.OutsideScope(added.Touches)
 			if !dryRun {
 				if err := doc.Save(); err != nil {
 					return err
@@ -257,11 +261,12 @@ last phase. Touches: is required by the card checks and can be repeated:
 			}
 			if jsonOut {
 				payload, err := json.MarshalIndent(map[string]any{
-					"slug":    slug,
-					"path":    path,
-					"task":    added.ID,
-					"title":   added.Title,
-					"dry_run": dryRun,
+					"slug":     slug,
+					"path":     path,
+					"task":     added.ID,
+					"title":    added.Title,
+					"dry_run":  dryRun,
+					"warnings": warnings,
 				}, "", "  ")
 				if err != nil {
 					return err
@@ -270,6 +275,7 @@ last phase. Touches: is required by the card checks and can be repeated:
 				return nil
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "added %s — %s\n%s\n", added.ID, added.Title, path)
+			printScopeWarnings(cmd, warnings)
 			return nil
 		},
 	}
@@ -341,4 +347,12 @@ func newTaskReopenCmd() *cobra.Command {
 	cmd.Flags().BoolVar(&jsonOut, "json", false, "Output as JSON")
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "Validate without writing")
 	return cmd
+}
+
+// printScopeWarnings reports Touches: paths outside Scope In: at write time,
+// so the agent fixes the declaration before check runs at the end.
+func printScopeWarnings(cmd *cobra.Command, warnings []string) {
+	for _, ref := range warnings {
+		fmt.Fprintf(cmd.OutOrStdout(), "warning: Touches: %s is outside Scope In: — widen Scope In: or drop it\n", ref)
+	}
 }

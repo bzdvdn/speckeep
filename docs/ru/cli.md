@@ -565,6 +565,18 @@ speckeep checks export-report .
 speckeep checks export-report . --run
 ```
 
+### `speckeep fix <slug> [path]`
+
+Read-only диагностика дрейфа с явным режимом починки. Сообщает о путях `Touches:` вне `Scope In:`, отсутствующем или устаревшем `worktree:` baseline, затронутых модулях без фрагмента `.agent/changelog/` для этой карточки, `Proof:` с исчезнувшим файлом/анкором, несовпадении ветки и недостающих секциях карточки.
+
+Записываются только первые два пункта и только с `--apply`: список scope получает уже объявленный путь, baseline пересчитывается. Остальное печатает команду для починки — evidence и история не выдумываются.
+
+```bash
+speckeep fix export-report .
+speckeep fix export-report . --apply
+speckeep fix export-report . --json
+```
+
 ### `speckeep archive <slug> [path]`
 
 Переносит feature package в `<archive_dir>/<YYYY-MM-DD>/<slug>/` (по умолчанию `specs/archived/`). Если этот slug уже архивировали в тот же день, снимок уходит в `<YYYY-MM-DD>-<HHMMSS>/<slug>/`, чтобы не затереть историю; старая схема `<slug>/<date>` остаётся читаемой. Archive — способ закрытия по умолчанию: не мерджит, не коммитит и не пушит.

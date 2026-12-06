@@ -34,6 +34,7 @@ Run `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>` before a gated 
 - `speckeep resume <slug> .` — first open task, its `Touches:`, module context, checks, blockers.
 - `speckeep task close <slug> <id> --proof "…"` — writes `[x]` + `Proof:` and validates the path or `exit=0`; `task add` and `task reopen` complete the set.
 - `speckeep checks <slug> --run` — command proofs + module `## Verify` + `workflow.checks`, executed without a shell.
+- `speckeep fix <slug> --apply` — widens `Scope In:` for already-declared `Touches:` and refreshes a stale worktree baseline; everything else is printed with the command that fixes it.
 - `speckeep log .` — module change fragments and archive closes, newest first; there is no shared changelog file.
 
 ## Close (CLI-only)

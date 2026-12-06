@@ -206,3 +206,46 @@ func TestValidateProof(t *testing.T) {
 		}
 	}
 }
+
+func TestScopeInAndOutsideScope(t *testing.T) {
+	body := "# Card\n\n" +
+		"## Scope\n" +
+		"- In: server/report_export/, `tests/report_export/`\n" +
+		"- Out: server/report_filters/\n\n" +
+		"## Tasks\n" +
+		"- [ ] T1.1 One — Touches: server/report_export/handler.go\n"
+	doc, err := Parse(writeTemp(t, body, "\n", false))
+	if err != nil {
+		t.Fatal(err)
+	}
+	scope := doc.ScopeIn()
+	if len(scope) != 2 {
+		t.Fatalf("unexpected scope: %#v", scope)
+	}
+	outside := doc.OutsideScope([]string{"server/report_export/handler.go", "REPOSITORY_MAP.md"})
+	if len(outside) != 1 || outside[0] != "REPOSITORY_MAP.md" {
+		t.Fatalf("unexpected outside: %#v", outside)
+	}
+}
+
+func TestOutsideScopeIsSilentWithoutScopeSection(t *testing.T) {
+	body := "# Tasks\n- [ ] T1.1 One — Touches: x/y.go\n"
+	doc, err := Parse(writeTemp(t, body, "\n", false))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if outside := doc.OutsideScope([]string{"x/y.go"}); outside != nil {
+		t.Fatalf("tasks.md without Scope must not warn: %#v", outside)
+	}
+}
+
+func TestScopeHeadingAcceptsRussian(t *testing.T) {
+	body := "# Карточка\n\n## Границы\n- In: server/export\n\n## Задачи\n"
+	doc, err := Parse(writeTemp(t, body, "\n", false))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if scope := doc.ScopeIn(); len(scope) != 1 || scope[0] != "server/export" {
+		t.Fatalf("unexpected russian scope: %#v", scope)
+	}
+}

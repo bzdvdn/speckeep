@@ -130,6 +130,7 @@ speckeep task list|add|close|reopen <slug> [task-id|title] [path] [--proof "..."
 speckeep resume <slug> [path] [--json] [--history <n>]
 speckeep where <path> [path] [--archived] [--json]
 speckeep checks <slug> [path] [--run] [--json]
+speckeep fix <slug> [path] [--apply] [--json]
 speckeep trace rebuild [slug] [path] [--all]
 speckeep export <slug> [path] [--output <file>]
 speckeep converge <slug> [path] [--json]
