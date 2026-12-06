@@ -256,10 +256,11 @@ speckeep dashboard --archived --json
 
 Компактное состояние фичи: текущая фаза, `ready_for`, флаг blocked, наличие артефактов, счётчики задач и следующая slash-команда. Самый дешёвый способ возобновить сессию: карточка или `tasks.md` показывают, откуда продолжать, а `/spk-do` подхватывает с первой открытой задачи.
 
-`--next` печатает одну JSON-строку для скриптов и агентов: `{"slug","phase","open","next","blocked","blockers"}`. `blockers` содержит сообщения ошибок `check` и branch mismatch; при `blocked` команда выходит с кодом 1, но строку всё равно печатает.
+`--next` печатает одну JSON-строку для скриптов и агентов: `{"slug","phase","open","next","blocked","blockers"}`. `blockers` содержит сообщения ошибок `check` и branch mismatch; при `blocked` команда выходит с кодом 1, но строку всё равно печатает. `--brief` печатает одну человеческую строку вместо панелей: `slug  phase  done/total  next: …`.
 
 ```bash
 speckeep status export-report
+speckeep status export-report --brief
 speckeep status export-report --json
 speckeep status export-report --next --json
 ```
@@ -303,6 +304,7 @@ speckeep status export-report --next --json
 
 Используй `--all`, чтобы проверить все фичи одной таблицей. Выходит с кодом 1, если хоть одна фича заблокирована.
 Используй `--json` для машинно-читаемого вывода в CI, включая `check_summary` и `check_findings`, когда они доступны.
+`--brief` — формат для агента: одна строка с вердиктом, прогрессом задач и следующей командой, затем максимум три findings — без панелей и повторяющихся detail-строк.
 
 ```bash
 speckeep check export-report
@@ -524,7 +526,7 @@ speckeep log . --since 2026-11-01 --module server/report_export
 speckeep log . --slug export-report --json
 ```
 
-### `speckeep task <list|add|close|reopen> <slug> [path]`
+### `speckeep task <list|next|show|add|close|reopen> <slug> [path]`
 
 Детерминированные правки карточки или `tasks.md`: агенту не нужно вручную писать markdown задач. Каждый вызов меняет одну задачу и сохраняет остальное — переводы строк (LF или CRLF), UTF-8 BOM, отступы и посторонние секции.
 
@@ -534,6 +536,8 @@ speckeep task close export-report T1.1 --proof "code server/report_export/handle
 speckeep task close export-report T1.4 --proof "command exit=0 go test ./tests/report_export/..."
 speckeep task add export-report "Cover the empty state" --touches tests/report_export/
 speckeep task reopen export-report T1.3
+speckeep task next export-report .            # одна строка: T1.3 Add the toolbar button
+speckeep task show export-report T1.3         # только блок этой задачи
 ```
 
 `close` сначала проверяет proof: `code`/`test`/`docs`/`chore`/`manual` требуют существующий файл (папка отклоняется, потому что `trace` сопоставляет proof с файлом), `command` — `exit=0`. `add` продолжает нумерацию последней фазы и вставляет задачу до следующей секции. У всех подкоманд есть `--json` и `--dry-run`.
@@ -554,11 +558,12 @@ speckeep resume export-report . --json
 ```bash
 speckeep where server/report_export/handler.go
 speckeep where src\export . --json
+speckeep where server/report_export --brief   # одна строка: модуль, владельцы, число проверок
 ```
 
 ### `speckeep checks <slug> [path]`
 
-Объединяет command-proofs карточки, команды `## Verify` затронутых модулей и `workflow.checks` из `.speckeep/speckeep.yaml`. Без `--run` только печатает, с `--run` выполняет каждую напрямую (`exec`, без shell) — одинаково на Linux, macOS и Windows. Команды с shell-синтаксисом не выполняются, а помечаются. При провале код выхода ненулевой.
+Объединяет command-proofs карточки, команды `## Verify` затронутых модулей и `workflow.checks` из `.speckeep/speckeep.yaml`. Без `--run` только печатает, с `--run` выполняет каждую напрямую (`exec`, без shell) — одинаково на Linux, macOS и Windows. `--quiet` оставляет строки `ok`/`fail` и убирает хвост вывода, чтобы красный suite не заливал контекст агента. Команды с shell-синтаксисом не выполняются, а помечаются. При провале код выхода ненулевой.
 
 ```bash
 speckeep checks export-report .
@@ -575,6 +580,7 @@ Read-only диагностика дрейфа с явным режимом по�
 speckeep fix export-report .
 speckeep fix export-report . --apply
 speckeep fix export-report . --json
+speckeep fix export-report . --brief          # одна строка: N auto, M manual
 ```
 
 ### `speckeep archive <slug> [path]`

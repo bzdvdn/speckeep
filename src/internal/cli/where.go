@@ -42,6 +42,7 @@ func newWhereCmd() *cobra.Command {
 	var (
 		jsonOut     bool
 		withArchive bool
+		brief       bool
 	)
 	cmd := &cobra.Command{
 		Use:   "where <path> [root]",
@@ -72,12 +73,17 @@ locations are marked as guesses, never as facts.`,
 				fmt.Fprintln(cmd.OutOrStdout(), string(payload))
 				return nil
 			}
+			if brief {
+				printWhereBrief(cmd, packet)
+				return nil
+			}
 			printWhere(cmd, packet)
 			return nil
 		},
 	}
 	cmd.Flags().BoolVar(&jsonOut, "json", false, "Output as JSON")
 	cmd.Flags().BoolVar(&withArchive, "archived", false, "Also list archived features that touched the path")
+	cmd.Flags().BoolVar(&brief, "brief", false, "One line: module, owners, check count")
 	return cmd
 }
 
@@ -397,4 +403,23 @@ func touchesRefs(text string) []string {
 		}
 	}
 	return out
+}
+
+func printWhereBrief(cmd *cobra.Command, packet wherePacket) {
+	w := cmd.OutOrStdout()
+	module := packet.Module
+	if module == "" {
+		module = "(root)"
+	}
+	line := packet.Path + "  module: " + module
+	if len(packet.Active) > 0 {
+		line += "  active: " + ownerLine(packet.Active)
+	}
+	if len(packet.Verify) > 0 {
+		line += fmt.Sprintf("  checks: %d", len(packet.Verify))
+	}
+	if packet.Context == "" {
+		line += "  (no context — /spk-module-context " + dirOf(packet.Path) + ")"
+	}
+	fmt.Fprintln(w, line)
 }

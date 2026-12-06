@@ -49,16 +49,16 @@ For `card`, create/switch `feature/<slug>` first, then write the card. `direct` 
 ## Execute
 
 - Minimal diff; only `Touches:`.
-- Narrow checks: `speckeep checks <slug> --run`; no full suite unless asked.
+- Narrow checks: `speckeep checks <slug> --run --quiet`; no full suite unless asked.
 - Mark `[x]` only with `Proof: <kind> <path> [anchor]`; `speckeep task close <slug> <id> --proof "…"` writes it for you, `speckeep task add` appends one.
-- If the session ends: leave open tasks, keep the same card, and continue next time with `speckeep resume <slug> .` (first open task, its Touches, module context, checks). A session is not a deliverable.
+- If the session ends: keep the card; continue with `speckeep resume <slug> .` (or `task next` for one task) — never re-read the whole card. A session is not a deliverable.
 - If scope grows: stop, update the card, or escalate to package.
 - If structure or entrypoints change: update `REPOSITORY_MAP.md`; new module → `/spk-module-context <path>`.
 - Substantive change: add one fragment per touched module in `<module>/.agent/changelog/` (`YYYY-MM-DD-HHmmss-<slug>.md`, `### date — title`, 1–5 bullets, `Card: <slug>`); never edit old fragments.
 
 ## Gate and output
 
-- Run `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug>`; fix findings.
+- Run `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug> --brief`; fix findings.
 - Do not commit; leave the diff in the worktree and report the touched files.
 - Open tasks: `Ready for: continue — Phase N` and ask whether to continue.
 - Done: `Ready for: speckeep archive <slug> .` (alt: `speckeep finish <slug> .` when the verify policy allows). For high-risk work, suggest `/spk-audit evidence <slug>`.

@@ -256,10 +256,11 @@ Use `--dry-run` to preview changes and `--json` for structured output.
 
 Compact state for one feature: current phase, `ready_for`, blocked flag, artifact presence, task counts, and the next slash command. This is the cheapest way to resume a session: the card or `tasks.md` tells you where to continue, and `/spk-do` picks up from the first open task.
 
-`--next` prints one JSON line for scripts and agents: `{"slug","phase","open","next","blocked","blockers"}`. `blockers` holds `check` error messages and the branch mismatch; on `blocked` the command exits 1 but still prints the line.
+`--next` prints one JSON line for scripts and agents: `{"slug","phase","open","next","blocked","blockers"}`. `blockers` holds `check` error messages and the branch mismatch; on `blocked` the command exits 1 but still prints the line. `--brief` prints one human line instead of panels: `slug  phase  done/total  next: …`.
 
 ```bash
 speckeep status export-report
+speckeep status export-report --brief
 speckeep status export-report --json
 speckeep status export-report --next --json
 ```
@@ -513,7 +514,7 @@ speckeep log . --since 2026-11-01 --module server/report_export
 speckeep log . --slug export-report --json
 ```
 
-### `speckeep task <list|add|close|reopen> <slug> [path]`
+### `speckeep task <list|next|show|add|close|reopen> <slug> [path]`
 
 Deterministic edits to a card or `tasks.md`, so an agent never hand-writes the task markdown. Each call changes one task and preserves the rest of the file: line endings (LF or CRLF), a UTF-8 BOM, indentation and unrelated sections.
 
@@ -523,6 +524,8 @@ speckeep task close export-report T1.1 --proof "code server/report_export/handle
 speckeep task close export-report T1.4 --proof "command exit=0 go test ./tests/report_export/..."
 speckeep task add export-report "Cover the empty state" --touches tests/report_export/
 speckeep task reopen export-report T1.3
+speckeep task next export-report .            # one line: T1.3 Add the toolbar button
+speckeep task show export-report T1.3         # only that task block
 ```
 
 `close` validates the proof first: `code`/`test`/`docs`/`chore`/`manual` need an existing file (a directory is rejected, because `trace` resolves proofs to files), and `command` must state `exit=0`. `add` continues the numbering of the last phase and appends before the next section. All subcommands accept `--json` and `--dry-run`.
@@ -543,11 +546,12 @@ Explains a path: the module that owns it (`.agent/context.md` or a legacy `CONTE
 ```bash
 speckeep where server/report_export/handler.go
 speckeep where src\export . --json
+speckeep where server/report_export --brief   # one line: module, owners, check count
 ```
 
 ### `speckeep checks <slug> [path]`
 
-Merges the command proofs on the card, each touched module's `## Verify` commands, and `workflow.checks` from `.speckeep/speckeep.yaml`. Without `--run` it only prints them; with `--run` it executes each directly (`exec`, no shell) so the same list works on Linux, macOS and Windows. Commands that need shell syntax are reported, not guessed. Exit code is non-zero when a check fails.
+Merges the command proofs on the card, each touched module's `## Verify` commands, and `workflow.checks` from `.speckeep/speckeep.yaml`. Without `--run` it only prints them; with `--run` it executes each directly (`exec`, no shell) so the same list works on Linux, macOS and Windows. `--quiet` keeps the `ok`/`fail` lines and drops the output tail, so a red test suite does not flood an agent's context. Commands that need shell syntax are reported, not guessed. Exit code is non-zero when a check fails.
 
 ```bash
 speckeep checks export-report .
@@ -564,6 +568,7 @@ Only the first two are written, and only with `--apply`: the scope list gains th
 speckeep fix export-report .
 speckeep fix export-report . --apply
 speckeep fix export-report . --json
+speckeep fix export-report . --brief          # one line: N auto, M manual
 ```
 
 ### `speckeep archive <slug> [path]`

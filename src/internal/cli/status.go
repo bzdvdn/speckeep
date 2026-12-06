@@ -27,12 +27,13 @@ type nextResult struct {
 func newStatusCmd() *cobra.Command {
 	var jsonOutput bool
 	var nextOnly bool
+	var brief bool
 
 	cmd := &cobra.Command{
 		Use:     "status <slug> [path]",
 		Short:   "Show feature workflow status for one slug",
 		Long:    "Shows the current workflow phase and artifact readiness for a single feature.",
-		Example: "  speckeep status export-report .\n  speckeep status export-report . --json\n  speckeep status export-report . --next --json",
+		Example: "  speckeep status export-report .\n  speckeep status export-report . --json\n  speckeep status export-report . --next --json\n  speckeep status export-report . --brief",
 		// Scripts read the --next line even when the feature is blocked.
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -70,26 +71,10 @@ func newStatusCmd() *cobra.Command {
 			}
 
 			w := cmd.OutOrStdout()
-			next := "-"
-			if result.ReadyFor != "" {
-				switch {
-				case result.ReadyFor == "do":
-					next = styleCmd(w, "/spk-do "+result.Slug)
-				case result.CardExists && !result.SpecExists && result.ReadyFor == "implement":
-					next = styleCmd(w, "/spk-do "+result.Slug)
-				case result.ReadyFor == "inspect":
-					next = styleCmd(w, "/spk-audit intent "+result.Slug)
-				case result.ReadyFor == "tasks":
-					next = styleCmd(w, "/spk-package "+result.Slug)
-				case result.ReadyFor == "implement":
-					next = styleCmd(w, "/spk-package "+result.Slug)
-				case result.ReadyFor == "verify":
-					next = styleCmd(w, "/spk-audit evidence "+result.Slug)
-				case result.ReadyFor == "archive":
-					next = styleCmd(w, "speckeep archive "+result.Slug+" .")
-				default:
-					next = styleCmd(w, "/spk-"+result.ReadyFor+" "+result.Slug)
-				}
+			next := statusNextText(w, result)
+			if brief {
+				fmt.Fprintf(w, "%s  %s  %d/%d  next: %s\n", result.Slug, result.Phase, result.TasksCompleted, result.TasksTotal, next)
+				return nil
 			}
 			blocked := styleOK(w, "false")
 			if result.Blocked {
@@ -137,6 +122,7 @@ func newStatusCmd() *cobra.Command {
 		},
 	}
 
+	cmd.Flags().BoolVar(&brief, "brief", false, "One line: slug, phase, task progress, next command")
 	cmd.Flags().BoolVar(&jsonOutput, "json", false, "Output feature status as JSON")
 	cmd.Flags().BoolVar(&nextOnly, "next", false, "Print one compact JSON line: slug, phase, open, next, blockers")
 	return cmd
@@ -201,4 +187,30 @@ func boolArtifact(w io.Writer, present bool) string {
 		return styleOK(w, "present")
 	}
 	return styleError(w, "missing")
+}
+
+// statusNextText maps a ready_for step to the command a human or agent runs
+// next. Shared by the panel and --brief so they cannot disagree.
+func statusNextText(w io.Writer, result status.Result) string {
+	if result.ReadyFor == "" {
+		return "-"
+	}
+	switch {
+	case result.ReadyFor == "do":
+		return styleCmd(w, "/spk-do "+result.Slug)
+	case result.CardExists && !result.SpecExists && result.ReadyFor == "implement":
+		return styleCmd(w, "/spk-do "+result.Slug)
+	case result.ReadyFor == "inspect":
+		return styleCmd(w, "/spk-audit intent "+result.Slug)
+	case result.ReadyFor == "tasks":
+		return styleCmd(w, "/spk-package "+result.Slug)
+	case result.ReadyFor == "implement":
+		return styleCmd(w, "/spk-package "+result.Slug)
+	case result.ReadyFor == "verify":
+		return styleCmd(w, "/spk-audit evidence "+result.Slug)
+	case result.ReadyFor == "archive":
+		return styleCmd(w, "speckeep archive "+result.Slug+" .")
+	default:
+		return styleCmd(w, "/spk-"+result.ReadyFor+" "+result.Slug)
+	}
 }

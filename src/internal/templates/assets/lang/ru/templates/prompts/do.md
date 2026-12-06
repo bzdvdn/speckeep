@@ -49,16 +49,16 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 ## Выполнение
 
 - Минимальный diff; только `Touches:`.
-- Узкие проверки: `speckeep checks <slug> --run`; без полного прогона, если не просили.
+- Узкие проверки: `speckeep checks <slug> --run --quiet`; без полного прогона, если не просили.
 - `[x]` ставь только с `Proof: <kind> <path> [anchor]`; `speckeep task close <slug> <id> --proof "…"` запишет это за тебя, `speckeep task add` добавит задачу.
-- Если сессия закончилась: оставь открытые задачи, не дроби карточку; в следующий раз начни с `speckeep resume <slug> .` (первая открытая задача, её Touches, контекст модуля, checks). Сессия — не deliverable.
+- Сессия закончилась: карточку не дроби; продолжай с `speckeep resume <slug> .` (или `task next` для одной задачи) и не перечитывай карточку целиком. Сессия — не deliverable.
 - Если scope вырос: остановись, обнови карточку или эскалируй в package.
 - Если изменились структура или entrypoints: обнови `REPOSITORY_MAP.md`; новый модуль → `/spk-module-context <path>`.
 - Существенное изменение: добавь по фрагменту на затронутый модуль в `<module>/.agent/changelog/` (`YYYY-MM-DD-HHmmss-<slug>.md`, `### дата — заголовок`, 1–5 пунктов, `Card: <slug>`); старые фрагменты не редактируй.
 
 ## Гейт и вывод
 
-- Запусти `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug>`; исправь findings.
+- Запусти `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug> --brief`; исправь findings.
 - Не коммить; оставь diff в рабочем дереве и перечисли затронутые файлы.
 - Открытые задачи: `Готово к: continue — Phase N` и спроси, продолжать ли.
 - Всё закрыто: `Готово к: speckeep archive <slug> .` (alt: `speckeep finish <slug> .`, если позволяет verify-политика). Для рискованной работы предложи `/spk-audit evidence <slug>`.

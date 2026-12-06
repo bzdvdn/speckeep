@@ -42,7 +42,7 @@ indentation and unrelated sections survive.
 
 A completed task must carry Proof:, and a command proof must state exit=0.`,
 	}
-	cmd.AddCommand(newTaskListCmd(), newTaskCloseCmd(), newTaskAddCmd(), newTaskReopenCmd())
+	cmd.AddCommand(newTaskListCmd(), newTaskNextCmd(), newTaskShowCmd(), newTaskCloseCmd(), newTaskAddCmd(), newTaskReopenCmd())
 	return cmd
 }
 
@@ -355,4 +355,110 @@ func printScopeWarnings(cmd *cobra.Command, warnings []string) {
 	for _, ref := range warnings {
 		fmt.Fprintf(cmd.OutOrStdout(), "warning: Touches: %s is outside Scope In: — widen Scope In: or drop it\n", ref)
 	}
+}
+
+func newTaskNextCmd() *cobra.Command {
+	var jsonOut bool
+	cmd := &cobra.Command{
+		Use:   "next <slug> [path]",
+		Short: "Print the first open task only",
+		Long: `The cheapest way to pick up work: one task instead of the whole list or card.
+Use it in a loop, then close the task with ` + "`task close`" + `.`,
+		Args:          cobra.RangeArgs(1, 2),
+		SilenceUsage:  true,
+		SilenceErrors: true,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			slug, root, err := taskPathArgs(args)
+			if err != nil {
+				return err
+			}
+			path, err := taskFile(context.Background(), root, slug)
+			if err != nil {
+				return err
+			}
+			doc, err := tasks.Parse(path)
+			if err != nil {
+				return err
+			}
+			var next *tasks.Task
+			open := 0
+			for _, task := range doc.Tasks() {
+				if task.Done {
+					continue
+				}
+				open++
+				if next == nil {
+					current := task
+					next = &current
+				}
+			}
+			if jsonOut {
+				payload, err := json.MarshalIndent(map[string]any{
+					"slug": slug,
+					"path": path,
+					"open": open,
+					"next": next,
+				}, "", "  ")
+				if err != nil {
+					return err
+				}
+				fmt.Fprintln(cmd.OutOrStdout(), string(payload))
+				return nil
+			}
+			if next == nil {
+				fmt.Fprintln(cmd.OutOrStdout(), "none — all tasks are closed")
+				return nil
+			}
+			fmt.Fprintf(cmd.OutOrStdout(), "%s %s\n", next.ID, next.Title)
+			if len(next.Touches) > 0 {
+				fmt.Fprintf(cmd.OutOrStdout(), "touches: %s\n", strings.Join(next.Touches, ", "))
+			}
+			return nil
+		},
+	}
+	cmd.Flags().BoolVar(&jsonOut, "json", false, "Output as JSON")
+	return cmd
+}
+
+func newTaskShowCmd() *cobra.Command {
+	var jsonOut bool
+	cmd := &cobra.Command{
+		Use:           "show <slug> <task-id> [path]",
+		Short:         "Print one task block without opening the card",
+		Args:          cobra.RangeArgs(2, 3),
+		SilenceUsage:  true,
+		SilenceErrors: true,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			slug := args[0]
+			id := args[1]
+			root := "."
+			if len(args) > 2 {
+				root = args[2]
+			}
+			path, err := taskFile(context.Background(), root, slug)
+			if err != nil {
+				return err
+			}
+			doc, err := tasks.Parse(path)
+			if err != nil {
+				return err
+			}
+			task, err := doc.Find(id)
+			if err != nil {
+				return err
+			}
+			if jsonOut {
+				payload, err := json.MarshalIndent(task, "", "  ")
+				if err != nil {
+					return err
+				}
+				fmt.Fprintln(cmd.OutOrStdout(), string(payload))
+				return nil
+			}
+			fmt.Fprintln(cmd.OutOrStdout(), strings.Join(doc.Lines[task.Line:task.End], "\n"))
+			return nil
+		},
+	}
+	cmd.Flags().BoolVar(&jsonOut, "json", false, "Output as JSON")
+	return cmd
 }

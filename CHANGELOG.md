@@ -15,6 +15,9 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`speckeep checks <slug>`**: merges command proofs, per-module `## Verify` and `workflow.checks`, prints or runs them with `exec` (no shell) so the list behaves the same on Linux, macOS and Windows; fails on a non-zero exit.
 - **`workflow.checks`**: a yaml list of commands that must keep passing, merged into `speckeep checks`.
 - **`speckeep fix <slug>`**: diagnoses feature drift and applies only safe repairs — `Touches:` paths already declared get added to `Scope In:`, a missing or stale `worktree:` baseline is recomputed; broken proofs, missing history fragments, a branch mismatch and missing sections are reported with the command to fix them.
+- **`--brief` for agents**: `check`, `status`, `where` and `fix` print one line (verdict, progress, next command, counts) instead of panels and repeated findings.
+- **`checks --run --quiet`**: keeps `ok`/`fail` verdicts and drops output tails, so a red test suite no longer floods the context.
+- **`speckeep task next` / `task show`**: one open task or one task block instead of the whole list or card; `do.md` now says to continue through `resume`/`task next` and not re-read the card.
 - **`task` warns at write time**: `task add`/`task close` compare `Touches:` with `Scope In:` immediately, so a path outside the declared scope is caught before `check` runs at the end.
 - **Windows CI**: a `windows-latest` job builds and runs the full test suite.
 - **Agent prompts name the helpers**: `do` points at `speckeep where` before an unfamiliar file and `speckeep checks --run` instead of a full suite; `package` writes proofs with `speckeep task close` and starts a phase with `speckeep resume`; `audit` treats `speckeep checks` as the canonical re-run list; `module-changes` reads history through `speckeep log`; `commands.md` explains that the `resume` skill is retired while `speckeep resume` is a read-only packet.

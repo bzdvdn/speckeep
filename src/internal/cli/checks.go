@@ -33,6 +33,7 @@ func newChecksCmd() *cobra.Command {
 	var (
 		jsonOut bool
 		run     bool
+		quiet   bool
 	)
 	cmd := &cobra.Command{
 		Use:   "checks <slug> [path]",
@@ -66,7 +67,7 @@ depend on shell syntax are reported instead of being guessed.`,
 				}
 				fmt.Fprintln(cmd.OutOrStdout(), string(payload))
 			} else {
-				printChecks(cmd, packet)
+				printChecks(cmd, packet, quiet)
 			}
 			if packet.Failed {
 				return fmt.Errorf("checks failed")
@@ -76,6 +77,7 @@ depend on shell syntax are reported instead of being guessed.`,
 	}
 	cmd.Flags().BoolVar(&jsonOut, "json", false, "Output as JSON")
 	cmd.Flags().BoolVar(&run, "run", false, "Execute the checks (no shell)")
+	cmd.Flags().BoolVar(&quiet, "quiet", false, "With --run: ok/fail lines only, no output tails")
 	return cmd
 }
 
@@ -164,7 +166,7 @@ func tailLines(text string, limit int) string {
 	return strings.Join(lines[len(lines)-limit:], "\n")
 }
 
-func printChecks(cmd *cobra.Command, packet checksPacket) {
+func printChecks(cmd *cobra.Command, packet checksPacket, quiet bool) {
 	w := cmd.OutOrStdout()
 	if len(packet.Checks) == 0 {
 		fmt.Fprintln(w, "No checks: no command proofs, no module Verify section, no workflow.checks.")
@@ -184,7 +186,7 @@ func printChecks(cmd *cobra.Command, packet checksPacket) {
 			fmt.Fprintf(w, "skip  %s — %s\n", result.Command, result.Reason)
 		case result.Failed:
 			fmt.Fprintf(w, "fail  %s — exit %d\n", result.Command, result.ExitCode)
-			if result.Output != "" {
+			if result.Output != "" && !quiet {
 				fmt.Fprintln(w, indentBlock(result.Output))
 			}
 		default:

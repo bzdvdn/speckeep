@@ -56,6 +56,7 @@ type checkFindingSummary struct {
 func newCheckCmd() *cobra.Command {
 	var jsonOutput bool
 	var allFeatures bool
+	var brief bool
 
 	cmd := &cobra.Command{
 		Use:   "check <slug> [path]",
@@ -85,7 +86,7 @@ func newCheckCmd() *cobra.Command {
 				if len(args) == 1 {
 					root = args[0]
 				}
-				return runCheckAll(cmd, root, jsonOutput)
+				return runCheckAll(cmd, root, jsonOutput, brief)
 			}
 
 			root := "."
@@ -120,7 +121,11 @@ func newCheckCmd() *cobra.Command {
 				return nil
 			}
 
-			printCheck(cmd, state, result, cfg.Workflow.VerifyRequired())
+			if brief && !jsonOutput {
+				printCheckBrief(cmd, state, result)
+			} else {
+				printCheck(cmd, state, result, cfg.Workflow.VerifyRequired())
+			}
 			if result.Blocked {
 				return newExitError(1, "")
 			}
@@ -130,10 +135,11 @@ func newCheckCmd() *cobra.Command {
 
 	cmd.Flags().BoolVar(&jsonOutput, "json", false, "output as JSON; exits with code 1 when blocked")
 	cmd.Flags().BoolVar(&allFeatures, "all", false, "check all features; exits with code 1 if any are blocked")
+	cmd.Flags().BoolVar(&brief, "brief", false, "one line per feature plus up to three findings (agents)")
 	return cmd
 }
 
-func runCheckAll(cmd *cobra.Command, root string, jsonOutput bool) error {
+func runCheckAll(cmd *cobra.Command, root string, jsonOutput, brief bool) error {
 	states, err := workflow.States(context.Background(), root)
 	if err != nil {
 		return err
@@ -169,7 +175,11 @@ func runCheckAll(cmd *cobra.Command, root string, jsonOutput bool) error {
 		return nil
 	}
 
-	printCheckAll(cmd, states, results)
+	if brief && !jsonOutput {
+		printCheckAllBrief(cmd, states, results)
+	} else {
+		printCheckAll(cmd, states, results)
+	}
 	if anyBlocked {
 		return newExitError(1, "")
 	}
@@ -656,4 +666,34 @@ func topFindingLines(findings []workflow.CheckFinding, limit int) []string {
 		}
 	}
 	return lines
+}
+
+// printCheckBrief is the agent-facing shape: one line with the verdict, task
+// progress and the next command, then at most three findings. It exists so a
+// check loop does not spend a screen of panels on every pass.
+func printCheckBrief(cmd *cobra.Command, state workflow.FeatureState, result checkResult) {
+	w := cmd.OutOrStdout()
+	line := fmt.Sprintf("%s  %s  %d/%d", state.Slug, result.Verdict, state.TasksCompleted, state.TasksTotal)
+	if result.NextCommand != "" {
+		line += "  next: " + result.NextCommand
+	}
+	fmt.Fprintln(w, line)
+	for _, finding := range topFindingLines(result.CheckFindings, 3) {
+		fmt.Fprintf(w, "  %s\n", finding)
+	}
+}
+
+func printCheckAllBrief(cmd *cobra.Command, states []workflow.FeatureState, results []checkResult) {
+	w := cmd.OutOrStdout()
+	for i, result := range results {
+		state := workflow.FeatureState{}
+		if i < len(states) {
+			state = states[i]
+		}
+		line := fmt.Sprintf("%s  %s  %d/%d", result.Slug, result.Verdict, state.TasksCompleted, state.TasksTotal)
+		if result.NextCommand != "" {
+			line += "  next: " + result.NextCommand
+		}
+		fmt.Fprintln(w, line)
+	}
 }

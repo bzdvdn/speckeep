@@ -4,7 +4,7 @@
 
 Дефолт: `/spk-do` — одна `do.md` (Goal/AC/задачи/`Proof:`), затем `speckeep check` и archive. `/spk-package` — только для нескольких модулей, contract/data/security, cross-service или неясной работы; останавливается за подтверждением после `spec.md` + `tasks.md`. `/spk-audit` — по требованию.
 
-Раз за сессию: `.speckeep/constitution.summary.md` → `REPOSITORY_MAP.md` → `.agent/context.md` затронутого модуля (legacy `CONTEXT.md`) → `.speckeep/glossary.md`. Карту ведёт `/spk-repo-map`; контекст модуля — `/spk-module-context <path>`.
+Раз за сессию: `.speckeep/constitution.summary.md` → `REPOSITORY_MAP.md` → `.agent/context.md` затронутого модуля (legacy `CONTEXT.md`); `.speckeep/glossary.md` открывай только для неясного термина. Карту ведёт `/spk-repo-map`; контекст модуля — `/spk-module-context <path>`.
 
 Полные правила: `.speckeep/rules.md` — прочитай до первой правки; это канон для verify-гейта, закрытия, скриптов, trace и эскалации. Команды: `.speckeep/templates/commands.md`, если промпт не назвал команду.
 

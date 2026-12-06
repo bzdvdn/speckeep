@@ -13,6 +13,7 @@ func newFixCmd() *cobra.Command {
 	var (
 		apply   bool
 		jsonOut bool
+		brief   bool
 	)
 	cmd := &cobra.Command{
 		Use:   "fix <slug> [path]",
@@ -48,12 +49,17 @@ reported with the command that fixes them; they are never invented here.`,
 				fmt.Fprintln(cmd.OutOrStdout(), string(payload))
 				return nil
 			}
+			if brief {
+				fmt.Fprintf(cmd.OutOrStdout(), "%s: %d auto, %d manual\n", report.Slug, len(report.Auto), len(report.Manual))
+				return nil
+			}
 			printFix(cmd, report)
 			return nil
 		},
 	}
 	cmd.Flags().BoolVar(&apply, "apply", false, "Apply the safe fixes (scope list, worktree baseline)")
 	cmd.Flags().BoolVar(&jsonOut, "json", false, "Output as JSON")
+	cmd.Flags().BoolVar(&brief, "brief", false, "One line: auto and manual counts")
 	return cmd
 }
 

@@ -30,8 +30,10 @@ Run `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>` before a gated 
 
 ## Agent helpers (CLI-only)
 
+- `speckeep check <slug> --brief` — one line with the verdict and next command; the cheapest gate.
 - `speckeep where <path>` — module, contract, history, owners and checks for one path; cheaper than `ls`/`find`.
 - `speckeep resume <slug> .` — first open task, its `Touches:`, module context, checks, blockers.
+- `speckeep task next <slug> .` / `task show <slug> <id>` — one task, not the whole card.
 - `speckeep task close <slug> <id> --proof "…"` — writes `[x]` + `Proof:` and validates the path or `exit=0`; `task add` and `task reopen` complete the set.
 - `speckeep checks <slug> --run` — command proofs + module `## Verify` + `workflow.checks`, executed without a shell.
 - `speckeep fix <slug> --apply` — widens `Scope In:` for already-declared `Touches:` and refreshes a stale worktree baseline; everything else is printed with the command that fixes it.
