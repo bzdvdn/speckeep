@@ -1,5 +1,7 @@
 # <Spec Title>
 
+Context: .speckeep/constitution.summary.md, REPOSITORY_MAP.md, <module>/module-context/context.md
+
 ## Scope Snapshot
 
 - In scope: one-line summary of the user-visible change this feature must deliver.

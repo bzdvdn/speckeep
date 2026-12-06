@@ -1,5 +1,7 @@
 # <Spec Title>
 
+Context: .speckeep/constitution.summary.md, REPOSITORY_MAP.md, <module>/module-context/context.md
+
 ## Scope Snapshot
 
 - In scope: краткое однострочное резюме пользовательского изменения, которое обязана дать эта фича.

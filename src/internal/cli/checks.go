@@ -39,7 +39,7 @@ func newChecksCmd() *cobra.Command {
 		Use:   "checks <slug> [path]",
 		Short: "List or run the checks a feature must keep passing",
 		Long: `Merges, in order: command proofs recorded on the card, the "## Verify"
-commands of each touched module's .agent/context.md, and workflow.checks from
+commands of each touched module's module-context/context.md, and workflow.checks from
 .speckeep/speckeep.yaml.
 
 Without --run it only prints them. With --run each command is executed directly

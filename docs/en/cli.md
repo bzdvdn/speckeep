@@ -200,7 +200,7 @@ Checks workspace health.
 
 Use `--json` for machine-readable output in automation and CI.
 
-`doctor` also reports bundle inconsistencies: a module with `.agent/changelog/` but no `.agent/context.md` (including a legacy `CONTEXT.md` kept next to new history), and a `changelogs/` directory, which `speckeep log` does not read.
+`doctor` also reports bundle inconsistencies: a module with `module-context/changelog/` but no `module-context/context.md` (including a legacy `CONTEXT.md` kept next to new history), and a `changelogs/` directory, which `speckeep log` does not read.
 
 ### `speckeep dashboard [path]`
 
@@ -286,7 +286,13 @@ Use `--json` for machine-readable output.
 
 Runs safe project-wide SpecKeep migrations.
 
-Current migration scope focuses on canonicalizing legacy inspect report paths across the project.
+Current migration scope focuses on canonicalizing legacy inspect report paths across the project. `--module-layout` moves legacy `.agent/` module bundles to `module-context/` and never merges into an existing `module-context/` (it reports the conflict). `--archive-layout` switches to a single-purpose migration: every legacy `<slug>/<date>` snapshot moves to `<date>/<slug>`, an existing canonical snapshot is never overwritten (a collision gets a `-HHMMSS` directory), and empty slug directories are removed. `--dry-run` prints the moves without touching files.
+
+```bash
+speckeep migrate --archive-layout --dry-run
+speckeep migrate --archive-layout
+speckeep migrate --module-layout --dry-run
+```
 
 ### `speckeep list-specs [path]`
 
@@ -300,7 +306,7 @@ Prints one spec file by slug.
 
 Shows feature readiness and the exact next action for one feature.
 
-Output includes artifact presence, inspect and verify verdict, task progress, the exact next slash command, and a compact structured-check summary when phase-specific readiness checks produce categorized findings. A `docs_sync_missing` warning appears when `Touches:` covers entrypoints (`cmd/`, `migrations/`, `deploy/`, `main.py`, `Dockerfile`, `package.json`, ...) but neither `README.md`, `REPOSITORY_MAP.md`, nor `docs/` is touched.
+Output includes artifact presence, inspect and verify verdict, task progress, the exact next slash command, and a compact structured-check summary when phase-specific readiness checks produce categorized findings. A `context_reference_missing` warning appears when the `Context:` header names a `module-context/context.md` (or legacy `.agent/context.md` / `CONTEXT.md`) that no longer exists. A `docs_sync_missing` warning appears when `Touches:` covers entrypoints (`cmd/`, `migrations/`, `deploy/`, `main.py`, `Dockerfile`, `package.json`, ...) but neither `README.md`, `REPOSITORY_MAP.md`, nor `docs/` is touched.
 
 For a package the progress shows phases (`0/20 done (20 open) · 4 phases`), and at 10+ tasks a hint states that the task count is not a limit and splitting is only about independent deliverables.
 
@@ -508,7 +514,7 @@ speckeep baseline export-report . --json
 
 ### `speckeep log [path]`
 
-Read-only chronological history: per-module `.agent/changelog/*.md` fragments plus archived feature summaries, newest first. Nothing is written, so parallel branches never conflict on a shared changelog.
+Read-only chronological history: per-module `module-context/changelog/*.md` fragments plus archived feature summaries, newest first. Nothing is written, so parallel branches never conflict on a shared changelog.
 
 Fragments of one change carry the same `Card:` and are shown as one line — `2 fragments (server/export, root)` — because a change may span several owners. `--verbose` expands each fragment with its path; `--json` stays a flat entry list.
 
@@ -549,7 +555,7 @@ speckeep resume export-report . --json
 
 ### `speckeep where <path> [root]`
 
-Explains a path: the module that owns it (`.agent/context.md` or a legacy `CONTEXT.md`), history fragments, the active and archived features whose `Touches:` cover it (with task ids), the map pointer, its `## Verify` commands, and a test-location guess. Both `/` and `\` separators are accepted.
+Explains a path: the module that owns it (`module-context/context.md` or a legacy `CONTEXT.md`), history fragments, the active and archived features whose `Touches:` cover it (with task ids), the map pointer, its `## Verify` commands, and a test-location guess. Both `/` and `\` separators are accepted.
 
 ```bash
 speckeep where server/report_export/handler.go
@@ -568,7 +574,7 @@ speckeep checks export-report . --run
 
 ### `speckeep fix <slug> [path]`
 
-Read-only drift diagnosis with an explicit repair mode. It reports `Touches:` paths missing from `Scope In:`, a missing or stale `worktree:` baseline, touched modules without an `.agent/changelog/` fragment for this card, `Proof:` entries whose file or anchor disappeared, a branch mismatch, and missing card sections.
+Read-only drift diagnosis with an explicit repair mode. It reports `Touches:` paths missing from `Scope In:`, a missing or stale `worktree:` baseline, touched modules without an `module-context/changelog/` fragment for this card, `Proof:` entries whose file or anchor disappeared, a branch mismatch, and missing card sections.
 
 Only the first two are written, and only with `--apply`: the scope list gains the already-declared path, and the baseline is recomputed. Everything else prints the command that fixes it — evidence and history are never invented.
 
@@ -581,7 +587,7 @@ speckeep fix export-report . --brief          # one line: N auto, M manual
 
 ### `speckeep archive <slug> [path]`
 
-On success it prints at most two follow-up hints: a module that keeps history without `.agent/context.md` (`/spk-module-context <path>`) and a close with no `.agent/changelog` fragment (`/spk-module-changes <slug>`). Hints never block the close.
+On success it prints at most two follow-up hints: a module that keeps history without `module-context/context.md` (`/spk-module-context <path>`) and a close with no `module-context/changelog` fragment (`/spk-module-changes <slug>`). Hints never block the close.
 
 Moves a feature package into `<archive_dir>/<YYYY-MM-DD>/<slug>/` (default `specs/archived/`). If the same slug was already archived that day, the snapshot goes to `<YYYY-MM-DD>-<HHMMSS>/<slug>/` so earlier history is never overwritten; the legacy `<slug>/<date>` layout stays readable. Archive is the default close: it does not merge, commit, or push.
 

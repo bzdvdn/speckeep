@@ -9,13 +9,19 @@ import (
 	"speckeep/src/internal/featurepaths"
 )
 
+// LegacyModule is a module that still uses a pre-module-context layout.
+type LegacyModule struct {
+	Path string `json:"path"`
+	Kind string `json:"kind"`
+}
+
 // ModuleCloseHints reports bundle work that the close just made visible:
-// modules that keep history without a bundle contract, and whether any touched
-// module still lacks a fragment for this card. Both are hints, never gates.
-func ModuleCloseHints(ctx context.Context, cfg config.Config, root, slug string) (noContext []string, missingFragment bool) {
+// modules without a contract, modules on a legacy layout, and whether any
+// touched module still lacks a fragment for this card. All are hints.
+func ModuleCloseHints(ctx context.Context, cfg config.Config, root, slug string) (noContext []string, legacy []LegacyModule, missingFragment bool) {
 	specsDir, err := cfg.SpecsDir(root)
 	if err != nil {
-		return nil, false
+		return nil, nil, false
 	}
 	cardPath, ok := featurepaths.ResolveTaskCard(specsDir, slug)
 	if !ok {
@@ -24,22 +30,28 @@ func ModuleCloseHints(ctx context.Context, cfg config.Config, root, slug string)
 		}
 	}
 	if !ok {
-		return nil, false
+		return nil, nil, false
 	}
 	content, err := os.ReadFile(cardPath)
 	if err != nil {
-		return nil, false
+		return nil, nil, false
 	}
 	refs := uniqueStrings(extractTouchesRefs(string(content)))
 	for _, module := range modulesForRefs(root, refs) {
-		if module.Legacy || module.ContextPath == "" {
+		if module.ContextPath == "" {
 			noContext = append(noContext, module.Path)
-		} else if info, statErr := os.Stat(filepath.Join(root, filepath.FromSlash(module.ContextPath))); statErr != nil || info.IsDir() {
+			continue
+		}
+		if info, statErr := os.Stat(filepath.Join(root, filepath.FromSlash(module.ContextPath))); statErr != nil || info.IsDir() {
 			noContext = append(noContext, module.Path)
+			continue
+		}
+		if module.Legacy {
+			legacy = append(legacy, LegacyModule{Path: module.Path, Kind: module.Kind})
 		}
 		if !moduleHasFragment(root, module, slug) {
 			missingFragment = true
 		}
 	}
-	return noContext, missingFragment
+	return noContext, legacy, missingFragment
 }

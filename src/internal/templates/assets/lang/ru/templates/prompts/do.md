@@ -21,7 +21,7 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 
 ## Контекст
 
-Загружай в порядке из `AGENTS.md`: `.speckeep/constitution.summary.md` (полную конституцию открывай только если summary нет или он недостаточен) → карта → `.agent/context.md` модуля (legacy `CONTEXT.md`) → glossary. Только точечные чтения; `speckeep where <path>` назовёт модуль файла; без `ls`/`find`. Нет контекста модуля → добавь `Context debt: <module>` в карточку.
+Загружай в порядке из `AGENTS.md`: `.speckeep/constitution.summary.md` (полную конституцию открывай только если summary нет или он недостаточен) → карта (раз за сессию) → `module-context/context.md` модуля (legacy `.agent/` или `CONTEXT.md`) → glossary. Только точечные чтения; `speckeep where <path>` назовёт модуль файла; без `ls`/`find`. Нет контекста модуля → добавь `Context debt: <module>` в карточку.
 
 ## Контракт до кода
 

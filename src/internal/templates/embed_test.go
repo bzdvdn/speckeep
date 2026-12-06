@@ -488,6 +488,7 @@ func TestCoreTemplatesPreferDetailedButTightArtifacts(t *testing.T) {
 		{
 			target: "templates/spec.md",
 			want: []string{
+				"Context: .speckeep/constitution.summary.md",
 				"## Primary User Flow",
 				"who benefits, what changes for them",
 				"Evidence:",

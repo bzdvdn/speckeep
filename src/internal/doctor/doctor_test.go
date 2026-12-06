@@ -926,7 +926,7 @@ func TestCheckWarnsAboutHistoryWithoutContext(t *testing.T) {
 	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh", AgentTargets: []string{"claude"}}); err != nil {
 		t.Fatalf("Initialize returned error: %v", err)
 	}
-	history := filepath.Join(root, "server", "export", ".agent", "changelog")
+	history := filepath.Join(root, "server", "export", "module-context", "changelog")
 	if err := os.MkdirAll(history, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -938,21 +938,21 @@ func TestCheckWarnsAboutHistoryWithoutContext(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Check returned error: %v", err)
 	}
-	if !hasFinding(result, "warning", "has .agent/changelog/ but no .agent/context.md") {
+	if !hasFinding(result, "warning", "has module-context/changelog/ but no module-context/context.md") {
 		t.Fatalf("missing bundle warning: %+v", result.Findings)
 	}
 }
 
-func TestCheckWarnsAboutLegacyContextNextToHistory(t *testing.T) {
+func TestCheckWarnsAboutLegacyAgentBundle(t *testing.T) {
 	root := t.TempDir()
 	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh", AgentTargets: []string{"claude"}}); err != nil {
 		t.Fatalf("Initialize returned error: %v", err)
 	}
-	module := filepath.Join(root, "server", "export")
-	if err := os.MkdirAll(filepath.Join(module, ".agent", "changelog"), 0o755); err != nil {
+	legacy := filepath.Join(root, "server", "export", ".agent")
+	if err := os.MkdirAll(filepath.Join(legacy, "changelog"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(module, "CONTEXT.md"), []byte("# Export\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(legacy, "context.md"), []byte("# Export\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
@@ -960,8 +960,35 @@ func TestCheckWarnsAboutLegacyContextNextToHistory(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Check returned error: %v", err)
 	}
-	if !hasFinding(result, "warning", "legacy CONTEXT.md") {
+	if !hasFinding(result, "warning", "uses the legacy .agent/ bundle") {
 		t.Fatalf("missing legacy bundle warning: %+v", result.Findings)
+	}
+	if !hasFinding(result, "warning", "speckeep migrate --module-layout") {
+		t.Fatalf("legacy warning must name the migration: %+v", result.Findings)
+	}
+}
+
+func TestCheckWarnsAboutDuplicateBundles(t *testing.T) {
+	root := t.TempDir()
+	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh", AgentTargets: []string{"claude"}}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	module := filepath.Join(root, "server", "export")
+	for _, dir := range []string{".agent", "module-context"} {
+		if err := os.MkdirAll(filepath.Join(module, dir), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(module, dir, "context.md"), []byte("# Export\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	result, err := Check(context.Background(), root)
+	if err != nil {
+		t.Fatalf("Check returned error: %v", err)
+	}
+	if !hasFinding(result, "warning", "has both .agent/ and module-context/") {
+		t.Fatalf("missing duplicate warning: %+v", result.Findings)
 	}
 }
 
@@ -990,4 +1017,78 @@ func hasFinding(result Result, level, substring string) bool {
 		}
 	}
 	return false
+}
+
+func writeMap(t *testing.T, root string, lines int) {
+	t.Helper()
+	var sb strings.Builder
+	sb.WriteString("# Repository Map\n\n## Modules & Context\n")
+	for i := 0; i < lines; i++ {
+		sb.WriteString("- `src/file")
+		sb.WriteString(string(rune('a' + i%26)))
+		sb.WriteString(".go` — file inventory line\n")
+	}
+	if err := os.WriteFile(filepath.Join(root, "REPOSITORY_MAP.md"), []byte(sb.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestCheckWarnsAboutOversizedMapWithBundles(t *testing.T) {
+	root := t.TempDir()
+	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh", AgentTargets: []string{"claude"}}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "server", "export", "module-context"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "server", "export", "module-context", "context.md"), []byte("# Export\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	writeMap(t, root, 90)
+
+	result, err := Check(context.Background(), root)
+	if err != nil {
+		t.Fatalf("Check returned error: %v", err)
+	}
+	if !hasFinding(result, "warning", "move per-file details into module-context/context.md") {
+		t.Fatalf("missing map footprint warning: %+v", result.Findings)
+	}
+}
+
+func TestCheckAcceptsCompactMap(t *testing.T) {
+	root := t.TempDir()
+	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh", AgentTargets: []string{"claude"}}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "server", "export", "module-context"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "server", "export", "module-context", "context.md"), []byte("# Export\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	writeMap(t, root, 30)
+
+	result, err := Check(context.Background(), root)
+	if err != nil {
+		t.Fatalf("Check returned error: %v", err)
+	}
+	if hasFinding(result, "warning", "REPOSITORY_MAP.md has") {
+		t.Fatalf("compact map must not warn: %+v", result.Findings)
+	}
+}
+
+func TestCheckAcceptsLargeMapWithoutBundles(t *testing.T) {
+	root := t.TempDir()
+	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh", AgentTargets: []string{"claude"}}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	writeMap(t, root, 120)
+
+	result, err := Check(context.Background(), root)
+	if err != nil {
+		t.Fatalf("Check returned error: %v", err)
+	}
+	if hasFinding(result, "warning", "REPOSITORY_MAP.md has") {
+		t.Fatalf("a repo without bundles may need a larger map: %+v", result.Findings)
+	}
 }

@@ -25,7 +25,7 @@ For agents:
   /spk-audit <mode> <slug>   — intent | evidence | diff | loop | scope | challenge
   /spk-grill <idea>          — resolve the design tree before writing anything
   /spk-repo-map              — navigation index (REPOSITORY_MAP.md)
-  /spk-module-context <path> — module contract (<path>/.agent/context.md)
+  /spk-module-context <path> — module contract (<path>/module-context/context.md)
   /spk-glossary              — shared domain language (.speckeep/glossary.md)
 
 Close by replying archive (default) or finish (local merge); check prints both.

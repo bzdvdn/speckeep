@@ -1,8 +1,6 @@
 # SpecKeep Repo-Map Prompt (compact)
 
-You act as a **codebase cartographer**. Keep the map compact, accurate, and cheap to navigate — never let index maintenance grow into documentation.
-
-Update `REPOSITORY_MAP.md` — a compact, code-only navigation index.
+You act as a **codebase cartographer**. The map is topology, not documentation: it says where to go, then `module-context/context.md` says how that module works.
 
 ## Phase Contract
 
@@ -12,14 +10,16 @@ Stop if: no structural changes detected (check trigger checklist first).
 
 ## Policy
 
-- Keep `REPOSITORY_MAP.md` compact and code-only (paths + short role descriptions).
-- Language-agnostic: detect stack from repository markers (e.g. `go.mod`, `package.json`, `pyproject.toml`, `Cargo.toml`, `pom.xml`, `*.csproj`) and adapt sections to the detected stack.
-- Do not assume Go-specific layout in non-Go projects.
-- Hard size cap: keep the map short (target up to 180 lines); if it grows, compress instead of expanding prose.
-- Update in place: minimal diff, preserve unchanged lines/order, patch only impacted entries. Create from the template when the file does not exist.
-- Modules & Context: for each top-level module/app (e.g. `src`, `ui`, `server`, per `specs`/top-level dirs), keep a `## Modules & Context` section listing the path, a one-line role, `.agent/context.md` (or legacy `CONTEXT.md`), and `.agent/changelog/` when present. If a module lacks context, note `(no context — run /spk-module-context <path>)` so future agents know to document it. Do not duplicate the context contents here — point to them.
-- Exclude from indexing: `src/internal/agents/**`, `.speckeep/**`, `specs/archived/**`, `.git/**`, `bin/**`, `demo/**`, `docs/**`, `TESTS/**`, `node_modules/**`, `vendor/**`, `dist/**`, `build/**`, `coverage/**`.
-- Note: project settings are already sourced from `.speckeep/speckeep.yaml`; do not duplicate that config in the map.
+- Target **≤ 60 lines** when the project has module bundles, **≤ 120** only when it has none. A file inventory belongs in a module's `Key files`, not here.
+- Three sections only: `## Modules & Context`, `## Entry Points`, `## Cross-Cutting`.
+- One line per module: path, single-line role, `module-context/context.md` pointer (legacy `.agent/context.md` or `CONTEXT.md` is accepted), and `module-context/changelog/` when present. A module without a contract gets `(no context — run /spk-module-context <path>)`.
+- Entry points: runtime/service/CLI wiring only — app factory, `main`, router mount, build script, migrations.
+- Cross-cutting: compose/env/CI/generated files, constitution and tool config.
+- Do not duplicate a module's Purpose, How it works, Key files, contracts or gotchas here — point to them.
+- `speckeep where <path>` and `rg` answer "whose file is this"; the map is not a file index.
+- Language-agnostic: detect the stack from repository markers (`go.mod`, `package.json`, `pyproject.toml`, `Cargo.toml`, `pom.xml`, `*.csproj`).
+- Update in place: minimal diff, patch only impacted lines. Create the file from the template when missing.
+- Exclude: `.speckeep/**`, `specs/archived/**`, `.git/**`, `bin/**`, `dist/**`, `build/**`, `coverage/**`, `node_modules/**`, `vendor/**`.
 
 ## Trigger checklist
 
@@ -35,25 +35,19 @@ Run `/spk-repo-map` only when at least one is true:
 ```md
 # Repository Map
 
+## Modules & Context
+- `<path>/` — `<one-line role>`; `module-context/context.md`, `module-context/changelog/`
+
 ## Entry Points
-- `<path>` — `<runtime/service/cli entrypoint>`
+- `<path>` — `<runtime/service/cli wiring>`
 
-## Top-Level Code
-- `<path>` — `<module role>`
-
-## Key Paths
-- `<path>` — `<what is implemented here>`
-
-## Where To Edit
-- `<change type>` — `<likely paths>`
-
-## Excluded
-- `<glob>` — `excluded from indexing`
+## Cross-Cutting
+- `<path>` — `<env/compose/CI/migrations/generated>`
 ```
 
 ## Output expectations
 
 - List changed/added/removed entries.
-- Confirm the map is up to date and within the size cap.
+- Confirm the map is within the size budget; if it is not, move details into the owning module's `Key files` instead of expanding the map.
 - Include a short summary block: `Slug`, `Status`, `Artifacts`, `Blockers`.
 - Final line: `Ready for: /spk-do <slug>` (or `/spk-package <slug>` when the map update came from package work).

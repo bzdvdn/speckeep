@@ -1,6 +1,6 @@
 # Agents
 
-> **2.0 surface:** the generated pack is `spk-do`, `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-constitution`, `spk-glossary`. The `sdd` router and per-phase skills were removed; `speckeep refresh` removes leftovers from existing workspaces.
+> **2.0 surface:** the generated pack is `spk-do`, `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-module-changes`, `spk-constitution`, `spk-glossary`. The `sdd` router and per-phase skills were removed; `speckeep refresh` removes leftovers from existing workspaces.
 
 ## Supported Agent Targets
 
@@ -104,9 +104,9 @@ The generated surface is nine skills:
 - `/spk-package` — the escalation lane: `spec.md` + `tasks.md`, plus opt-in `plan.md`, `data-model.md`, or `contracts/` when the change really needs them.
 - `/spk-audit` — one independent checker covering `intent`, `evidence`, `diff`, `loop`, `scope`, and `challenge`; it reports and never rewrites.
 - `/spk-grill` — optional pre-work interview: resolves the design tree before anything is written (no artifacts by default, capped at 3 rounds / 12 questions).
-- `/spk-repo-map` — maintains `REPOSITORY_MAP.md` ("what is where": entrypoints, key paths, where-to-edit, and the `## Modules & Context` index).
-- `/spk-module-context <path>` — the agent reads a folder and writes/refreshes `<path>/.agent/context.md` plus `.agent/README.md` (purpose, how it works, contracts, gotchas); a legacy `CONTEXT.md` stays readable. `REPOSITORY_MAP.md` points to the bundle so agents onboarding into a module/app start from its context instead of re-deriving the architecture.
-- `/spk-module-changes <slug>` — writes or repairs one change fragment per touched module in `<module>/.agent/changelog/`; history is separate from the contract, and fragments are never edited.
+- `/spk-repo-map` — maintains `REPOSITORY_MAP.md` as topology only: modules with a one-line role and pointers, entrypoints, cross-cutting files. Per-file details stay in the module's `Key files`; the map targets ≤60 lines when bundles exist. Read it once per session; re-read only after you changed it with `/spk-repo-map`.
+- `/spk-module-context <path>` — the agent reads a folder and writes/refreshes `<path>/module-context/context.md` plus `module-context/README.md` (purpose, how it works, contracts, gotchas); legacy `.agent/context.md` and `CONTEXT.md` stay readable. `REPOSITORY_MAP.md` points to the bundle so agents onboarding into a module/app start from its context instead of re-deriving the architecture.
+- `/spk-module-changes <slug>` — writes or repairs one change fragment per touched module in `<module>/module-context/changelog/`; history is separate from the contract, and fragments are never edited.
 - `/spk-constitution` — writes and maintains the project constitution; `check`, `guard`, and `archive` block without a non-empty one.
 - `/spk-glossary` — maintains `.speckeep/glossary.md`, the shared domain language.
 

@@ -47,18 +47,18 @@ func writeFixFeature(t *testing.T, root, slug string) {
 		t.Fatal(err)
 	}
 	moduleDir := filepath.Join(root, "server", "report_export")
-	if err := os.MkdirAll(filepath.Join(moduleDir, ".agent", "changelog"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(moduleDir, "module-context", "changelog"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(moduleDir, "handler.go"), []byte("package report_export\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(moduleDir, ".agent", "context.md"), []byte("# Report Export\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(moduleDir, "module-context", "context.md"), []byte("# Report Export\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	// The fragment belongs to another card, so this one still lacks history.
 	fragment := "### 2026-12-06 — Something\n- Bullet.\n\nCard: another-feature\n"
-	if err := os.WriteFile(filepath.Join(moduleDir, ".agent", "changelog", "2026-12-06-100000-something.md"), []byte(fragment), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(moduleDir, "module-context", "changelog", "2026-12-06-100000-something.md"), []byte(fragment), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }

@@ -36,8 +36,8 @@ speckeep doctor .
 /spk-constitution
 ```
 
-- `REPOSITORY_MAP.md` — entrypoints, top-level код, ключевые пути и индекс `## Modules & Context`. Компактный и только про код.
-- `src/billing/.agent/context.md` — что делает модуль, его контракты, подводные камни.
+- `REPOSITORY_MAP.md` — только топология: указатели `## Modules & Context`, entrypoints, cross-cutting файлы. Пофайловые детали — в `Key files` модуля.
+- `src/billing/module-context/context.md` — что делает модуль, его контракты, подводные камни.
 - `CONSTITUTION.md` — неоспоримые правила.
 
 После этого обычный запрос идёт сразу в `/spk-do`; агент читает карту и контекст затронутого модуля вместо того, чтобы выводить архитектуру заново каждую сессию.
@@ -69,7 +69,7 @@ reply:    archive
 
 Status: in-progress
 Mode: card
-Context: .speckeep/constitution.summary.md, REPOSITORY_MAP.md, server/report_export/.agent/context.md
+Context: .speckeep/constitution.summary.md, REPOSITORY_MAP.md, server/report_export/module-context/context.md
 Baseline: worktree:1a2b3c4d
 
 ## Goal
@@ -197,8 +197,8 @@ $ speckeep archive export-report .
 /spk-glossary
 ```
 
-- `REPOSITORY_MAP.md` должен оставаться честным, когда меняются entrypoints или top-level структура. Он экономит больше токенов, чем любая оптимизация промпта: агенты читают его один раз вместо globbing.
-- `.agent/context.md` — на модуль: назначение, как он работает, контракты, подводные камни. `REPOSITORY_MAP.md` ссылается на него и никогда его не дублирует; изменения — в `.agent/changelog/`.
+- `REPOSITORY_MAP.md` должен оставаться честным, когда меняются entrypoints или top-level структура. Он экономит больше токенов, чем любая оптимизация промпта: агенты читают его раз за сессию вместо globbing и перечитывают только после изменения самой карты.
+- `module-context/context.md` — на модуль: назначение, как он работает, контракты, подводные камни. `REPOSITORY_MAP.md` ссылается на него и никогда его не дублирует; изменения — в `module-context/changelog/`.
 - `.speckeep/glossary.md` фиксирует доменный язык один раз (`Invoice`, `Reconciliation`, `Export run`), чтобы агент перестал выдумывать синонимы. Его создаёт только `/spk-glossary`.
 
 ## 5. Оформление сырой идеи

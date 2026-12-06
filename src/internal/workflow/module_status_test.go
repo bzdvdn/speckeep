@@ -37,23 +37,23 @@ func setupHintProject(t *testing.T) (string, config.Config) {
 
 func TestModuleCloseHintsReportsMissingHistory(t *testing.T) {
 	root, cfg := setupHintProject(t)
-	module := filepath.Join(root, "server", "export", ".agent")
-	if err := os.MkdirAll(module, 0o755); err != nil {
+	bundle := filepath.Join(root, "server", "export", "module-context")
+	if err := os.MkdirAll(bundle, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(module, "context.md"), []byte("# Export\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(bundle, "context.md"), []byte("# Export\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
-	noContext, missing := ModuleCloseHints(context.Background(), cfg, root, "hints")
-	if len(noContext) != 0 {
-		t.Fatalf("unexpected missing context: %#v", noContext)
+	noContext, legacy, missing := ModuleCloseHints(context.Background(), cfg, root, "hints")
+	if len(noContext) != 0 || len(legacy) != 0 {
+		t.Fatalf("unexpected layout hints: %#v %#v", noContext, legacy)
 	}
 	if !missing {
 		t.Fatal("expected a missing fragment for the module")
 	}
 
-	history := filepath.Join(module, "changelog")
+	history := filepath.Join(bundle, "changelog")
 	if err := os.MkdirAll(history, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -61,29 +61,48 @@ func TestModuleCloseHintsReportsMissingHistory(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(history, "2026-12-06-120000-ship.md"), []byte(fragment), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if _, missing := ModuleCloseHints(context.Background(), cfg, root, "hints"); missing {
+	if _, _, missing := ModuleCloseHints(context.Background(), cfg, root, "hints"); missing {
 		t.Fatal("fragment with the card link must satisfy the hint")
 	}
 }
 
-func TestModuleCloseHintsReportsLegacyBundle(t *testing.T) {
+func TestModuleCloseHintsReportsLegacyAgentBundle(t *testing.T) {
 	root, cfg := setupHintProject(t)
-	module := filepath.Join(root, "legacy")
-	if err := os.MkdirAll(filepath.Join(module, ".agent", "changelog"), 0o755); err != nil {
+	legacyDir := filepath.Join(root, "legacy", ".agent")
+	if err := os.MkdirAll(filepath.Join(legacyDir, "changelog"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(module, "CONTEXT.md"), []byte("# Legacy\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(legacyDir, "context.md"), []byte("# Legacy\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
-	noContext, _ := ModuleCloseHints(context.Background(), cfg, root, "hints")
-	found := false
-	for _, path := range noContext {
-		if path == "legacy" {
-			found = true
-		}
+	_, legacy, _ := ModuleCloseHints(context.Background(), cfg, root, "hints")
+	if len(legacy) != 1 || legacy[0].Path != "legacy" || legacy[0].Kind != ".agent" {
+		t.Fatalf("legacy .agent bundle not reported: %#v", legacy)
 	}
-	if !found {
-		t.Fatalf("legacy module with history must be reported, got %#v", noContext)
+}
+
+func TestModuleCloseHintsReportsLegacyContextFile(t *testing.T) {
+	root, cfg := setupHintProject(t)
+	if err := os.MkdirAll(filepath.Join(root, "server", "export"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "server", "export", "CONTEXT.md"), []byte("# Export\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "legacy"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "legacy", "CONTEXT.md"), []byte("# Legacy\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	_, legacy, _ := ModuleCloseHints(context.Background(), cfg, root, "hints")
+	kinds := map[string]string{}
+	for _, module := range legacy {
+		kinds[module.Path] = module.Kind
+	}
+	if kinds["legacy"] != "CONTEXT.md" || kinds["server/export"] != "CONTEXT.md" {
+		t.Fatalf("legacy CONTEXT.md not reported: %#v", legacy)
 	}
 }

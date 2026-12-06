@@ -278,8 +278,8 @@ Proof: docs docs/export.md
 | `/spk-audit` | нужен независимый `intent`/`evidence`/`diff`/`loop`/`scope` | нет или отчёт по запросу |
 | `/spk-grill` | идея сырая, design tree не раскрыт | нет |
 | `/spk-repo-map` | индекс навигации устарел или отсутствует | `REPOSITORY_MAP.md` |
-| `/spk-module-context` | контракт модуля отсутствует или устарел | `<module>/.agent/context.md` (+ `.agent/README.md`) |
-| `/spk-module-changes` | история модуля отсутствует или нужен backfill | `<module>/.agent/changelog/*.md` |
+| `/spk-module-context` | контракт модуля отсутствует или устарел | `<module>/module-context/context.md` (+ `module-context/README.md`) |
+| `/spk-module-changes` | история модуля отсутствует или нужен backfill | `<module>/module-context/changelog/*.md` |
 | `/spk-glossary` | нужен общий доменный язык | `.speckeep/glossary.md` |
 | `do:research` | техническую неизвестность нужно закрыть по primary sources | `research.md` |
 | `do:diagnose` | причина бага неизвестна | нет (фикс + regression test) |

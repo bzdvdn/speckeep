@@ -236,3 +236,106 @@ func NormalizeDate(name string) string {
 	}
 	return strings.TrimSpace(name)
 }
+
+// Move is one archive layout migration.
+type Move struct {
+	Slug string `json:"slug"`
+	Date string `json:"date"`
+	From string `json:"from"`
+	To   string `json:"to"`
+}
+
+// MigrateLegacyLayout moves every <slug>/<date> snapshot to <date>/<slug>.
+// Existing target directories are never overwritten: a collision gets a
+// <date>-HHMMSS name derived from the source mtime, so earlier history keeps
+// its own directory and stays sorted.
+func MigrateLegacyLayout(archiveDir string, dryRun bool) ([]Move, error) {
+	snapshots, err := ListSnapshots(archiveDir)
+	if err != nil {
+		return nil, err
+	}
+	planned := map[string]bool{}
+	var moves []Move
+	for _, snapshot := range snapshots {
+		if !snapshot.Legacy {
+			continue
+		}
+		target := uniqueSnapshotTarget(archiveDir, snapshot, planned)
+		planned[target] = true
+		moves = append(moves, Move{
+			Slug: snapshot.Slug,
+			Date: snapshot.Date,
+			From: Relative(archiveDir, snapshot.Dir),
+			To:   Relative(archiveDir, target),
+		})
+		if dryRun {
+			continue
+		}
+		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+			return moves, fmt.Errorf("create %s: %w", filepath.Dir(target), err)
+		}
+		if err := os.Rename(snapshot.Dir, target); err != nil {
+			return moves, fmt.Errorf("move %s: %w", snapshot.Dir, err)
+		}
+		RemoveEmptyParents(archiveDir, snapshot.Dir)
+	}
+	if !dryRun {
+		removeEmptyLegacyDirs(archiveDir)
+	}
+	sort.Slice(moves, func(i, j int) bool {
+		if moves[i].Date != moves[j].Date {
+			return moves[i].Date < moves[j].Date
+		}
+		return moves[i].Slug < moves[j].Slug
+	})
+	return moves, nil
+}
+
+func uniqueSnapshotTarget(archiveDir string, snapshot Snapshot, planned map[string]bool) string {
+	target := filepath.Join(archiveDir, snapshot.Date, snapshot.Slug)
+	if !pathTaken(target, planned) {
+		return target
+	}
+	day := snapshot.Date
+	if len(day) > 10 {
+		day = day[:10]
+	}
+	start := time.Now()
+	if info, err := os.Stat(snapshot.Dir); err == nil {
+		start = info.ModTime()
+	}
+	if len(snapshot.Date) > 11 {
+		if parsed, err := time.Parse("150405", snapshot.Date[11:]); err == nil {
+			start = time.Date(start.Year(), start.Month(), start.Day(), parsed.Hour(), parsed.Minute(), parsed.Second(), 0, start.Location())
+		}
+	}
+	for i := 0; ; i++ {
+		stamp := day + "-" + start.Add(time.Duration(i)*time.Second).Format("150405")
+		candidate := filepath.Join(archiveDir, stamp, snapshot.Slug)
+		if !pathTaken(candidate, planned) {
+			return candidate
+		}
+	}
+}
+
+func pathTaken(path string, planned map[string]bool) bool {
+	if planned[path] {
+		return true
+	}
+	_, err := os.Stat(path)
+	return err == nil
+}
+
+func removeEmptyLegacyDirs(archiveDir string) {
+	dirs, err := LegacyDirs(archiveDir)
+	if err != nil {
+		return
+	}
+	for _, dir := range dirs {
+		entries, err := os.ReadDir(dir)
+		if err != nil || len(entries) > 0 {
+			continue
+		}
+		_ = os.Remove(dir)
+	}
+}

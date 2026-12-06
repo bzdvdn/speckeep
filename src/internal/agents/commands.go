@@ -129,7 +129,7 @@ func allCommands(shell string) []CommandDefinition {
 		},
 		{
 			Name:        "module-context",
-			Description: "Document a module: write/refresh .agent/context.md for a folder (purpose, how it works, contracts)",
+			Description: "Document a module: write/refresh module-context/context.md for a folder (purpose, how it works, contracts)",
 			PromptPath:  ".speckeep/templates/prompts/module-context.md",
 			Extras:      nil,
 			Optional:    true,
@@ -137,7 +137,7 @@ func allCommands(shell string) []CommandDefinition {
 		},
 		{
 			Name:        "module-changes",
-			Description: "Write or repair per-module change fragments in .agent/changelog",
+			Description: "Write or repair per-module change fragments in module-context/changelog",
 			PromptPath:  ".speckeep/templates/prompts/module-changes.md",
 			Extras:      nil,
 			Optional:    true,

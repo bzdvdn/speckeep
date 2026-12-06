@@ -56,7 +56,7 @@ func printInitOutput(w io.Writer, result project.InitResult) {
 		styleCmd(w, "/spk-audit") + " (optional)       - independent intent/evidence/diff check",
 		styleCmd(w, "/spk-grill") + " (optional)      - pre-flight design interview",
 		styleCmd(w, "/spk-repo-map") + " (optional)    - navigation index",
-		styleCmd(w, "/spk-module-context") + " <path> - module `.agent/context.md`",
+		styleCmd(w, "/spk-module-context") + " <path> - module `module-context/context.md`",
 	})
 
 	printPanel(w, "Useful CLI Commands", []string{

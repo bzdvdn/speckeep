@@ -1,6 +1,6 @@
 # Агенты
 
-> **Поверхность 2.0:** генерируемый pack — `spk-do`, `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-constitution`, `spk-glossary`. Роутер `sdd` и per-phase skills удалены; `speckeep refresh` убирает их остатки из существующих workspace.
+> **Поверхность 2.0:** генерируемый pack — `spk-do`, `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-module-changes`, `spk-constitution`, `spk-glossary`. Роутер `sdd` и per-phase skills удалены; `speckeep refresh` убирает их остатки из существующих workspace.
 
 ## Поддерживаемые agent targets
 
@@ -104,9 +104,9 @@ Managed-блок `AGENTS.md` намеренно короткий (~1.3 KB EN): �
 - `/spk-package` — эскалация: `spec.md` + `tasks.md`, плюс opt-in `plan.md`, `data-model.md` или `contracts/`, когда изменение реально требует.
 - `/spk-audit` — один независимый проверяющий: режимы `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`; только сообщает, никогда не переписывает.
 - `/spk-grill` — опциональное интервью до работы: раскрывает design tree до появления артефактов (по умолчанию без файлов, cap 3 раунда / 12 вопросов).
-- `/spk-repo-map` — ведёт `REPOSITORY_MAP.md` («что где»: entrypoints, ключевые пути, where-to-edit и индекс `## Modules & Context`).
-- `/spk-module-context <path>` — агент читает папку и пишет/обновляет `<path>/.agent/context.md` плюс `.agent/README.md` (purpose, как устроен, контракты, gotchas); legacy `CONTEXT.md` остаётся читаемым. `REPOSITORY_MAP.md` указывает на бандл, чтобы агент, заходя в модуль/приложение, стартовал с его контекста.
-- `/spk-module-changes <slug>` — пишет или восстанавливает по фрагменту на затронутый модуль в `<module>/.agent/changelog/`; история отдельно от контракта, старые фрагменты не редактируются.
+- `/spk-repo-map` — ведёт `REPOSITORY_MAP.md` как топологию: модули с ролью в строку и указателями, entrypoints, cross-cutting файлы. Пофайловые детали остаются в `Key files` модуля; при наличии бандлов карта целится в ≤60 строк. Читай её раз за сессию; перечитывай только после изменения через `/spk-repo-map`.
+- `/spk-module-context <path>` — агент читает папку и пишет/обновляет `<path>/module-context/context.md` плюс `module-context/README.md` (purpose, как устроен, контракты, gotchas); legacy `.agent/context.md` и `CONTEXT.md` остаются читаемыми. `REPOSITORY_MAP.md` указывает на бандл, чтобы агент, заходя в модуль/приложение, стартовал с его контекста.
+- `/spk-module-changes <slug>` — пишет или восстанавливает по фрагменту на затронутый модуль в `<module>/module-context/changelog/`; история отдельно от контракта, старые фрагменты не редактируются.
 - `/spk-constitution` — пишет и поддерживает конституцию проекта; `check`, `guard` и `archive` без непустой конституции блокируются.
 - `/spk-glossary` — ведёт `.speckeep/glossary.md`, общий доменный язык.
 

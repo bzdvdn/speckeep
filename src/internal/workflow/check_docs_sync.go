@@ -82,7 +82,7 @@ func checkDocsSync(result *CheckResult, display, content string) {
 		return
 	}
 	result.AddStructuredWarn("docs_sync_missing", CategoryConsistency, display,
-		fmt.Sprintf("entrypoints are touched (%s) but README.md / REPOSITORY_MAP.md / module .agent/context.md / docs are not — update navigation docs or add a docs task",
+		fmt.Sprintf("entrypoints are touched (%s) but README.md / REPOSITORY_MAP.md / module module-context/context.md / docs are not — update navigation docs or add a docs task",
 			strings.Join(entrypoints, ", ")))
 }
 

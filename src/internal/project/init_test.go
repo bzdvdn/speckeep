@@ -761,7 +761,7 @@ func TestDemoCreatesTaskCardArtifactsUnderActiveSpecs(t *testing.T) {
 		filepath.Join(root, "REPOSITORY_MAP.md"),
 		filepath.Join(root, "specs", "active", "export-report", "do.md"),
 		filepath.Join(root, "server", "report_export", "handler.go"),
-		filepath.Join(root, "server", "report_export", ".agent", "context.md"),
+		filepath.Join(root, "server", "report_export", "module-context", "context.md"),
 		filepath.Join(root, "server", "report_filters", "parser.go"),
 	}
 	for _, path := range required {

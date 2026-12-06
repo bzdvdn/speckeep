@@ -21,7 +21,7 @@ Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 
 ## Context
 
-Load in the order from `AGENTS.md`: `.speckeep/constitution.summary.md` (open the full constitution only when the summary is missing or insufficient) → map → module `.agent/context.md` (legacy `CONTEXT.md`) → glossary. Targeted reads only; `speckeep where <path>` names a file's module; no `ls`/`find`. No module context → add `Context debt: <module>` to the card.
+Load in the order from `AGENTS.md`: `.speckeep/constitution.summary.md` (open the full constitution only when the summary is missing or insufficient) → map (once per session) → module `module-context/context.md` (legacy `.agent/` or `CONTEXT.md`) → glossary. Targeted reads only; `speckeep where <path>` names a file's module; no `ls`/`find`. No module context → add `Context debt: <module>` to the card.
 
 ## Contract before code
 

@@ -1,15 +1,36 @@
 // Package modules resolves a repository path to the module that owns it.
 //
 // A module is the nearest ancestor directory that carries a module bundle:
-// .agent/context.md (current layout) or CONTEXT.md (legacy, still readable).
-// Keeping the resolution here means `where`, `resume` and the history reader
-// agree on boundaries, including paths written with Windows separators.
+// module-context/context.md (current layout), a legacy .agent/context.md, or a
+// pre-bundle CONTEXT.md. Keeping the resolution here means `where`, `resume`,
+// `log` and the history checks agree on boundaries, including paths written
+// with Windows separators.
 package modules
 
 import (
 	"os"
 	"path/filepath"
 	"strings"
+)
+
+const (
+	// CanonicalDir is the module bundle directory.
+	CanonicalDir = "module-context"
+	// LegacyBundleDir is the pre-rename bundle directory, still readable.
+	LegacyBundleDir = ".agent"
+	// ContextFile is the contract inside a bundle.
+	ContextFile = "context.md"
+	// HistoryDir is the change history inside a bundle.
+	HistoryDir = "changelog"
+	// LegacyContextFile is the pre-bundle contract file.
+	LegacyContextFile = "CONTEXT.md"
+)
+
+// Kinds of module layout, newest first.
+const (
+	KindBundle       = CanonicalDir
+	KindLegacyBundle = LegacyBundleDir
+	KindLegacyFile   = LegacyContextFile
 )
 
 // Module is a resolved module boundary.
@@ -20,7 +41,9 @@ type Module struct {
 	ContextPath string `json:"context_path,omitempty"`
 	// HistoryDir is the directory holding change fragments, if it exists.
 	HistoryDir string `json:"history_dir,omitempty"`
-	// Legacy is true when only a pre-bundle CONTEXT.md exists.
+	// Kind names the layout that matched: module-context, .agent, or CONTEXT.md.
+	Kind string `json:"kind,omitempty"`
+	// Legacy is true for any layout older than module-context.
 	Legacy bool `json:"legacy,omitempty"`
 }
 
@@ -64,20 +87,41 @@ func Resolve(root, target string) (Module, error) {
 	return Module{}, nil
 }
 
-// at reports whether dir is a module boundary.
+// at reports whether dir is a module boundary, preferring the current layout.
 func at(root, dir string) (Module, bool) {
-	current := filepath.Join(dir, ".agent", "context.md")
-	if isFile(current) {
-		module := Module{Path: rel(root, dir), ContextPath: rel(root, current)}
-		history := filepath.Join(dir, ".agent", "changelog")
-		if info, err := os.Stat(history); err == nil && info.IsDir() {
+	canonical := filepath.Join(dir, CanonicalDir, ContextFile)
+	if isFile(canonical) {
+		module := Module{
+			Path:        rel(root, dir),
+			ContextPath: rel(root, canonical),
+			Kind:        KindBundle,
+		}
+		if history := filepath.Join(dir, CanonicalDir, HistoryDir); isDir(history) {
 			module.HistoryDir = rel(root, history)
 		}
 		return module, true
 	}
-	legacy := filepath.Join(dir, "CONTEXT.md")
-	if isFile(legacy) {
-		return Module{Path: rel(root, dir), ContextPath: rel(root, legacy), Legacy: true}, true
+	legacyBundle := filepath.Join(dir, LegacyBundleDir, ContextFile)
+	if isFile(legacyBundle) {
+		module := Module{
+			Path:        rel(root, dir),
+			ContextPath: rel(root, legacyBundle),
+			Kind:        KindLegacyBundle,
+			Legacy:      true,
+		}
+		if history := filepath.Join(dir, LegacyBundleDir, HistoryDir); isDir(history) {
+			module.HistoryDir = rel(root, history)
+		}
+		return module, true
+	}
+	legacyFile := filepath.Join(dir, LegacyContextFile)
+	if isFile(legacyFile) {
+		return Module{
+			Path:        rel(root, dir),
+			ContextPath: rel(root, legacyFile),
+			Kind:        KindLegacyFile,
+			Legacy:      true,
+		}, true
 	}
 	return Module{}, false
 }
@@ -116,11 +160,11 @@ func VerifyCommands(root, contextPath string) []string {
 			continue
 		}
 		if inFence {
-			out = append(out, trimmed)
+			out = append(out, strings.Trim(trimmed, "`"))
 			continue
 		}
 		if strings.HasPrefix(trimmed, "- ") || strings.HasPrefix(trimmed, "* ") {
-			out = append(out, strings.TrimSpace(trimmed[2:]))
+			out = append(out, strings.Trim(strings.TrimSpace(trimmed[2:]), "`"))
 		}
 	}
 	return out
@@ -140,6 +184,11 @@ func rel(root, path string) string {
 func isFile(path string) bool {
 	info, err := os.Stat(path)
 	return err == nil && !info.IsDir()
+}
+
+func isDir(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
 }
 
 func samePath(a, b string) bool {

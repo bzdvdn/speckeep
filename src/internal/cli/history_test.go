@@ -19,7 +19,7 @@ func TestDroppedLinesFeedTheArchiveSummary(t *testing.T) {
 func TestLogGroupsFragmentsByCard(t *testing.T) {
 	root := t.TempDir()
 	initTestProject(t, root)
-	moduleHistory := filepath.Join(root, "server", "export", ".agent", "changelog")
+	moduleHistory := filepath.Join(root, "server", "export", "module-context", "changelog")
 	projectHistory := filepath.Join(root, ".speckeep", "changelog")
 	for _, dir := range []string{moduleHistory, projectHistory} {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -57,7 +57,7 @@ func TestLogGroupsFragmentsByCard(t *testing.T) {
 	if err != nil {
 		t.Fatalf("log --verbose returned error: %v", err)
 	}
-	for _, want := range []string{"server/export/.agent/changelog", ".speckeep/changelog"} {
+	for _, want := range []string{"server/export/module-context/changelog", ".speckeep/changelog"} {
 		if !strings.Contains(verbose, want) {
 			t.Fatalf("verbose log missing %q:\n%s", want, verbose)
 		}
@@ -120,10 +120,10 @@ Out: nothing.
 	if err := os.WriteFile(filepath.Join(root, "server", "export", "handler.go"), []byte("package export\n\nfunc Handler() {}\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.MkdirAll(filepath.Join(root, "server", "export", ".agent"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(root, "server", "export", "module-context"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "server", "export", ".agent", "context.md"), []byte("# Export\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "server", "export", "module-context", "context.md"), []byte("# Export\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(root, ".speckeep", "constitution.md"), []byte("# Constitution\n\nMUST ship.\n"), 0o644); err != nil {
@@ -134,7 +134,94 @@ Out: nothing.
 	if err != nil {
 		t.Fatalf("archive returned error: %v\nstderr: %s", err, stderr)
 	}
-	if !strings.Contains(out, "no .agent/changelog fragment for this close — run /spk-module-changes hinted") {
+	if !strings.Contains(out, "no module-context/changelog fragment for this close — run /spk-module-changes hinted") {
 		t.Fatalf("archive must hint the missing module history:\n%s", out)
+	}
+}
+
+func TestMigrateArchiveLayout(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	legacy := filepath.Join(root, "specs", "archived", "demo", "2026-01-02")
+	if err := os.MkdirAll(legacy, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(legacy, "summary.md"), []byte("# Summary\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	dry, _, err := executeRoot(t, "migrate", root, "--archive-layout", "--dry-run", "--json")
+	if err != nil {
+		t.Fatalf("migrate dry-run returned error: %v", err)
+	}
+	if !strings.Contains(dry, "\"changed\": true") || !strings.Contains(dry, "demo/2026-01-02") {
+		t.Fatalf("unexpected dry-run payload: %s", dry)
+	}
+	if _, err := os.Stat(legacy); err != nil {
+		t.Fatalf("dry-run moved the snapshot: %v", err)
+	}
+
+	out, stderr, err := executeRoot(t, "migrate", root, "--archive-layout")
+	if err != nil {
+		t.Fatalf("migrate returned error: %v\nstderr: %s", err, stderr)
+	}
+	if !strings.Contains(out, "move: demo/2026-01-02 -> 2026-01-02/demo") {
+		t.Fatalf("unexpected migrate output: %s", out)
+	}
+	if _, err := os.Stat(filepath.Join(root, "specs", "archived", "2026-01-02", "demo", "summary.md")); err != nil {
+		t.Fatalf("snapshot not moved: %v", err)
+	}
+
+	doctorOut, _, err := executeRoot(t, "doctor", root)
+	if err != nil {
+		t.Fatalf("doctor returned error: %v", err)
+	}
+	if strings.Contains(doctorOut, "legacy <slug>/<date>") {
+		t.Fatalf("doctor still reports the legacy layout:\n%s", doctorOut)
+	}
+}
+
+func TestMigrateModuleLayout(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	legacy := filepath.Join(root, "server", "export", ".agent")
+	if err := os.MkdirAll(filepath.Join(legacy, "changelog"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(legacy, "context.md"), []byte("# Export\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(legacy, "changelog", "2026-12-06-120000-ship.md"), []byte("### Ship\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	dry, _, err := executeRoot(t, "migrate", root, "--module-layout", "--dry-run", "--json")
+	if err != nil {
+		t.Fatalf("migrate dry-run returned error: %v", err)
+	}
+	if !strings.Contains(dry, "\"changed\": true") || !strings.Contains(dry, "server/export/module-context") {
+		t.Fatalf("unexpected dry-run payload: %s", dry)
+	}
+
+	out, stderr, err := executeRoot(t, "migrate", root, "--module-layout")
+	if err != nil {
+		t.Fatalf("migrate returned error: %v\nstderr: %s", err, stderr)
+	}
+	if !strings.Contains(out, "move: server/export/.agent -> server/export/module-context") {
+		t.Fatalf("unexpected migrate output: %s", out)
+	}
+	if _, err := os.Stat(filepath.Join(root, "server", "export", "module-context", "changelog", "2026-12-06-120000-ship.md")); err != nil {
+		t.Fatalf("history not moved: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "server", "export", ".agent")); !os.IsNotExist(err) {
+		t.Fatalf("legacy dir still exists, err=%v", err)
+	}
+
+	doctorOut, _, err := executeRoot(t, "doctor", root)
+	if err != nil {
+		t.Fatalf("doctor returned error: %v", err)
+	}
+	if strings.Contains(doctorOut, "legacy .agent/ bundle") {
+		t.Fatalf("doctor still reports the legacy bundle:\n%s", doctorOut)
 	}
 }

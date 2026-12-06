@@ -25,7 +25,7 @@ The demo workspace contains a worked 2.0 task card (export-report) at the
 implement level: specs/active/export-report/do.md has Goal, acceptance
 criteria, tasks, and Proof entries on the closed tasks. Two tasks stay open on
 purpose so /spk-do, speckeep check, and trace can be explored immediately.
-The demo also includes REPOSITORY_MAP.md and a module .agent/ bundle (context + changelog).`,
+The demo also includes REPOSITORY_MAP.md and a module module-context/ bundle (context + changelog).`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := "./speckeep-demo"

@@ -14,6 +14,7 @@ import (
 	"github.com/spf13/cobra"
 	"speckeep/src/internal/archivepath"
 	"speckeep/src/internal/config"
+	"speckeep/src/internal/modules"
 )
 
 type logEntry struct {
@@ -41,7 +42,7 @@ func newLogCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "log [path]",
 		Short: "Show the project history: module change fragments and archive closes",
-		Long: `Read-only chronological view. Reads per-module .agent/changelog/*.md
+		Long: `Read-only chronological view. Reads per-module module-context/changelog/*.md
 fragments and archived feature summaries; nothing is written.
 
 Use it instead of a shared CHANGELOG file: unique fragment names never conflict
@@ -188,7 +189,7 @@ func collectModuleFragments(root string) ([]logEntry, error) {
 			return nil
 		}
 		rel = filepath.ToSlash(rel)
-		if !strings.Contains(rel, ".agent/changelog/") && !strings.HasPrefix(rel, ".speckeep/changelog/") {
+		if !isHistoryPath(rel) {
 			return nil
 		}
 		entry, ok := parseFragment(rel, path)
@@ -225,10 +226,7 @@ func parseFragment(rel, path string) (logEntry, bool) {
 			card = strings.TrimSpace(strings.TrimPrefix(trimmed, "Card:"))
 		}
 	}
-	module := ""
-	if idx := strings.Index(rel, "/.agent/changelog/"); idx >= 0 {
-		module = rel[:idx]
-	}
+	module := moduleOfHistoryPath(rel)
 	return logEntry{
 		Date:   date,
 		Slug:   slug,
@@ -321,4 +319,35 @@ func logOwners(group []logEntry) string {
 		owners = append(owners, owner)
 	}
 	return strings.Join(owners, ", ")
+}
+
+// isHistoryPath reports whether a fragment lives in a module bundle changelog
+// (current or legacy layout) or in the project-level .speckeep fallback.
+func isHistoryPath(rel string) bool {
+	rel = strings.TrimPrefix(rel, "./")
+	if strings.HasPrefix(rel, ".speckeep/"+modules.HistoryDir+"/") {
+		return true
+	}
+	for _, dir := range []string{modules.CanonicalDir, modules.LegacyBundleDir} {
+		segment := dir + "/" + modules.HistoryDir + "/"
+		if strings.HasPrefix(rel, segment) || strings.Contains(rel, "/"+segment) {
+			return true
+		}
+	}
+	return false
+}
+
+// moduleOfHistoryPath returns the module path for a fragment, "" for a bundle
+// at the project root and for the .speckeep fallback.
+func moduleOfHistoryPath(rel string) string {
+	for _, dir := range []string{modules.CanonicalDir, modules.LegacyBundleDir} {
+		segment := dir + "/" + modules.HistoryDir + "/"
+		if strings.HasPrefix(rel, segment) {
+			return ""
+		}
+		if idx := strings.Index(rel, "/"+segment); idx >= 0 {
+			return rel[:idx]
+		}
+	}
+	return ""
 }

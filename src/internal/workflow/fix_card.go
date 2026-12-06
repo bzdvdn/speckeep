@@ -117,7 +117,7 @@ func FixFeature(ctx context.Context, root, slug string, apply bool) (FixReport, 
 		}
 		report.Manual = append(report.Manual, FixAction{
 			Code:    "history_missing",
-			Message: fmt.Sprintf("module %s has no .agent/changelog/ fragment for this card", module.Path),
+			Message: fmt.Sprintf("module %s has no module-context/changelog/ fragment for this card", module.Path),
 			Command: "/spk-module-changes " + slug,
 		})
 	}

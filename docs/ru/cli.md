@@ -200,7 +200,7 @@ speckeep archive legacy-feature . --status deferred --reason "pre-1.4 work witho
 
 Используй `--json`, если нужен machine-readable output для automation и CI.
 
-`doctor` также сообщает о несоответствиях бандла: модуль с `.agent/changelog/`, но без `.agent/context.md` (включая legacy `CONTEXT.md` рядом с новой историей), и папка `changelogs/`, которую `speckeep log` не читает.
+`doctor` также предупреждает, если `REPOSITORY_MAP.md` вырос больше ~80 непустых строк при наличии модульных бандлов — это файловый инвентарь, его место в `module-context/context.md`. Он также сообщает о несоответствиях бандла: модуль с `module-context/changelog/`, но без `module-context/context.md` (включая legacy `CONTEXT.md` рядом с новой историей), и папка `changelogs/`, которую `speckeep log` не читает.
 
 ### `speckeep dashboard [path]`
 
@@ -286,7 +286,13 @@ speckeep status export-report --next --json
 
 Запускает безопасные project-wide миграции SpecKeep.
 
-Сейчас основная область миграции — каноникализация legacy inspect reports по всему проекту.
+Сейчас основная область миграции — каноникализация legacy inspect reports по всему проекту. `--module-layout` переносит legacy-бандлы `.agent/` в `module-context/` и никогда не сливает с существующим `module-context/` (конфликт печатается). `--archive-layout` переключает на отдельную миграцию: каждый legacy-снимок `<slug>/<date>` переезжает в `<date>/<slug>`, существующий канонический снимок не перезаписывается (при коллизии появляется каталог с `-HHMMSS`), пустые slug-каталоги удаляются. `--dry-run` печатает перемещения без изменений.
+
+```bash
+speckeep migrate --archive-layout --dry-run
+speckeep migrate --archive-layout
+speckeep migrate --module-layout --dry-run
+```
 
 ### `speckeep list-specs [path]`
 
@@ -300,7 +306,7 @@ speckeep status export-report --next --json
 
 Показывает готовность одной фичи и точное следующее действие.
 
-Вывод включает наличие артефактов, вердикт inspect и verify, прогресс задач, точную следующую slash-команду и компактную сводку structured checks, если phase-specific readiness checks уже дали категоризированные findings. Warning `docs_sync_missing` появляется, когда `Touches:` затрагивает entrypoints (`cmd/`, `migrations/`, `deploy/`, `main.py`, `Dockerfile`, `package.json`, ...), но ни `README.md`, ни `REPOSITORY_MAP.md`, ни `docs/` не затронуты.
+Вывод включает наличие артефактов, вердикт inspect и verify, прогресс задач, точную следующую slash-команду и компактную сводку structured checks, если phase-specific readiness checks уже дали категоризированные findings. Warning `context_reference_missing` появляется, когда шапка `Context:` ссылается на `module-context/context.md` (или legacy `.agent/context.md` / `CONTEXT.md`), которого больше нет. Warning `docs_sync_missing` появляется, когда `Touches:` затрагивает entrypoints (`cmd/`, `migrations/`, `deploy/`, `main.py`, `Dockerfile`, `package.json`, ...), но ни `README.md`, ни `REPOSITORY_MAP.md`, ни `docs/` не затронуты.
 
 Для package прогресс показывает фазы (`0/20 done (20 open) · 4 phases`), а при 10+ задачах появляется hint, что число задач не лимит и дробить нужно только по независимому deliverable.
 
@@ -520,7 +526,7 @@ speckeep baseline export-report . --json
 
 ### `speckeep log [path]`
 
-Read-only хронология: фрагменты `.agent/changelog/*.md` по модулям плюс архивные summary, новые сверху. Ничего не пишет, поэтому параллельные ветки не конфликтуют в общем changelog.
+Read-only хронология: фрагменты `module-context/changelog/*.md` по модулям плюс архивные summary, новые сверху. Ничего не пишет, поэтому параллельные ветки не конфликтуют в общем changelog.
 
 Фрагменты одного изменения несут один `Card:` и показываются одной строкой — `2 fragments (server/export, root)` — потому что изменение может задевать нескольких владельцев. `--verbose` раскрывает каждый фрагмент с путём; `--json` остаётся плоским списком.
 
@@ -561,7 +567,7 @@ speckeep resume export-report . --json
 
 ### `speckeep where <path> [root]`
 
-Объясняет путь: модуль-владелец (`.agent/context.md` или legacy `CONTEXT.md`), фрагменты истории, активные и архивные фичи, чьи `Touches:` покрывают путь (с id задач), ссылка на карту, команды `## Verify` и догадка о тестах. Принимает и `/`, и `\`.
+Объясняет путь: модуль-владелец (`module-context/context.md` или legacy `CONTEXT.md`), фрагменты истории, активные и архивные фичи, чьи `Touches:` покрывают путь (с id задач), ссылка на карту, команды `## Verify` и догадка о тестах. Принимает и `/`, и `\`.
 
 ```bash
 speckeep where server/report_export/handler.go
@@ -580,7 +586,7 @@ speckeep checks export-report . --run
 
 ### `speckeep fix <slug> [path]`
 
-Read-only диагностика дрейфа с явным режимом починки. Сообщает о путях `Touches:` вне `Scope In:`, отсутствующем или устаревшем `worktree:` baseline, затронутых модулях без фрагмента `.agent/changelog/` для этой карточки, `Proof:` с исчезнувшим файлом/анкором, несовпадении ветки и недостающих секциях карточки.
+Read-only диагностика дрейфа с явным режимом починки. Сообщает о путях `Touches:` вне `Scope In:`, отсутствующем или устаревшем `worktree:` baseline, затронутых модулях без фрагмента `module-context/changelog/` для этой карточки, `Proof:` с исчезнувшим файлом/анкором, несовпадении ветки и недостающих секциях карточки.
 
 Записываются только первые два пункта и только с `--apply`: список scope получает уже объявленный путь, baseline пересчитывается. Остальное печатает команду для починки — evidence и история не выдумываются.
 
@@ -593,7 +599,7 @@ speckeep fix export-report . --brief          # одна строка: N auto, M
 
 ### `speckeep archive <slug> [path]`
 
-При успехе печатает максимум две подсказки: модуль, который держит историю без `.agent/context.md` (`/spk-module-context <path>`), и закрытие без фрагмента `.agent/changelog` (`/spk-module-changes <slug>`). Подсказки никогда не блокируют закрытие.
+При успехе печатает максимум две подсказки: модуль, который держит историю без `module-context/context.md` (`/spk-module-context <path>`), и закрытие без фрагмента `module-context/changelog` (`/spk-module-changes <slug>`). Подсказки никогда не блокируют закрытие.
 
 Переносит feature package в `<archive_dir>/<YYYY-MM-DD>/<slug>/` (по умолчанию `specs/archived/`). Если этот slug уже архивировали в тот же день, снимок уходит в `<YYYY-MM-DD>-<HHMMSS>/<slug>/`, чтобы не затереть историю; старая схема `<slug>/<date>` остаётся читаемой. Archive — способ закрытия по умолчанию: не мерджит, не коммитит и не пушит.
 

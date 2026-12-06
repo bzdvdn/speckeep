@@ -76,6 +76,7 @@ func InspectCard(ctx context.Context, cfg config.Config, root, cardPath string) 
 	text := string(content)
 	goal, acceptance, scope, tasks, coverage := cardSections(cfg.Language.Docs)
 	checkConstitutionReference(&result, cfg, root, cardDisplay, text)
+	checkContextFileRefs(&result, root, cardDisplay, text)
 
 	checkRequiredHeading(&result, text, goal)
 	checkRequiredHeading(&result, text, acceptance)

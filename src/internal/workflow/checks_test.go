@@ -907,3 +907,29 @@ func TestCheckDroppedRequiresReason(t *testing.T) {
 		t.Fatalf("expected exactly one dropped_without_reason, got %+v", result.Findings)
 	}
 }
+
+func TestCheckContextReferencesWarnsOnMissingModuleContract(t *testing.T) {
+	root := t.TempDir()
+	var result CheckResult
+	text := "Context: .speckeep/constitution.summary.md, REPOSITORY_MAP.md, server/export/module-context/context.md\n"
+	checkContextFileRefs(&result, root, "card", text)
+	if !containsFinding(result.Findings, "context_reference_missing") {
+		t.Fatalf("expected context_reference_missing, got %+v", result.Findings)
+	}
+}
+
+func TestCheckContextReferencesAcceptsExistingAndPlaceholders(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "server", "export", "module-context"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "server", "export", "module-context", "context.md"), []byte("# Export\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var result CheckResult
+	text := "Context: .speckeep/constitution.summary.md, server/export/module-context/context.md, <module>/module-context/context.md\n"
+	checkContextFileRefs(&result, root, "spec", text)
+	if containsFinding(result.Findings, "context_reference_missing") {
+		t.Fatalf("existing contract and placeholder must not warn: %+v", result.Findings)
+	}
+}

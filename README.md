@@ -77,7 +77,7 @@ speckeep solves this with **discipline per token** — minimal file-based struct
 - **Local finish** (`speckeep finish`) — archive, merge `--no-ff`, and delete the local feature branch; `archive` remains for PR/manual merge
 - **Optional discipline loops** — `/spk-grill` (pre-flight design interview) plus `research`, `diagnose`, and `hotfix` as bounded modes inside `/spk-do`
 - **Compact archive** (`--compact`) — keep only `summary.md` + git pointer instead of copying every artifact
-- **Module context** (`/spk-module-context`) — ask the agent to write/refresh a folder's `.agent/context.md` ("what/how/why"), indexed from `REPOSITORY_MAP.md` so agents onboarding into a module/app don't lose context
+- **Module context** (`/spk-module-context`) — ask the agent to write/refresh a folder's `module-context/context.md` ("what/how/why"), indexed from `REPOSITORY_MAP.md` so agents onboarding into a module/app don't lose context
 
 Results in practice: agents produce correct code on first try more often, handoffs between sessions cost less context, and requirements stay reviewable by humans.
 
@@ -141,7 +141,7 @@ speckeep archive <slug> [path] [--compact]
 speckeep finish <slug> [path] [--into <branch>] [--dry-run]
 speckeep list-archive [path] [--status <status>] [--since <YYYY-MM-DD>] [--json]
 speckeep self check | self upgrade
-speckeep migrate [path]
+speckeep migrate [path] [--archive-layout|--module-layout] [--dry-run]
 speckeep add-agent | list-agents | remove-agent | cleanup-agents [path]
 ```
 
@@ -345,9 +345,9 @@ The skills live under the target's skills directory — one independent, directl
   spk-repo-map/
     SKILL.md          # navigation index
   spk-module-context/
-    SKILL.md          # module contract (.agent/context.md)
+    SKILL.md          # module contract (module-context/context.md)
   spk-module-changes/
-    SKILL.md          # module history (.agent/changelog)
+    SKILL.md          # module history (module-context/changelog)
   spk-constitution/
     SKILL.md          # governance
   spk-glossary/
@@ -360,15 +360,15 @@ Legacy phase prompts (`spec`, `plan`, `tasks`, `implement`, `verify`, ...) stay 
 
 Large multi-project repos (monorepos, or front + backend + mobile clients) are where agents lose context fastest. Two lightweight pieces keep them oriented:
 
-- **`REPOSITORY_MAP.md`** (`/spk-repo-map`) is the map: it lists modules/apps and points to each one's context — `## Modules & Context` (path, role, `.agent/context.md` when present, else `(no context — run /spk-module-context <path>)`).
-- **`/spk-module-context <path>`** asks the agent to read a folder (e.g. `src`, `ui`) and write/refresh `<path>/.agent/context.md` (plus `.agent/README.md`) with prose — Purpose, Responsibilities, How it works, Key files, Public contracts, Gotchas. Changes live separately in `<path>/.agent/changelog/` as one file per substantive change; `/spk-module-changes` backfills them, and `speckeep log` reads the history.
+- **`REPOSITORY_MAP.md`** (`/spk-repo-map`) is the map: it lists modules/apps and points to each one's context — `## Modules & Context` (path, role, `module-context/context.md` when present, else `(no context — run /spk-module-context <path>)`).
+- **`/spk-module-context <path>`** asks the agent to read a folder (e.g. `src`, `ui`) and write/refresh `<path>/module-context/context.md` (plus `module-context/README.md`) with prose — Purpose, Responsibilities, How it works, Key files, Public contracts, Gotchas. Changes live separately in `<path>/module-context/changelog/` as one file per substantive change; `/spk-module-changes` backfills them, and `speckeep log` reads the history.
 
-Agents entering a module read its `.agent/context.md` first (and `repo-map` for the wider picture) instead of re-deriving the architecture by grepping everything.
+Agents entering a module read its `module-context/context.md` first (and `repo-map` for the wider picture) instead of re-deriving the architecture by grepping everything.
 
 ```bash
-/spk-repo-map                    # map: modules & apps -> .agent/ pointer
-/spk-module-context src          # document the Go/backend app into src/.agent/context.md
-/spk-module-context ui           # document the UI into ui/.agent/context.md
+/spk-repo-map                    # map: modules & apps -> module-context/ pointer
+/spk-module-context src          # document the Go/backend app into src/module-context/context.md
+/spk-module-context ui           # document the UI into ui/module-context/context.md
 ```
 
 Lean by design: no generated graphs, no CLI auto-parsing — the agent gathers and writes facts, and `repo-map` carries the index.

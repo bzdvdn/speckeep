@@ -276,8 +276,8 @@ These commands sit beside the phase chain. None of them is a gate and none is re
 | `/spk-audit` | you want an independent `intent`/`evidence`/`diff`/`loop`/`scope` check | none, or a report on request |
 | `/spk-grill` | the idea is raw and the design tree is unresolved | none |
 | `/spk-repo-map` | navigation index is stale or missing | `REPOSITORY_MAP.md` |
-| `/spk-module-context` | a module contract is missing or stale | `<module>/.agent/context.md` (+ `.agent/README.md`) |
-| `/spk-module-changes` | module history is missing or needs backfill | `<module>/.agent/changelog/*.md` |
+| `/spk-module-context` | a module contract is missing or stale | `<module>/module-context/context.md` (+ `module-context/README.md`) |
+| `/spk-module-changes` | module history is missing or needs backfill | `<module>/module-context/changelog/*.md` |
 | `/spk-glossary` | shared domain language is needed | `.speckeep/glossary.md` |
 | `do:research` | a technical unknown must be resolved from primary sources | `research.md` |
 | `do:diagnose` | a bug's cause is unknown | none (fix + regression test) |

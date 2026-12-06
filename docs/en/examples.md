@@ -37,7 +37,7 @@ Do not let the agent scan the repository with `ls`/`find`. Build durable context
 ```
 
 - `REPOSITORY_MAP.md` — entrypoints, top-level code, key paths, and a `## Modules & Context` index. Compact and code-only.
-- `src/billing/.agent/context.md` — what the module does, its contracts, gotchas.
+- `src/billing/module-context/context.md` — what the module does, its contracts, gotchas.
 - `CONSTITUTION.md` — the non-negotiable rules.
 
 After that an ordinary request goes straight to `/spk-do`; the agent reads the map and the touched module context instead of re-deriving the architecture every session.
@@ -69,7 +69,7 @@ The agent creates `feature/export-report`, writes `specs/active/export-report/do
 
 Status: in-progress
 Mode: card
-Context: .speckeep/constitution.summary.md, REPOSITORY_MAP.md, server/report_export/.agent/context.md
+Context: .speckeep/constitution.summary.md, REPOSITORY_MAP.md, server/report_export/module-context/context.md
 Baseline: worktree:1a2b3c4d
 
 ## Goal
@@ -197,8 +197,8 @@ Default for a finished card or package is `evidence` + `diff`; for a draft it is
 /spk-glossary
 ```
 
-- `REPOSITORY_MAP.md` must stay honest when entrypoints or top-level structure change. It saves more tokens than any prompt optimization: agents read it once instead of globbing.
-- `.agent/context.md` is per module: purpose, how it works, contracts, gotchas. `REPOSITORY_MAP.md` points to it, never duplicates it; changes live in `.agent/changelog/`.
+- `REPOSITORY_MAP.md` must stay honest when entrypoints or top-level structure change. It saves more tokens than any prompt optimization: agents read it once per session instead of globbing, and re-read it only after the map itself changed.
+- `module-context/context.md` is per module: purpose, how it works, contracts, gotchas. `REPOSITORY_MAP.md` points to it, never duplicates it; changes live in `module-context/changelog/`.
 - `.speckeep/glossary.md` fixes the domain language once (`Invoice`, `Reconciliation`, `Export run`), so the agent stops inventing synonyms. Only `/spk-glossary` creates it.
 
 ## 5. Shaping a Raw Idea

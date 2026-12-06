@@ -11,7 +11,7 @@ import (
 	"speckeep/src/internal/config"
 )
 
-//go:embed assets/scripts/* assets/scripts/powershell/* assets/lang/* assets/lang/*/* assets/lang/*/templates/* assets/lang/*/templates/prompts/* assets/lang/*/templates/contracts/* assets/lang/*/templates/archive/* assets/demo/* assets/demo/specs/* assets/demo/specs/export-report/* assets/demo/server/*/* assets/demo/server/*/.agent/* assets/demo/server/*/.agent/changelog/* assets/demo/client/*/* assets/demo/tests/*/* assets/demo/docs/*
+//go:embed assets/scripts/* assets/scripts/powershell/* assets/lang/* assets/lang/*/* assets/lang/*/templates/* assets/lang/*/templates/prompts/* assets/lang/*/templates/contracts/* assets/lang/*/templates/archive/* assets/demo/* assets/demo/specs/* assets/demo/specs/export-report/* assets/demo/server/*/* assets/demo/server/*/module-context/* assets/demo/server/*/module-context/changelog/* assets/demo/client/*/* assets/demo/tests/*/* assets/demo/docs/*
 var embedded embed.FS
 
 type File struct {
@@ -269,9 +269,9 @@ func DemoFiles() ([]File, error) {
 		{"assets/demo/REPOSITORY_MAP.md", "REPOSITORY_MAP.md"},
 		{"assets/demo/specs/export-report/do.md", "specs/active/export-report/do.md"},
 		{"assets/demo/server/report_export/handler.go.txt", "server/report_export/handler.go"},
-		{"assets/demo/server/report_export/.agent/context.md", "server/report_export/.agent/context.md"},
-		{"assets/demo/server/report_export/.agent/README.md", "server/report_export/.agent/README.md"},
-		{"assets/demo/server/report_export/.agent/changelog/2026-12-04-120000-csv-export.md", "server/report_export/.agent/changelog/2026-12-04-120000-csv-export.md"},
+		{"assets/demo/server/report_export/module-context/context.md", "server/report_export/module-context/context.md"},
+		{"assets/demo/server/report_export/module-context/README.md", "server/report_export/module-context/README.md"},
+		{"assets/demo/server/report_export/module-context/changelog/2026-12-04-120000-csv-export.md", "server/report_export/module-context/changelog/2026-12-04-120000-csv-export.md"},
 		{"assets/demo/server/report_filters/parser.go.txt", "server/report_filters/parser.go"},
 		{"assets/demo/server/auth/README.md", "server/auth/README.md"},
 		{"assets/demo/client/report_table_toolbar/README.md", "client/report_table_toolbar/README.md"},

@@ -14,7 +14,7 @@
 - Скиллы: `spk-do` (дефолт), `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-module-changes`, `spk-constitution`, `spk-glossary`. Грузи только нужный.
 - Scope/load: только текущий slug; без широких сканов и чужих артефактов; surfaces из `Touches:`. Формы — из `.speckeep/templates/*`.
 - Git: никогда не запускай `git commit`, `git push`, `git tag` и не открывай PR — коммитит человек. Коммитит только `speckeep finish`, по явной просьбе локального merge/close.
-- История: существенное изменение (поведение, контракт, инварианты, DI, конфиг, публичный API) пишет по фрагменту на затронутый модуль в `<module>/.agent/changelog/` — `YYYY-MM-DD-HHmmss-<slug>.md`, `### дата — заголовок`, 1–5 пунктов, `Card: <slug>`. Typo/format-only пропускаются; старые фрагменты не редактируются. `.agent/context.md` — контракт, история отдельно.
+- История: существенное изменение (поведение, контракт, инварианты, DI, конфиг, публичный API) пишет по фрагменту на затронутый модуль в `<module>/module-context/changelog/` — `YYYY-MM-DD-HHmmss-<slug>.md`, `### дата — заголовок`, 1–5 пунктов, `Card: <slug>`. Typo/format-only пропускаются; старые фрагменты не редактируются. `module-context/context.md` — контракт, история отдельно.
 - Снятая работа фиксируется с причиной; никогда `[x]` с чужим `Proof:`.
 - Done: задача закрыта только с observable proof (файл, тест, вывод команды); артефакт должен быть понятен коллеге без пояснений.
 - Proof: под каждой `[x]` задачей в `tasks.md` или `do.md` — `Proof: <kind> <path> [<anchor>]` (`code|test|docs|chore|manual <path>`) или `Proof: command exit=0 <cmd>`; `speckeep task close` проверяет путь и код выхода. Без `Proof:` задача не закрыта; `trace`, `doctor` и archive читают только эти строки.

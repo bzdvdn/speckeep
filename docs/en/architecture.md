@@ -15,7 +15,7 @@ SpecKeep is split into a few practical layers:
 - `src/internal/specs/` for reading spec files used by the public CLI
 - `src/internal/trace/` for parsing `Proof:` entries from `tasks.md`
 - `src/internal/tasks/` for deterministic card edits that preserve LF/CRLF, BOM and indentation
-- `src/internal/modules/` for module boundaries (`.agent/context.md`, legacy `CONTEXT.md`) and `## Verify` commands
+- `src/internal/modules/` for module boundaries (`module-context/context.md`, legacy `CONTEXT.md`) and `## Verify` commands
 - `src/internal/archivepath/` for the date-first archive layout and legacy reads
 - `src/internal/doctor/` for workspace health checks
 

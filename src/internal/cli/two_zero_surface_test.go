@@ -241,7 +241,7 @@ func TestCheckMarksArchivedFeature(t *testing.T) {
 func TestLogReadsModuleFragments(t *testing.T) {
 	root := t.TempDir()
 	initTestProject(t, root)
-	dir := filepath.Join(root, "server", "report_export", ".agent", "changelog")
+	dir := filepath.Join(root, "server", "report_export", "module-context", "changelog")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}

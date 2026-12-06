@@ -6,13 +6,13 @@
 
 ## Контракт
 
-Вход: идея/дизайн пользователя; `constitution`, `REPOSITORY_MAP.md`, `<module>/.agent/context.md` для фактов.
+Вход: идея/дизайн пользователя; `constitution`, `REPOSITORY_MAP.md`, `<module>/module-context/context.md` для фактов.
 Выход: компактный **Grill Summary** в чате + рекомендуемая полоса.
 Stop if: нечего прожаривать, пользователь сказал «стоп», frontier пуст, cap достигнут или появился жёсткий сигнал.
 
 ## Контекст
 
-Прочитай один раз, по порядку: `constitution.summary.md`/конституция → `REPOSITORY_MAP.md` → `<module>/.agent/context.md` → glossary. Используй карту; не сканируй репозиторий через `ls`/`find`. Если контекста нет — отметь и продолжай; maintenance-скиллы автоматически не грузи.
+Прочитай один раз, по порядку: `constitution.summary.md`/конституция → `REPOSITORY_MAP.md` → `<module>/module-context/context.md` → glossary. Используй карту; не сканируй репозиторий через `ls`/`find`. Если контекста нет — отметь и продолжай; maintenance-скиллы автоматически не грузи.
 
 ## Design tree
 

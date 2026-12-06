@@ -146,11 +146,11 @@ func buildWherePacket(ctx context.Context, root, target string, withArchive bool
 			fmt.Sprintf("no module bundle above %s — run /spk-module-context %s", rel, dirOf(rel)))
 	} else if module.ContextPath == "" {
 		packet.Suggestions = append(packet.Suggestions,
-			fmt.Sprintf("module %s has no .agent/context.md — run /spk-module-context %s", module.Path, module.Path))
+			fmt.Sprintf("module %s has no module-context/context.md — run /spk-module-context %s", module.Path, module.Path))
 	}
 	if len(packet.History) == 0 && module.Path != "" {
 		packet.Suggestions = append(packet.Suggestions,
-			fmt.Sprintf("module %s has no .agent/changelog/ fragments yet — see /spk-module-changes", module.Path))
+			fmt.Sprintf("module %s has no module-context/changelog/ fragments yet — see /spk-module-changes", module.Path))
 	}
 	return packet, nil
 }
@@ -303,7 +303,10 @@ func printWhere(cmd *cobra.Command, packet wherePacket) {
 	fmt.Fprintf(w, "module:  %s\n", module)
 	if packet.Context != "" {
 		context := packet.Context
-		if packet.Legacy {
+		switch {
+		case strings.HasSuffix(packet.Context, "/.agent/context.md"):
+			context += " (legacy .agent/ bundle)"
+		case strings.HasSuffix(packet.Context, "/CONTEXT.md"):
 			context += " (legacy CONTEXT.md)"
 		}
 		fmt.Fprintf(w, "context: %s\n", context)

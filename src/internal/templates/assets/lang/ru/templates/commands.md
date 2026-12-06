@@ -23,8 +23,8 @@
 ## Вспомогательные скиллы (без readiness-гейта)
 
 - `/spk-repo-map` — обновить `REPOSITORY_MAP.md` (триггеры: см. `.speckeep/templates/prompts/repo-map.md`)
-- `/spk-module-context <path>` — записать/обновить `<path>/.agent/context.md`
-- `/spk-module-changes <slug>` — записать/восстановить фрагменты `.agent/changelog/` по модулям
+- `/spk-module-context <path>` — записать/обновить `<path>/module-context/context.md`
+- `/spk-module-changes <slug>` — записать/восстановить фрагменты `module-context/changelog/` по модулям
 - `/spk-glossary` — создать/обновить `.speckeep/glossary.md`
 - `/spk-grill` — опциональный pre-flight: раскрыть design tree и рекомендовать `do` или `package`
 

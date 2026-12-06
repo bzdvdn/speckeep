@@ -13,7 +13,7 @@ const orientCard = `# Export report as CSV
 
 Status: in-progress
 Mode: card
-Context: .speckeep/constitution.summary.md, REPOSITORY_MAP.md, server/report_export/.agent/context.md
+Context: .speckeep/constitution.summary.md, REPOSITORY_MAP.md, server/report_export/module-context/context.md
 
 ## Goal
 Let a user export the current filtered report view as CSV.
@@ -54,18 +54,18 @@ func writeOrientFeature(t *testing.T, root, slug string, withModule bool) {
 		return
 	}
 	moduleDir := filepath.Join(root, "server", "report_export")
-	if err := os.MkdirAll(filepath.Join(moduleDir, ".agent", "changelog"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(moduleDir, "module-context", "changelog"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(moduleDir, "handler.go"), []byte("package report_export\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	contextBody := "# Report Export\n\n## Verify\n- go test ./server/report_export/...\n"
-	if err := os.WriteFile(filepath.Join(moduleDir, ".agent", "context.md"), []byte(contextBody), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(moduleDir, "module-context", "context.md"), []byte(contextBody), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	fragment := "### 2026-12-06 — CSV export\n- Toolbar requests a CSV.\n\nCard: " + slug + "\n"
-	if err := os.WriteFile(filepath.Join(moduleDir, ".agent", "changelog", "2026-12-06-140409-csv-export.md"), []byte(fragment), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(moduleDir, "module-context", "changelog", "2026-12-06-140409-csv-export.md"), []byte(fragment), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -215,7 +215,7 @@ func TestWhereExplainsAPath(t *testing.T) {
 	if err := json.Unmarshal([]byte(out), &packet); err != nil {
 		t.Fatalf("decode where: %v\n%s", err, out)
 	}
-	if packet.Module != "server/report_export" || packet.Context != "server/report_export/.agent/context.md" {
+	if packet.Module != "server/report_export" || packet.Context != "server/report_export/module-context/context.md" {
 		t.Fatalf("unexpected module resolution: %+v", packet)
 	}
 	if len(packet.History) != 1 {
@@ -284,7 +284,7 @@ func containsString(values []string, want string) bool {
 // command that exists on every platform.
 func overrideVerify(t *testing.T, root, modulePath, command string) {
 	t.Helper()
-	path := filepath.Join(root, filepath.FromSlash(modulePath), ".agent", "context.md")
+	path := filepath.Join(root, filepath.FromSlash(modulePath), "module-context", "context.md")
 	body := "# Module\n\n## Verify\n- " + command + "\n"
 	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
 		t.Fatal(err)

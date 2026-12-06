@@ -148,17 +148,28 @@ func archiveFeature(root, slug, status, reason string, copyMode, compact, commit
 
 	// Bundle hints are computed while the card is still active; they never
 	// block the close, they only name the follow-up.
-	if noContext, missingFragment := workflow.ModuleCloseHints(context.Background(), cfg, root, slug); len(noContext) > 0 || missingFragment {
+	if noContext, legacy, missingFragment := workflow.ModuleCloseHints(context.Background(), cfg, root, slug); len(noContext) > 0 || len(legacy) > 0 || missingFragment {
 		seen := map[string]bool{}
 		for _, module := range noContext {
-			if module == "" || seen[module] {
+			if module == "" || seen["ctx:"+module] {
 				continue
 			}
-			seen[module] = true
-			result.Hints = append(result.Hints, "module "+module+" keeps history without .agent/context.md — run /spk-module-context "+module)
+			seen["ctx:"+module] = true
+			result.Hints = append(result.Hints, "module "+module+" has no module-context/context.md — run /spk-module-context "+module)
+		}
+		for _, module := range legacy {
+			if module.Path == "" || seen["legacy:"+module.Path] {
+				continue
+			}
+			seen["legacy:"+module.Path] = true
+			if module.Kind == "CONTEXT.md" {
+				result.Hints = append(result.Hints, "module "+module.Path+" still uses a legacy CONTEXT.md — run /spk-module-context "+module.Path)
+			} else {
+				result.Hints = append(result.Hints, "module "+module.Path+" still uses the legacy .agent/ bundle — run speckeep migrate --module-layout")
+			}
 		}
 		if missingFragment {
-			result.Hints = append(result.Hints, "no .agent/changelog fragment for this close — run /spk-module-changes "+slug)
+			result.Hints = append(result.Hints, "no module-context/changelog fragment for this close — run /spk-module-changes "+slug)
 		}
 	}
 

@@ -77,7 +77,7 @@ speckeep решает это через **discipline per token** — миним�
 - **Локальное закрытие** (`speckeep finish`) — archive, merge `--no-ff` и удаление локальной feature-ветки; `archive` остаётся для PR/ручного merge
 - **Опциональные дисциплины** — `/spk-grill` (pre-flight интервью) плюс `research`, `diagnose` и `hotfix` как ограниченные режимы внутри `/spk-do`
 - **Компактный архив** (`--compact`) — хранит только `summary.md` + git-указатель вместо копий всех артефактов
-- **Контекст модуля** (`/spk-module-context`) — попросить агента написать/обновить `.agent/context.md` папки («что/как/зачем»), проиндексированную в `REPOSITORY_MAP.md`, чтобы агент, заходя в модуль/приложение, не терял контекст
+- **Контекст модуля** (`/spk-module-context`) — попросить агента написать/обновить `module-context/context.md` папки («что/как/зачем»), проиндексированную в `REPOSITORY_MAP.md`, чтобы агент, заходя в модуль/приложение, не терял контекст
 
 Результат на практике: агенты реже ошибаются с первого раза, хендоффы между сессиями требуют меньше контекста, а требования остаются читаемыми для человека.
 
@@ -141,7 +141,7 @@ speckeep archive <slug> [path] [--compact]
 speckeep finish <slug> [path] [--into <branch>] [--dry-run]
 speckeep list-archive [path] [--status <status>] [--since <YYYY-MM-DD>] [--json]
 speckeep self check | self upgrade
-speckeep migrate [path]
+speckeep migrate [path] [--archive-layout|--module-layout] [--dry-run]
 speckeep add-agent | list-agents | remove-agent | cleanup-agents [path]
 ```
 
@@ -347,9 +347,9 @@ speckeep init my-project --agents opencode,claude    # раскладка 2.0 sk
   spk-repo-map/
     SKILL.md          # индекс навигации
   spk-module-context/
-    SKILL.md          # контракт модуля (.agent/context.md)
+    SKILL.md          # контракт модуля (module-context/context.md)
   spk-module-changes/
-    SKILL.md          # история модуля (.agent/changelog)
+    SKILL.md          # история модуля (module-context/changelog)
   spk-constitution/
     SKILL.md          # governance
   spk-glossary/
@@ -362,15 +362,15 @@ Legacy phase prompts (`spec`, `plan`, `tasks`, `implement`, `verify`, ...) ос�
 
 В больших мульти-проектных репо (монорепо, или front + backend + мобильные клиенты) агент быстрее всего теряет контекст. Два лёгких кусочка держат его в курсе:
 
-- **`REPOSITORY_MAP.md`** (`/spk-repo-map`) — это карта: перечисляет модули/приложения и указывает на их контекст — секция `## Modules & Context` (путь, роль, `.agent/context.md` если есть, иначе `(no context — run /spk-module-context <path>)`).
-- **`/spk-module-context <path>`** — просит агента прочитать папку (напр. `src`, `ui`) и записать/обновить `<path>/.agent/context.md` прозой — Purpose, Responsibilities, How it works, Key files, Public contracts, Gotchas. Зови вручную, либо после `implement` агент сам предложит, если модуль был создан/перестроен.
+- **`REPOSITORY_MAP.md`** (`/spk-repo-map`) — это карта: перечисляет модули/приложения и указывает на их контекст — секция `## Modules & Context` (путь, роль, `module-context/context.md` если есть, иначе `(no context — run /spk-module-context <path>)`).
+- **`/spk-module-context <path>`** — просит агента прочитать папку (напр. `src`, `ui`) и записать/обновить `<path>/module-context/context.md` прозой — Purpose, Responsibilities, How it works, Key files, Public contracts, Gotchas. Зови вручную, либо после `implement` агент сам предложит, если модуль был создан/перестроен.
 
-Агент, заходя в модуль, сначала читает его `.agent/context.md` (а для общей картины — `repo-map`) вместо того, чтобы заново выводить архитектуру грепом по всему коду.
+Агент, заходя в модуль, сначала читает его `module-context/context.md` (а для общей картины — `repo-map`) вместо того, чтобы заново выводить архитектуру грепом по всему коду.
 
 ```bash
-/spk-repo-map                    # карта: модули/приложения -> ссылки на .agent/
-/spk-module-context src          # документировать Go/бэкенд-приложение в src/.agent/context.md
-/spk-module-context ui           # документировать UI в ui/.agent/context.md
+/spk-repo-map                    # карта: модули/приложения -> ссылки на module-context/
+/spk-module-context src          # документировать Go/бэкенд-приложение в src/module-context/context.md
+/spk-module-context ui           # документировать UI в ui/module-context/context.md
 ```
 
 Lean по замыслу: без сгенерированных графов и CLI-авто-парсинга — факты собирает и пишет агент, а `repo-map` несёт индекс.
