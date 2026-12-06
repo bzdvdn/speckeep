@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"speckeep/src/internal/archivepath"
 	"speckeep/src/internal/config"
 	"speckeep/src/internal/gitutil"
 	"speckeep/src/internal/trace"
@@ -31,42 +32,21 @@ func rebuildArchives(ctx context.Context, root, slugFilter string) ([]rebuildRes
 		return nil, err
 	}
 
-	slugs := []string{slugFilter}
-	if slugFilter == "" {
-		entries, err := os.ReadDir(archiveDir)
-		if err != nil {
-			if os.IsNotExist(err) {
-				return nil, nil
-			}
-			return nil, err
-		}
-		slugs = slugs[:0]
-		for _, entry := range entries {
-			if entry.IsDir() {
-				slugs = append(slugs, entry.Name())
-			}
-		}
+	snapshots, err := archivepath.ListSnapshots(archiveDir)
+	if err != nil {
+		return nil, err
 	}
 
 	var results []rebuildResult
-	for _, slug := range slugs {
-		slugDir := filepath.Join(archiveDir, slug)
-		dates, err := os.ReadDir(slugDir)
-		if err != nil {
+	for _, snapshot := range snapshots {
+		if slugFilter != "" && snapshot.Slug != slugFilter {
 			continue
 		}
-		for _, date := range dates {
-			if !date.IsDir() {
-				continue
-			}
-			dateDir := filepath.Join(slugDir, date.Name())
-			changesPath := filepath.Join(dateDir, "changes.json")
-			if _, err := os.Stat(changesPath); err == nil {
-				continue
-			}
-			status := rebuildSnapshot(ctx, root, cfg.Paths.SpecsDir, slug, dateDir)
-			results = append(results, rebuildResult{Slug: slug, Date: date.Name(), Status: status})
+		if _, err := os.Stat(filepath.Join(snapshot.Dir, "changes.json")); err == nil {
+			continue
 		}
+		status := rebuildSnapshot(ctx, root, cfg.Paths.SpecsDir, snapshot.Slug, snapshot.Dir)
+		results = append(results, rebuildResult{Slug: snapshot.Slug, Date: snapshot.Date, Status: status})
 	}
 	return results, nil
 }

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"speckeep/src/internal/archivepath"
 	"speckeep/src/internal/config"
 	"speckeep/src/internal/gitutil"
 )
@@ -89,11 +90,11 @@ func TestArchiveCompactRoundtrip(t *testing.T) {
 
 	// Archive holds the pointer, summary and generated trace artifacts (no
 	// artifact copies).
-	entries, err := os.ReadDir(filepath.Join(archiveDir, "demo"))
-	if err != nil || len(entries) != 1 {
-		t.Fatalf("expected one snapshot, got entries=%v err=%v", entries, err)
+	snapshots, err := archivepath.FindSnapshots(archiveDir, "demo")
+	if err != nil || len(snapshots) != 1 {
+		t.Fatalf("expected one snapshot, got snapshots=%v err=%v", snapshots, err)
 	}
-	snapshotDir := filepath.Join(archiveDir, "demo", entries[0].Name())
+	snapshotDir := snapshots[0].Dir
 	snapEntries, _ := os.ReadDir(snapshotDir)
 	if len(snapEntries) != 4 {
 		t.Fatalf("expected compact snapshot to hold summary.md + snapshot.sha + trace artifacts, got %d files", len(snapEntries))
@@ -161,7 +162,7 @@ func TestArchiveCompactRejectsDirtyWorktree(t *testing.T) {
 		t.Fatal(cfgErr)
 	}
 	archiveDir, _ := cfg.ArchiveDir(root)
-	if entries, readErr := os.ReadDir(filepath.Join(archiveDir, "demo")); readErr == nil && len(entries) > 0 {
-		t.Fatalf("dirty compact archive must not leave a snapshot, got %v", entries)
+	if snapshots, readErr := archivepath.FindSnapshots(archiveDir, "demo"); readErr == nil && len(snapshots) > 0 {
+		t.Fatalf("dirty compact archive must not leave a snapshot, got %v", snapshots)
 	}
 }

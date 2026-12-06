@@ -13,6 +13,7 @@ import (
 
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
+	"speckeep/src/internal/archivepath"
 	"speckeep/src/internal/config"
 )
 
@@ -22,6 +23,7 @@ type archiveEntry struct {
 	Reason     string `json:"reason,omitempty"`
 	ArchivedAt string `json:"archived_at"`
 	Snapshot   string `json:"snapshot"`
+	Goal       string `json:"goal,omitempty"`
 }
 
 type archiveSummaryFrontmatter struct {
@@ -37,6 +39,7 @@ func newListArchiveCmd() *cobra.Command {
 		filterStatus string
 		since        string
 		jsonOutput   bool
+		verbose      bool
 	)
 
 	cmd := &cobra.Command{
@@ -80,7 +83,7 @@ by archive status, and --since to filter by date.`,
 				return nil
 			}
 
-			printArchiveList(cmd, entries, filterStatus, since)
+			printArchiveList(cmd, entries, filterStatus, since, verbose)
 			return nil
 		},
 	}
@@ -88,6 +91,7 @@ by archive status, and --since to filter by date.`,
 	cmd.Flags().StringVar(&filterStatus, "status", "", "Filter by status: completed, superseded, abandoned, rejected, deferred")
 	cmd.Flags().StringVar(&since, "since", "", "Filter by archive date (YYYY-MM-DD)")
 	cmd.Flags().BoolVar(&jsonOutput, "json", false, "Output as JSON")
+	cmd.Flags().BoolVar(&verbose, "verbose", false, "Add the archived goal to the table")
 
 	return cmd
 }
@@ -103,102 +107,70 @@ func loadArchiveEntries(root, filterStatus string, since time.Time) ([]archiveEn
 		return nil, err
 	}
 
-	slugDirs, err := os.ReadDir(archiveDir)
+	snapshots, err := archivepath.ListSnapshots(archiveDir)
 	if err != nil {
-		if os.IsNotExist(err) {
-			return nil, nil
-		}
-		return nil, fmt.Errorf("read archive dir: %w", err)
+		return nil, err
+	}
+
+	// Keep the newest snapshot per slug (ListSnapshots is sorted by date).
+	latest := map[string]archivepath.Snapshot{}
+	for _, snapshot := range snapshots {
+		latest[snapshot.Slug] = snapshot
 	}
 
 	var entries []archiveEntry
-
-	for _, slugDir := range slugDirs {
-		if !slugDir.IsDir() {
-			continue
-		}
-		slug := slugDir.Name()
-
-		snapshot, entry, ok := latestArchiveEntry(archiveDir, slug)
-		if !ok {
-			continue
-		}
-		entry.Snapshot = snapshot
+	for slug, snapshot := range latest {
+		entry := parseArchiveSummary(filepath.Join(snapshot.Dir, "summary.md"), slug, snapshot.Date)
 
 		if filterStatus != "" && entry.Status != filterStatus {
 			continue
 		}
-
 		if !since.IsZero() {
-			entryDate, err := time.Parse("2006-01-02", snapshot)
-			if err == nil && entryDate.Before(since) {
+			datePart := snapshot.Date
+			if len(datePart) > 10 {
+				datePart = datePart[:10]
+			}
+			if entryDate, err := time.Parse("2006-01-02", datePart); err == nil && entryDate.Before(since) {
 				continue
 			}
 		}
-
 		entries = append(entries, entry)
 	}
 
 	sort.Slice(entries, func(i, j int) bool {
 		return entries[i].Snapshot > entries[j].Snapshot
 	})
-
 	return entries, nil
 }
 
-func latestArchiveEntry(archiveDir, slug string) (string, archiveEntry, bool) {
-	slugDir := filepath.Join(archiveDir, slug)
-	snapshots, err := os.ReadDir(slugDir)
-	if err != nil {
-		return "", archiveEntry{}, false
-	}
-
-	var latest string
-	for _, s := range snapshots {
-		if s.IsDir() && s.Name() > latest {
-			latest = s.Name()
-		}
-	}
-	if latest == "" {
-		return "", archiveEntry{}, false
-	}
-
-	summaryPath := filepath.Join(slugDir, latest, "summary.md")
-	entry, ok := parseArchiveSummary(summaryPath, slug, latest)
-	return latest, entry, ok
-}
-
-func parseArchiveSummary(path, slug, snapshot string) (archiveEntry, bool) {
+func parseArchiveSummary(path, slug, snapshot string) archiveEntry {
+	entry := archiveEntry{Slug: slug, Snapshot: snapshot, ArchivedAt: snapshot}
 	content, err := os.ReadFile(path)
 	if err != nil {
-		return archiveEntry{Slug: slug, Snapshot: snapshot}, true
+		return entry
 	}
 
 	raw := string(content)
-	if !strings.HasPrefix(raw, "---\n") {
-		return archiveEntry{Slug: slug, Snapshot: snapshot}, true
+	if strings.HasPrefix(raw, "---\n") {
+		rest := strings.TrimPrefix(raw, "---\n")
+		if end := strings.Index(rest, "\n---\n"); end >= 0 {
+			var fm archiveSummaryFrontmatter
+			if err := yaml.Unmarshal([]byte(rest[:end]), &fm); err == nil {
+				entry.Status = fm.Status
+				entry.Reason = fm.Reason
+			}
+		}
 	}
-
-	rest := strings.TrimPrefix(raw, "---\n")
-	end := strings.Index(rest, "\n---\n")
-	if end < 0 {
-		return archiveEntry{Slug: slug, Snapshot: snapshot}, true
+	for _, line := range strings.Split(raw, "\n") {
+		if strings.HasPrefix(strings.TrimSpace(line), "- goal: ") {
+			entry.Goal = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "- goal: "))
+			break
+		}
 	}
-
-	var fm archiveSummaryFrontmatter
-	if err := yaml.Unmarshal([]byte(rest[:end]), &fm); err != nil {
-		return archiveEntry{Slug: slug, Snapshot: snapshot}, true
-	}
-
-	return archiveEntry{
-		Slug:       slug,
-		Status:     fm.Status,
-		Reason:     fm.Reason,
-		ArchivedAt: snapshot,
-	}, true
+	return entry
 }
 
-func printArchiveList(cmd *cobra.Command, entries []archiveEntry, filterStatus, since string) {
+func printArchiveList(cmd *cobra.Command, entries []archiveEntry, filterStatus, since string, verbose bool) {
 	w := cmd.OutOrStdout()
 
 	if len(entries) == 0 {
@@ -233,6 +205,9 @@ func printArchiveList(cmd *cobra.Command, entries []archiveEntry, filterStatus, 
 		dateW, "ARCHIVED_AT",
 		"REASON",
 	)
+	if verbose {
+		header = fmt.Sprintf("%-*s  %s", slugW+statusW+dateW+reasonW+8, header, "GOAL")
+	}
 	sep := strings.Repeat("─", slugW+statusW+dateW+reasonW+8)
 
 	fmt.Fprintln(w, styleMuted(w, header))
@@ -249,13 +224,17 @@ func printArchiveList(cmd *cobra.Command, entries []archiveEntry, filterStatus, 
 			statusStyled = styleError(w, e.Status)
 		}
 
-		fmt.Fprintf(w, "%-*s  %s%s  %-*s  %s\n",
+		row := fmt.Sprintf("%-*s  %s%s  %-*s  %s",
 			slugW, e.Slug,
 			statusStyled,
 			strings.Repeat(" ", statusW-utf8.RuneCountInString(e.Status)),
 			dateW, e.ArchivedAt,
 			styleMuted(w, e.Reason),
 		)
+		if verbose {
+			row += "  " + e.Goal
+		}
+		fmt.Fprintln(w, row)
 	}
 
 	fmt.Fprintf(w, "\n%d archived feature(s)", len(entries))

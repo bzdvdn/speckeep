@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"speckeep/src/internal/archivepath"
 	"speckeep/src/internal/config"
 	"speckeep/src/internal/gitutil"
 )
@@ -97,8 +98,8 @@ func TestFinishArchivesMergesAndDeletesBranch(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(specsDir, "demo", "spec.md")); !os.IsNotExist(err) {
 		t.Fatalf("expected active spec to be archived, stat err=%v", err)
 	}
-	if entries, err := os.ReadDir(filepath.Join(archiveDir, "demo")); err != nil || len(entries) != 1 {
-		t.Fatalf("expected one archive snapshot, entries=%v err=%v", entries, err)
+	if snapshots, err := archivepath.FindSnapshots(archiveDir, "demo"); err != nil || len(snapshots) != 1 {
+		t.Fatalf("expected one archive snapshot, snapshots=%v err=%v", snapshots, err)
 	}
 	if _, err := os.Stat(filepath.Join(root, "src", "demo.go")); err != nil {
 		t.Fatalf("expected merged code on target: %v", err)

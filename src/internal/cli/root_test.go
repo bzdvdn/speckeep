@@ -548,7 +548,7 @@ func TestDashboardCommandJSONIncludesArchivedWithAllFlag(t *testing.T) {
 		t.Fatalf("init command returned error: %v", err)
 	}
 
-	archiveSlugDir := filepath.Join(defaultArchiveDir(t, root), "old")
+	archiveSlugDir := filepath.Join(defaultArchiveDir(t, root), "old", "2026-01-01")
 	if err := os.MkdirAll(archiveSlugDir, 0o755); err != nil {
 		t.Fatalf("MkdirAll(archiveSlugDir) returned error: %v", err)
 	}

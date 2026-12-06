@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"speckeep/src/internal/archivepath"
 	"speckeep/src/internal/config"
 )
 
@@ -67,9 +68,9 @@ func TestArchiveAllowsWithoutVerifyWhenOptional(t *testing.T) {
 	if err != nil {
 		t.Fatalf("cfg.ArchiveDir returned error: %v", err)
 	}
-	entries, err := os.ReadDir(filepath.Join(archiveDir, "demo"))
-	if err != nil || len(entries) != 1 {
-		t.Fatalf("expected one archive snapshot for demo, got entries=%v err=%v", entries, err)
+	snapshots, err := archivepath.FindSnapshots(archiveDir, "demo")
+	if err != nil || len(snapshots) != 1 {
+		t.Fatalf("expected one archive snapshot for demo, got snapshots=%v err=%v", snapshots, err)
 	}
 }
 
@@ -190,8 +191,8 @@ func TestArchiveNonCompletedStatusesAllowIncompleteWork(t *testing.T) {
 				t.Fatalf("config.Load returned error: %v", err)
 			}
 			archiveDir, _ := cfg.ArchiveDir(root)
-			if entries, err := os.ReadDir(filepath.Join(archiveDir, "demo")); err != nil || len(entries) != 1 {
-				t.Fatalf("expected one archive snapshot for %s, entries=%v err=%v", status, entries, err)
+			if snapshots, err := archivepath.FindSnapshots(archiveDir, "demo"); err != nil || len(snapshots) != 1 {
+				t.Fatalf("expected one archive snapshot for %s, snapshots=%v err=%v", status, snapshots, err)
 			}
 		})
 	}
@@ -208,5 +209,38 @@ func TestArchiveDeferredIgnoresNonPassVerify(t *testing.T) {
 
 	if _, stderr, err := executeRoot(t, "archive", "demo", root, "--status", "deferred", "--reason", "parked"); err != nil {
 		t.Fatalf("deferred archive should ignore a non-pass verify, got: %v\nstderr: %s", err, stderr)
+	}
+}
+
+func TestArchiveWritesHumanSummaryAndChangelog(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	writeMinimalFeature(t, root, "demo")
+
+	if _, _, err := executeRoot(t, "archive", "demo", root, "--status", "deferred", "--reason", "parked"); err != nil {
+		t.Fatalf("archive returned error: %v", err)
+	}
+	archiveDir, err := config.Load(context.Background(), root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	arch, err := archiveDir.ArchiveDir(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(arch, "CHANGELOG.md")); !os.IsNotExist(err) {
+		t.Fatalf("archive must not keep a shared root CHANGELOG.md, err=%v", err)
+	}
+
+	snapshot, _ := archivepath.LatestSnapshot(arch, "demo")
+	if snapshot == nil {
+		t.Fatal("expected snapshot")
+	}
+	summary, err := os.ReadFile(filepath.Join(snapshot.Dir, "summary.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(summary), "## What shipped") || !strings.Contains(string(summary), "- status: deferred") {
+		t.Fatalf("summary is not human-readable:\n%s", summary)
 	}
 }

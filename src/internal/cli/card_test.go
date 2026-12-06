@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"speckeep/src/internal/archivepath"
 	"strings"
 	"testing"
 )
@@ -72,8 +73,8 @@ func TestCheckAndArchiveTaskCard(t *testing.T) {
 	if _, stderr, err := executeRoot(t, "archive", "demo", root, "--status", "completed"); err != nil {
 		t.Fatalf("archive card returned error: %v\nstderr: %s", err, stderr)
 	}
-	if _, err := os.Stat(filepath.Join(root, "specs", "archived", "demo")); err != nil {
-		t.Fatalf("expected card archive snapshot: %v", err)
+	if snapshots, err := archivepath.FindSnapshots(filepath.Join(root, "specs", "archived"), "demo"); err != nil || len(snapshots) != 1 {
+		t.Fatalf("expected card archive snapshot, snapshots=%v err=%v", snapshots, err)
 	}
 }
 

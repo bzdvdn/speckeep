@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
+	"speckeep/src/internal/archivepath"
 	"speckeep/src/internal/config"
 	"speckeep/src/internal/featurepaths"
 	"speckeep/src/internal/gitutil"
@@ -229,10 +230,15 @@ func archiveFeature(root, slug, status, reason string, copyMode, compact, commit
 		}
 	}
 
-	// Create archive directory
-	dateStr := time.Now().Format("2006-01-02")
-	slugArchiveDir := filepath.Join(archiveDir, slug, dateStr)
-	if err := os.MkdirAll(slugArchiveDir, 0755); err != nil {
+	// Create the snapshot directory: <date>/<slug>, or <date>-<hhmmss>/<slug>
+	// when the same slug was already archived today.
+	now := time.Now()
+	dateStr := now.Format("2006-01-02")
+	slugArchiveDir, _, err := archivepath.NewSnapshotDir(archiveDir, slug, now)
+	if err != nil {
+		return result, fmt.Errorf("resolve archive dir: %w", err)
+	}
+	if err := os.MkdirAll(slugArchiveDir, 0o755); err != nil {
 		return result, fmt.Errorf("create archive dir: %w", err)
 	}
 
@@ -245,7 +251,7 @@ func archiveFeature(root, slug, status, reason string, copyMode, compact, commit
 	// Pin the base commit so change attribution survives merges.
 	archiveMeta, metaErr := trace.ResolveBase(context.Background(), root, specsDir, slug)
 	if metaErr != nil {
-		os.RemoveAll(slugArchiveDir)
+		cleanupArchiveDir(archiveDir, slugArchiveDir)
 		return result, fmt.Errorf("resolve trace base: %w", metaErr)
 	}
 	if err := trace.WriteArchiveMetaFile(filepath.Join(slugArchiveDir, "trace-meta.json"), trace.ArchiveMeta{
@@ -253,7 +259,7 @@ func archiveFeature(root, slug, status, reason string, copyMode, compact, commit
 		HeadSHA: headSHA,
 		Branch:  branch,
 	}); err != nil {
-		os.RemoveAll(slugArchiveDir)
+		cleanupArchiveDir(archiveDir, slugArchiveDir)
 		return result, fmt.Errorf("write trace meta: %w", err)
 	}
 	result.Files = append(result.Files, "trace-meta.json")
@@ -266,20 +272,20 @@ func archiveFeature(root, slug, status, reason string, copyMode, compact, commit
 	}
 	if compact {
 		if !gitutil.IsRepository(context.Background(), root) {
-			os.RemoveAll(slugArchiveDir)
+			cleanupArchiveDir(archiveDir, slugArchiveDir)
 			return result, fmt.Errorf("--compact requires a git repository (full history is the archive)")
 		}
 		if branch == "" {
 			branch, err = gitutil.CurrentBranch(context.Background(), root)
 			if err != nil {
-				os.RemoveAll(slugArchiveDir)
+				cleanupArchiveDir(archiveDir, slugArchiveDir)
 				return result, fmt.Errorf("resolve branch for compact archive: %w", err)
 			}
 		}
 		if headSHA == "" {
 			headSHA, err = gitutil.Head(context.Background(), root)
 			if err != nil {
-				os.RemoveAll(slugArchiveDir)
+				cleanupArchiveDir(archiveDir, slugArchiveDir)
 				return result, fmt.Errorf("resolve HEAD for compact archive: %w", err)
 			}
 		}
@@ -374,11 +380,11 @@ func archiveFeature(root, slug, status, reason string, copyMode, compact, commit
 		changes, err = trace.BuildChanges(context.Background(), root, slug)
 	}
 	if err != nil {
-		os.RemoveAll(slugArchiveDir)
+		cleanupArchiveDir(archiveDir, slugArchiveDir)
 		return result, fmt.Errorf("build changes: %w", err)
 	}
 	if err := trace.WriteChanges(filepath.Join(slugArchiveDir, "changes.json"), changes); err != nil {
-		os.RemoveAll(slugArchiveDir)
+		cleanupArchiveDir(archiveDir, slugArchiveDir)
 		return result, fmt.Errorf("write changes: %w", err)
 	}
 	result.Files = append(result.Files, "changes.json")
@@ -389,8 +395,9 @@ func archiveFeature(root, slug, status, reason string, copyMode, compact, commit
 	}
 
 	// Generate summary.md
+	goal, acs := featureDigest(cfg, root, slug)
 	summaryPath := filepath.Join(slugArchiveDir, "summary.md")
-	if err := generateArchiveSummary(summaryPath, slug, status, reason, state, result.Files, cfg, compact, branch, headSHA); err != nil {
+	if err := generateArchiveSummary(summaryPath, slug, status, reason, state, result.Files, cfg, compact, branch, headSHA, goal, acs); err != nil {
 		return result, fmt.Errorf("generate summary: %w", err)
 	}
 	result.Files = append([]string{"summary.md"}, result.Files...)
@@ -401,7 +408,7 @@ func archiveFeature(root, slug, status, reason string, copyMode, compact, commit
 		// copies when any archived file is not in the recorded commit.
 		for _, gitPath := range gitPaths {
 			if _, err := gitutil.FileAt(context.Background(), root, headSHA, gitPath); err != nil {
-				os.RemoveAll(slugArchiveDir)
+				cleanupArchiveDir(archiveDir, slugArchiveDir)
 				return result, fmt.Errorf("--compact requires committed artifacts (git show %s:%s failed) — commit feature files first or archive without --compact", headSHA, gitPath)
 			}
 		}
@@ -457,33 +464,19 @@ func restoreFeature(root, slug string) (ArchiveResult, error) {
 		return result, err
 	}
 
-	slugArchiveDir := filepath.Join(archiveDir, slug)
-	entries, err := os.ReadDir(slugArchiveDir)
+	snapshot, err := archivepath.LatestSnapshot(archiveDir, slug)
 	if err != nil {
-		return result, fmt.Errorf("read archive dir: %w", err)
+		return result, err
 	}
-	if len(entries) == 0 {
+	if snapshot == nil {
 		return result, fmt.Errorf("no archive snapshots found for %s", slug)
 	}
-
-	// Find most recent snapshot
-	var latestSnapshot string
-	for _, entry := range entries {
-		if entry.IsDir() {
-			if latestSnapshot == "" || entry.Name() > latestSnapshot {
-				latestSnapshot = entry.Name()
-			}
-		}
-	}
-	if latestSnapshot == "" {
-		return result, fmt.Errorf("no dated snapshot found in archive")
-	}
-
-	snapshotDir := filepath.Join(slugArchiveDir, latestSnapshot)
+	latestSnapshot := snapshot.Date
+	snapshotDir := snapshot.Dir
 
 	// Compact snapshots store a git pointer instead of artifact copies.
 	if IsCompactSnapshot(snapshotDir) {
-		return restoreCompactSnapshot(root, slug, snapshotDir, specsDir, latestSnapshot)
+		return restoreCompactSnapshot(root, archiveDir, slug, snapshotDir, specsDir, latestSnapshot)
 	}
 
 	// Check for existing active files
@@ -565,15 +558,9 @@ func restoreFeature(root, slug string) (ArchiveResult, error) {
 		result.Restored = append(result.Restored, "specs/"+slug+"/trace-meta.json")
 	}
 
-	// Remove archive snapshot after successful restore
-	if err := os.RemoveAll(snapshotDir); err != nil {
+	// Remove archive snapshot after successful restore.
+	if err := archivepath.RemoveSnapshot(archiveDir, *snapshot); err != nil {
 		return result, fmt.Errorf("remove archive snapshot: %w", err)
-	}
-
-	// Remove slug archive dir if empty
-	remaining, _ := os.ReadDir(slugArchiveDir)
-	if len(remaining) == 0 {
-		os.Remove(slugArchiveDir)
 	}
 
 	result.ArchivedAt = latestSnapshot
@@ -583,7 +570,7 @@ func restoreFeature(root, slug string) (ArchiveResult, error) {
 
 // restoreCompactSnapshot re-creates a compact-archived feature from git using
 // the recorded branch/commit pointer and repo-relative file list.
-func restoreCompactSnapshot(root, slug, snapshotDir, specsDir, snapshotDate string) (ArchiveResult, error) {
+func restoreCompactSnapshot(root, archiveDir, slug, snapshotDir, specsDir, snapshotDate string) (ArchiveResult, error) {
 	result := ArchiveResult{
 		Slug:       slug,
 		Mode:       "restore",
@@ -636,84 +623,10 @@ func restoreCompactSnapshot(root, slug, snapshotDir, specsDir, snapshotDate stri
 			result.Restored = append(result.Restored, filepath.ToSlash(rel))
 		}
 	}
-	if err := os.RemoveAll(snapshotDir); err != nil {
+	if err := archivepath.RemoveSnapshot(archiveDir, archivepath.Snapshot{Slug: slug, Dir: snapshotDir}); err != nil {
 		return result, fmt.Errorf("remove compact snapshot: %w", err)
 	}
-	slugArchiveDir := filepath.Dir(snapshotDir)
-	remaining, _ := os.ReadDir(slugArchiveDir)
-	if len(remaining) == 0 {
-		os.Remove(slugArchiveDir)
-	}
 	return result, nil
-}
-
-func generateArchiveSummary(path, slug, status, reason string, state workflow.FeatureState, files []string, cfg config.Config, compact bool, branch, headSHA string) error {
-	var sb strings.Builder
-
-	sb.WriteString("---\n")
-	sb.WriteString("report_type: archive_summary\n")
-	sb.WriteString(fmt.Sprintf("slug: %s\n", slug))
-	sb.WriteString(fmt.Sprintf("status: %s\n", status))
-	if reason != "" {
-		sb.WriteString(fmt.Sprintf("reason: %s\n", reason))
-	}
-	sb.WriteString(fmt.Sprintf("docs_language: %s\n", cfg.Language.Docs))
-	sb.WriteString(fmt.Sprintf("archived_at: %s\n", time.Now().Format("2006-01-02T15:04:05Z")))
-	if compact {
-		sb.WriteString("mode: compact\n")
-	}
-	sb.WriteString("---\n\n")
-
-	sb.WriteString(fmt.Sprintf("# Archive Summary: %s\n\n", slug))
-
-	sb.WriteString("## Status\n\n")
-	sb.WriteString(fmt.Sprintf("- status: %s\n", status))
-	if reason != "" {
-		sb.WriteString(fmt.Sprintf("- reason: %s\n", reason))
-	}
-	sb.WriteString(fmt.Sprintf("- tasks: %d/%d completed\n", state.TasksCompleted, state.TasksTotal))
-	if state.VerifyExists {
-		sb.WriteString(fmt.Sprintf("- verify: %s\n", state.VerifyStatus))
-	} else {
-		sb.WriteString("- verify: skipped (optional)\n")
-	}
-	sb.WriteString("\n")
-
-	sb.WriteString("## Snapshot\n\n")
-	sb.WriteString(fmt.Sprintf("- path: `%s`\n", filepath.Dir(path)))
-	if compact {
-		sb.WriteString("- mode: compact — summary.md + `snapshot.sha` git pointer\n")
-		if branch != "" {
-			sb.WriteString(fmt.Sprintf("- branch: `%s`\n", branch))
-		}
-		if headSHA != "" {
-			sb.WriteString(fmt.Sprintf("- sha: `%s`\n", headSHA))
-		}
-		sb.WriteString("- note: artifact history lives in git; restore uses `speckeep archive --restore` (git show)\n")
-	} else {
-		sb.WriteString("- mode: move-based (active files removed after archive)\n")
-	}
-	sb.WriteString("\n")
-
-	sb.WriteString("## Contents\n\n")
-	for _, f := range files {
-		sb.WriteString(fmt.Sprintf("- %s\n", f))
-	}
-	sb.WriteString("\n")
-
-	sb.WriteString("## Evidence\n\n")
-	if state.VerifyExists {
-		sb.WriteString("See verify.md for detailed verification evidence.\n")
-	} else {
-		artifact := "`Proof:` lines of tasks.md"
-		if state.CardExists && !state.SpecExists {
-			artifact = "`Proof:` lines of do.md"
-		}
-		sb.WriteString("Verify phase skipped (optional); evidence is in the " + artifact + ".\n")
-	}
-	sb.WriteString("\n")
-
-	return os.WriteFile(path, []byte(sb.String()), 0644)
 }
 
 // writeSnapshotPointer stores the git pointer for a compact archive so that

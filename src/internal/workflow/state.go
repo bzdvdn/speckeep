@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 
+	"speckeep/src/internal/archivepath"
 	"speckeep/src/internal/config"
 	"speckeep/src/internal/featurepaths"
 	"speckeep/src/internal/gitutil"
@@ -73,7 +74,6 @@ func State(ctx context.Context, root, slug string) (FeatureState, error) {
 	planPath, _ := featurepaths.ResolvePlan(specsDir, slug)
 	tasksPath, _ := featurepaths.ResolveTasksOnly(specsDir, slug)
 	verifyPath, _ := featurepaths.ResolveVerify(specsDir, slug)
-	archiveSlugDir := filepath.Join(archiveDir, slug)
 
 	state := FeatureState{
 		Slug:         slug,
@@ -111,7 +111,7 @@ func State(ctx context.Context, root, slug string) (FeatureState, error) {
 		state.TasksPhases = phases
 	}
 
-	state.Archived = archiveExists(archiveSlugDir)
+	state.Archived = archivepath.HasSnapshot(archiveDir, slug)
 	state.InspectStatus, _ = reportStatus(ctx, state.InspectPath)
 	state.VerifyStatus, _ = reportStatus(ctx, state.VerifyPath)
 
@@ -150,7 +150,11 @@ func States(ctx context.Context, root string) ([]FeatureState, error) {
 
 	slugSet := map[string]struct{}{}
 	collectSpecSlugs(slugSet, specsDir)
-	collectDirSlugs(slugSet, archiveDir)
+	if snapshots, snapErr := archivepath.ListSnapshots(archiveDir); snapErr == nil {
+		for _, snapshot := range snapshots {
+			slugSet[snapshot.Slug] = struct{}{}
+		}
+	}
 
 	slugs := make([]string, 0, len(slugSet))
 	for slug := range slugSet {
@@ -285,14 +289,6 @@ func reportStatus(ctx context.Context, path string) (string, error) {
 func fileExists(path string) bool {
 	info, err := os.Stat(path)
 	return err == nil && !info.IsDir()
-}
-
-func archiveExists(path string) bool {
-	entries, err := os.ReadDir(path)
-	if err != nil {
-		return false
-	}
-	return len(entries) > 0
 }
 
 var phaseHeadingPattern = regexp.MustCompile(`^##\s+(?i:phase|фаза|этап)\s*№?\s*[0-9]+`)
