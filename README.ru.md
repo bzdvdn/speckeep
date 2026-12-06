@@ -356,7 +356,7 @@ speckeep init my-project --agents opencode,claude    # раскладка 2.0 sk
     SKILL.md          # опциональный доменный язык
 ```
 
-Legacy phase prompts (`spec`, `plan`, `tasks`, `implement`, `verify`, ...) остаются в `.speckeep/templates/prompts/` как внутренние reference для `package` и `audit`, но больше не генерируются как top-level skills. Для `aider` дополнительно генерируется `.aider/CONVENTIONS.md`-указатель, т.к. у него нет загрузчика скиллов.
+Legacy phase prompts (`spec`, `plan`, `tasks`, `implement`, `verify`, ...) удаляются при `speckeep refresh`; `package` и `audit` самодостаточны и на них больше не опираются. Для `aider` дополнительно генерируется `.aider/CONVENTIONS.md`-указатель, т.к. у него нет загрузчика скиллов.
 
 ### Контекст модуля в больших репо
 

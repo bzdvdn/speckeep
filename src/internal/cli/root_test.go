@@ -614,7 +614,7 @@ func TestFeatureCommandShowsDetailedWorkflowView(t *testing.T) {
 		t.Fatalf("init command returned error: %v", err)
 	}
 
-	specContent := "# Demo\n\n## Goal\nx\n\n## Requirements\n- RQ-001 x\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
+	specContent := "# Demo\n\nContext: REPOSITORY_MAP.md\n\n## Goal\nx\n\n## Requirements\n- RQ-001 x\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
 	if err := os.WriteFile(filepath.Join(ensureSpecDir(t, root, "demo"), "spec.md"), []byte(specContent), 0o644); err != nil {
 		t.Fatalf("WriteFile(spec) returned error: %v", err)
 	}
@@ -638,7 +638,7 @@ func TestFeatureCommandShowsSemanticFindings(t *testing.T) {
 		t.Fatalf("init command returned error: %v", err)
 	}
 
-	specContent := "# Demo\n\n## Goal\nx\n\n## Requirements\n- RQ-001 x\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n\n### AC-002 Demo\n- Given a\n- When b\n- Then c\n"
+	specContent := "# Demo\n\nContext: REPOSITORY_MAP.md\n\n## Goal\nx\n\n## Requirements\n- RQ-001 x\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n\n### AC-002 Demo\n- Given a\n- When b\n- Then c\n"
 	if err := os.WriteFile(filepath.Join(ensureSpecDir(t, root, "demo"), "spec.md"), []byte(specContent), 0o644); err != nil {
 		t.Fatalf("WriteFile(spec) returned error: %v", err)
 	}
@@ -674,7 +674,7 @@ func TestFeatureCommandShowsStructuredCheckDetails(t *testing.T) {
 	}
 
 	specPath := filepath.Join(ensureSpecDir(t, root, "demo"), "spec.md")
-	specContent := "# Demo\n\n## Goal\nx\n\n## Requirements\n- RQ-001 The flow should feel fast.\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
+	specContent := "# Demo\n\nContext: REPOSITORY_MAP.md\n\n## Goal\nx\n\n## Requirements\n- RQ-001 The flow should feel fast.\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
 	if err := os.WriteFile(specPath, []byte(specContent), 0o644); err != nil {
 		t.Fatalf("WriteFile(spec) returned error: %v", err)
 	}
@@ -699,7 +699,7 @@ func TestFeatureCommandJSONIncludesStructuredCheckDetails(t *testing.T) {
 	}
 
 	specPath := filepath.Join(ensureSpecDir(t, root, "demo"), "spec.md")
-	specContent := "# Demo\n\n## Goal\nx\n\n## Requirements\n- RQ-001 The flow should feel fast.\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
+	specContent := "# Demo\n\nContext: REPOSITORY_MAP.md\n\n## Goal\nx\n\n## Requirements\n- RQ-001 The flow should feel fast.\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
 	if err := os.WriteFile(specPath, []byte(specContent), 0o644); err != nil {
 		t.Fatalf("WriteFile(spec) returned error: %v", err)
 	}
@@ -743,7 +743,7 @@ func TestCheckCommandShowsStructuredCheckSummary(t *testing.T) {
 	}
 
 	specPath := filepath.Join(ensureSpecDir(t, root, "demo"), "spec.md")
-	specContent := "# Demo\n\n## Goal\nx\n\n## Requirements\n- RQ-001 The flow should feel fast.\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
+	specContent := "# Demo\n\nContext: REPOSITORY_MAP.md\n\n## Goal\nx\n\n## Requirements\n- RQ-001 The flow should feel fast.\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
 	if err := os.WriteFile(specPath, []byte(specContent), 0o644); err != nil {
 		t.Fatalf("WriteFile(spec) returned error: %v", err)
 	}
@@ -771,7 +771,7 @@ func TestCheckCommandJSONIncludesStructuredFindings(t *testing.T) {
 	}
 
 	specPath := filepath.Join(ensureSpecDir(t, root, "demo"), "spec.md")
-	specContent := "# Demo\n\n## Goal\nx\n\n## Requirements\n- RQ-001 The flow should feel fast.\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
+	specContent := "# Demo\n\nContext: REPOSITORY_MAP.md\n\n## Goal\nx\n\n## Requirements\n- RQ-001 The flow should feel fast.\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
 	if err := os.WriteFile(specPath, []byte(specContent), 0o644); err != nil {
 		t.Fatalf("WriteFile(spec) returned error: %v", err)
 	}
@@ -861,7 +861,7 @@ func TestCheckCommandResolvesCustomSpecsDir(t *testing.T) {
 	}
 
 	specPath := filepath.Join(root, "docs", "specs", "demo", "spec.md")
-	specContent := "# Demo\n\n## Goal\nx\n\n## Requirements\n- RQ-001 x\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
+	specContent := "# Demo\n\nContext: REPOSITORY_MAP.md\n\n## Goal\nx\n\n## Requirements\n- RQ-001 x\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
 	if err := os.MkdirAll(filepath.Dir(specPath), 0o755); err != nil {
 		t.Fatalf("MkdirAll returned error: %v", err)
 	}
@@ -906,7 +906,7 @@ func TestDoctorCommandPrefixesWorkspaceAndFeatureFindings(t *testing.T) {
 		t.Fatalf("init command returned error: %v", err)
 	}
 
-	specContent := "# Demo\n\n## Goal\nx\n\n## Requirements\n- RQ-001 x\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
+	specContent := "# Demo\n\nContext: REPOSITORY_MAP.md\n\n## Goal\nx\n\n## Requirements\n- RQ-001 x\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
 	if err := os.WriteFile(filepath.Join(ensureSpecDir(t, root, "demo"), "spec.md"), []byte(specContent), 0o644); err != nil {
 		t.Fatalf("WriteFile(spec) returned error: %v", err)
 	}
@@ -1242,7 +1242,7 @@ func TestInternalInspectSpecCommandUsesWorkflowBackend(t *testing.T) {
 	}
 
 	specPath := filepath.Join(ensureSpecDir(t, root, "demo"), "spec.md")
-	specContent := "# Demo\n\n## Goal\nx\n\n## Requirements\n- RQ-001 x\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
+	specContent := "# Demo\n\nContext: REPOSITORY_MAP.md\n\n## Goal\nx\n\n## Requirements\n- RQ-001 x\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
 	if err := os.WriteFile(specPath, []byte(specContent), 0o644); err != nil {
 		t.Fatalf("WriteFile(spec) returned error: %v", err)
 	}
@@ -1345,7 +1345,7 @@ func TestCheckOptionalPlanHintOnlyBeforeTasks(t *testing.T) {
 	}
 
 	specPath := filepath.Join(ensureSpecDir(t, root, "demo"), "spec.md")
-	specContent := "# Demo\n\n## Goal\nx\n\n## Requirements\n- RQ-001 x\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
+	specContent := "# Demo\n\nContext: REPOSITORY_MAP.md\n\n## Goal\nx\n\n## Requirements\n- RQ-001 x\n\n## Acceptance Criteria\n### AC-001 Demo\n- Given x\n- When y\n- Then z\n"
 	if err := os.WriteFile(specPath, []byte(specContent), 0o644); err != nil {
 		t.Fatalf("WriteFile(spec) returned error: %v", err)
 	}

@@ -42,3 +42,20 @@ func isModuleContextRef(ref string) bool {
 		strings.HasSuffix(ref, "/.agent/context.md") ||
 		strings.HasSuffix(ref, "/CONTEXT.md")
 }
+
+// checkContextManifest warns when a spec has no Context: header. The header is
+// how a package records what it read (summary, map, module contracts); without
+// it the artifact cannot be audited later.
+func checkContextManifest(result *CheckResult, display, text string) {
+	for _, line := range strings.Split(text, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "#") {
+			continue
+		}
+		if strings.HasPrefix(strings.ToLower(trimmed), "context:") && strings.TrimSpace(trimmed[len("context:"):]) != "" {
+			return
+		}
+	}
+	result.AddStructuredWarn("context_manifest_missing", CategoryConsistency, display,
+		"spec has no Context: header — copy the Context: line from the spec template (summary, map, touched module-context files)")
+}

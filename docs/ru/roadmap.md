@@ -15,7 +15,7 @@ speckeep держит позицию через Proof Cards — между тя�
 Что уже есть в срезе 2.0:
 
 - дефолтная полоса: `/spk-do` → один `do.md` (Goal/AC/tasks/proof) и один проход; package — эскалация
-- package-полоса: `/spk-package` → spec + tasks + implement, где `propose`/`spec`/`plan`/`tasks`/`implement` — внутренние reference
+- package-полоса: `/spk-package` → `spec.md` + `tasks.md` + checkpoint + implement, один самодостаточный промпт; legacy phase prompts удаляются
 - audit: `/spk-audit` покрывает `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`; снятые phase-скиллы только вычищаются `refresh`/`doctor` и больше не генерируются
 - pre-flight: `grill` раскрывает design tree и рекомендует `do` или `package`
 - контекст: `repo-map`, `module-context`, `constitution`, `glossary` остаются first-class

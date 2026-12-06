@@ -354,7 +354,7 @@ The skills live under the target's skills directory — one independent, directl
     SKILL.md          # optional domain language
 ```
 
-Legacy phase prompts (`spec`, `plan`, `tasks`, `implement`, `verify`, ...) stay in `.speckeep/templates/prompts/` as internal references for `package` and `audit`, but they are no longer generated as top-level skills. `aider` additionally gets a `.aider/CONVENTIONS.md` pointer because it has no skill loader.
+Legacy phase prompts (`spec`, `plan`, `tasks`, `implement`, `verify`, ...) are removed by `speckeep refresh`; `package` and `audit` are self-contained and no longer depend on them. `aider` additionally gets a `.aider/CONVENTIONS.md` pointer because it has no skill loader.
 
 ### Module context for large repos
 

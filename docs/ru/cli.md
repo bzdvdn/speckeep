@@ -306,7 +306,7 @@ speckeep migrate --module-layout --dry-run
 
 Показывает готовность одной фичи и точное следующее действие.
 
-Вывод включает наличие артефактов, вердикт inspect и verify, прогресс задач, точную следующую slash-команду и компактную сводку structured checks, если phase-specific readiness checks уже дали категоризированные findings. Warning `context_reference_missing` появляется, когда шапка `Context:` ссылается на `module-context/context.md` (или legacy `.agent/context.md` / `CONTEXT.md`), которого больше нет. Warning `docs_sync_missing` появляется, когда `Touches:` затрагивает entrypoints (`cmd/`, `migrations/`, `deploy/`, `main.py`, `Dockerfile`, `package.json`, ...), но ни `README.md`, ни `REPOSITORY_MAP.md`, ни `docs/` не затронуты.
+Вывод включает наличие артефактов, вердикт inspect и verify, прогресс задач, точную следующую slash-команду и компактную сводку structured checks, если phase-specific readiness checks уже дали категоризированные findings. Package-спека без шапки `Context:` получает `context_manifest_missing`; шапка со ссылкой на `module-context/context.md` (или legacy `.agent/context.md` / `CONTEXT.md`), которого больше нет, — `context_reference_missing`. Warning `docs_sync_missing` появляется, когда `Touches:` затрагивает entrypoints (`cmd/`, `migrations/`, `deploy/`, `main.py`, `Dockerfile`, `package.json`, ...), но ни `README.md`, ни `REPOSITORY_MAP.md`, ни `docs/` не затронуты.
 
 Для package прогресс показывает фазы (`0/20 done (20 open) · 4 phases`), а при 10+ задачах появляется hint, что число задач не лимит и дробить нужно только по независимому deliverable.
 

@@ -933,3 +933,17 @@ func TestCheckContextReferencesAcceptsExistingAndPlaceholders(t *testing.T) {
 		t.Fatalf("existing contract and placeholder must not warn: %+v", result.Findings)
 	}
 }
+
+func TestCheckContextManifestWarnsWhenMissing(t *testing.T) {
+	var result CheckResult
+	checkContextManifest(&result, "spec.md", "# Spec\n\n## Goal\nText\n")
+	if !containsFinding(result.Findings, "context_manifest_missing") {
+		t.Fatalf("expected context_manifest_missing, got %+v", result.Findings)
+	}
+
+	result = CheckResult{}
+	checkContextManifest(&result, "spec.md", "# Spec\n\nContext: REPOSITORY_MAP.md\n")
+	if containsFinding(result.Findings, "context_manifest_missing") {
+		t.Fatalf("Context header must satisfy the check: %+v", result.Findings)
+	}
+}

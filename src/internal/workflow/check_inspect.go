@@ -57,6 +57,7 @@ func InspectSpec(ctx context.Context, cfg config.Config, root, specPath, tasksPa
 	}
 	sections := docsSections(cfg.Language.Docs)
 	text := string(content)
+	checkContextManifest(&result, specDisplay, text)
 	checkContextFileRefs(&result, root, specDisplay, text)
 	checkRequiredHeading(&result, text, sections.Goal)
 	checkOptionalHeading(&result, text, sections.Context)

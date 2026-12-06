@@ -15,7 +15,7 @@ speckeep positions itself through Proof Cards — between heavier spec-driven sy
 Shipped in the 2.0 slice:
 
 - default lane: `/spk-do` → one `do.md` (Goal/AC/tasks/proof) and one pass; package is an escalation
-- package lane: `/spk-package` → spec + tasks + implement, with `propose`/`spec`/`plan`/`tasks`/`implement` as internal references
+- package lane: `/spk-package` → `spec.md` + `tasks.md` + checkpoint + implement, one self-contained prompt; legacy phase prompts are removed
 - audit: `/spk-audit` covers `intent`, `evidence`, `diff`, `loop`, `scope`, `challenge`; retired phase skills are only cleaned up by `refresh`/`doctor`, never generated
 - pre-flight: `grill` resolves the design tree and recommends `do` or `package`
 - context: `repo-map`, `module-context`, `constitution`, `glossary` stay first-class

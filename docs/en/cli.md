@@ -306,7 +306,7 @@ Prints one spec file by slug.
 
 Shows feature readiness and the exact next action for one feature.
 
-Output includes artifact presence, inspect and verify verdict, task progress, the exact next slash command, and a compact structured-check summary when phase-specific readiness checks produce categorized findings. A `context_reference_missing` warning appears when the `Context:` header names a `module-context/context.md` (or legacy `.agent/context.md` / `CONTEXT.md`) that no longer exists. A `docs_sync_missing` warning appears when `Touches:` covers entrypoints (`cmd/`, `migrations/`, `deploy/`, `main.py`, `Dockerfile`, `package.json`, ...) but neither `README.md`, `REPOSITORY_MAP.md`, nor `docs/` is touched.
+Output includes artifact presence, inspect and verify verdict, task progress, the exact next slash command, and a compact structured-check summary when phase-specific readiness checks produce categorized findings. A package spec with no `Context:` header gets `context_manifest_missing`; a header that names a `module-context/context.md` (or legacy `.agent/context.md` / `CONTEXT.md`) that no longer exists gets `context_reference_missing`. A `docs_sync_missing` warning appears when `Touches:` covers entrypoints (`cmd/`, `migrations/`, `deploy/`, `main.py`, `Dockerfile`, `package.json`, ...) but neither `README.md`, `REPOSITORY_MAP.md`, nor `docs/` is touched.
 
 For a package the progress shows phases (`0/20 done (20 open) · 4 phases`), and at 10+ tasks a hint states that the task count is not a limit and splitting is only about independent deliverables.
 

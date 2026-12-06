@@ -24,7 +24,6 @@ func CheckPackageReady(ctx context.Context, cfg config.Config, root, slug string
 	checkFile(&result, joinDisplay(cfg.Paths.TemplatesDir, "spec.md"), absFromRoot(root, joinDisplay(cfg.Paths.TemplatesDir, "spec.md")))
 	checkFile(&result, joinDisplay(cfg.Paths.TemplatesDir, "tasks.md"), absFromRoot(root, joinDisplay(cfg.Paths.TemplatesDir, "tasks.md")))
 	checkFile(&result, joinDisplay(cfg.Paths.TemplatesDir, "prompts", "package.md"), absFromRoot(root, joinDisplay(cfg.Paths.TemplatesDir, "prompts", "package.md")))
-	checkFile(&result, joinDisplay(cfg.Paths.TemplatesDir, "prompts", "implement.md"), absFromRoot(root, joinDisplay(cfg.Paths.TemplatesDir, "prompts", "implement.md")))
 	checkOptionalFile(&result, "REPOSITORY_MAP.md", absFromRoot(root, "REPOSITORY_MAP.md"),
 		"no REPOSITORY_MAP.md — run /spk-repo-map before package work")
 
