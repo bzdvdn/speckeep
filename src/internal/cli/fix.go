@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 
 	"github.com/spf13/cobra"
@@ -42,7 +41,7 @@ reported with the command that fixes them; they are never invented here.`,
 				return err
 			}
 			if jsonOut {
-				payload, err := json.MarshalIndent(report, "", "  ")
+				payload, err := encodeJSON(report)
 				if err != nil {
 					return err
 				}

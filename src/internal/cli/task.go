@@ -26,7 +26,7 @@ func taskFile(ctx context.Context, root, slug string) (string, error) {
 	if path, ok := featurepaths.ResolveTaskCard(specsDir, slug); ok {
 		return path, nil
 	}
-	if path, ok := featurepaths.ResolveTasksOnly(specsDir, slug); ok {
+	if path, _ := featurepaths.ResolveTasksOnly(specsDir, slug); fileExists(path) {
 		return path, nil
 	}
 	return "", fmt.Errorf("no card or tasks.md found for %s under %s", slug, specsDir)
@@ -81,7 +81,7 @@ func newTaskListCmd() *cobra.Command {
 			}
 			all := doc.Tasks()
 			if jsonOut {
-				payload, err := json.MarshalIndent(all, "", "  ")
+				payload, err := encodeJSON(all)
 				if err != nil {
 					return err
 				}
@@ -448,7 +448,7 @@ func newTaskShowCmd() *cobra.Command {
 				return err
 			}
 			if jsonOut {
-				payload, err := json.MarshalIndent(task, "", "  ")
+				payload, err := encodeJSON(task)
 				if err != nil {
 					return err
 				}

@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"sort"
 
@@ -29,7 +28,7 @@ func newDoctorCmd() *cobra.Command {
 				return err
 			}
 			if jsonOutput {
-				payload, err := json.MarshalIndent(result, "", "  ")
+				payload, err := encodeJSON(result)
 				if err != nil {
 					return err
 				}

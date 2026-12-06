@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"os"
 	"path"
@@ -66,7 +65,7 @@ locations are marked as guesses, never as facts.`,
 				return err
 			}
 			if jsonOut {
-				payload, err := json.MarshalIndent(packet, "", "  ")
+				payload, err := encodeJSON(packet)
 				if err != nil {
 					return err
 				}

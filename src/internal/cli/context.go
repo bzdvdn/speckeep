@@ -3,7 +3,6 @@ package cli
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -72,7 +71,7 @@ Examples:
 					Phases:      contextInfo.Phases,
 					TotalTokens: totalContextTokens(contextInfo),
 				}
-				encoded, err := json.MarshalIndent(payload, "", "  ")
+				encoded, err := encodeJSON(payload)
 				if err != nil {
 					return err
 				}
@@ -189,7 +188,7 @@ func runProjectContext(cmd *cobra.Command, root string, jsonOutput bool) error {
 	}
 
 	if jsonOutput {
-		encoded, err := json.MarshalIndent(budget, "", "  ")
+		encoded, err := encodeJSON(budget)
 		if err != nil {
 			return err
 		}

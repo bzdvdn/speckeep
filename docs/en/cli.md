@@ -76,6 +76,11 @@ Notes:
 - Every other command exits `1` only on an actual error or invalid usage.
 - With `--json`, gate commands keep the same exit codes and print the payload first, so CI can parse output and still rely on the status.
 
+## Common Flags
+
+- `--json` — machine-readable payload, compact by default (cheaper for agents).
+- `--pretty` — indent that JSON for human reading; pipes to `jq` and CI are unaffected.
+
 ## Commands
 
 ### `speckeep init [path]`
@@ -105,6 +110,8 @@ Important flags:
 - `--agent-lang` sets the generated prompt and agent guidance language
 - `--comments-lang` records the preferred code comment language
 - `--agents` generates project-local agent command files
+
+When the target directory already contains modules (a folder with `go.mod`, `package.json`, `pyproject.toml`, `Cargo.toml`, `pom.xml`, `build.gradle` or `*.csproj`), `init` suggests `/spk-module-context <path>` for up to three of them.
 
 ### `speckeep refresh [path]`
 

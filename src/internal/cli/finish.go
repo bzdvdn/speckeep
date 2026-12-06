@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"strings"
@@ -80,7 +79,7 @@ Never pushes and never deletes a remote branch.`,
 			}
 
 			if jsonOutput {
-				payload, err := json.MarshalIndent(result, "", "  ")
+				payload, err := encodeJSON(result)
 				if err != nil {
 					return err
 				}

@@ -164,7 +164,14 @@ func VerifyCommands(root, contextPath string) []string {
 			continue
 		}
 		if strings.HasPrefix(trimmed, "- ") || strings.HasPrefix(trimmed, "* ") {
-			out = append(out, strings.Trim(strings.TrimSpace(trimmed[2:]), "`"))
+			value := strings.TrimSpace(trimmed[2:])
+			// A bullet may be `command` — an explanation; keep only the code.
+			if strings.HasPrefix(value, "`") && !strings.HasPrefix(value, "``") {
+				if end := strings.Index(value[1:], "`"); end >= 0 {
+					value = value[1 : end+1]
+				}
+			}
+			out = append(out, strings.Trim(value, "`"))
 		}
 	}
 	return out

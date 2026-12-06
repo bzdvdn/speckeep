@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"text/tabwriter"
 
@@ -34,7 +33,7 @@ func newFeaturesCmd() *cobra.Command {
 			}
 
 			if jsonOutput {
-				payload, err := json.MarshalIndent(results, "", "  ")
+				payload, err := encodeJSON(results)
 				if err != nil {
 					return err
 				}

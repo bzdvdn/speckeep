@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 
 	"github.com/spf13/cobra"
@@ -59,7 +58,7 @@ Touches:, Surface Map, and Acceptance Coverage.`,
 			}
 
 			if jsonOutput {
-				payload, err := json.MarshalIndent(result, "", "  ")
+				payload, err := encodeJSON(result)
 				if err != nil {
 					return err
 				}

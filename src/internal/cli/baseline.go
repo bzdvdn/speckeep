@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"path/filepath"
 
@@ -64,7 +63,7 @@ A commit SHA in Baseline: keeps the commit-based comparison.`,
 			display, _ := filepath.Rel(root, cardPath)
 			result := BaselineResult{Slug: args[0], Card: filepath.ToSlash(display), Baseline: "worktree:" + digest}
 			if jsonOutput {
-				payload, err := json.MarshalIndent(result, "", "  ")
+				payload, err := encodeJSON(result)
 				if err != nil {
 					return err
 				}

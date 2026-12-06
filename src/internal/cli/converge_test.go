@@ -81,7 +81,7 @@ func TestConvergeJSONOutputShape(t *testing.T) {
 	if err != nil {
 		t.Fatalf("converge --json should pass, got %v", err)
 	}
-	if !strings.Contains(stdout, `"converged": true`) {
+	if !strings.Contains(stdout, `"converged":true`) {
 		t.Fatalf("expected converged:true in JSON, got: %s", stdout)
 	}
 }

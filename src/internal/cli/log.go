@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -68,7 +67,7 @@ on parallel branches.`,
 				entries = entries[:limit]
 			}
 			if jsonOut {
-				encoded, err := json.MarshalIndent(entries, "", "  ")
+				encoded, err := encodeJSON(entries)
 				if err != nil {
 					return err
 				}

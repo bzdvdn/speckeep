@@ -215,7 +215,7 @@ EOF
 	else
 		bad "archive feature"
 	fi
-	if "$BIN" trace --file src/demo.go "$FLOW" --json 2>/dev/null | grep -q '"slug": "flow-demo"'; then
+	if "$BIN" trace --file src/demo.go "$FLOW" --json 2>/dev/null | grep -q '"slug":"flow-demo"'; then
 		ok "trace --file finds archived feature"
 	else
 		bad "trace --file lost archived attribution"

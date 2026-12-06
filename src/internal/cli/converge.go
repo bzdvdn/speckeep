@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 
 	"github.com/spf13/cobra"
@@ -66,7 +65,7 @@ assessed -> fixed" loop that closes features fast without producing a report.`,
 			}
 
 			if jsonOutput {
-				payload, err := json.MarshalIndent(out, "", "  ")
+				payload, err := encodeJSON(out)
 				if err != nil {
 					return err
 				}

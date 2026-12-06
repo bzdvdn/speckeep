@@ -154,7 +154,7 @@ func TestMigrateArchiveLayout(t *testing.T) {
 	if err != nil {
 		t.Fatalf("migrate dry-run returned error: %v", err)
 	}
-	if !strings.Contains(dry, "\"changed\": true") || !strings.Contains(dry, "demo/2026-01-02") {
+	if !strings.Contains(dry, "\"changed\":true") || !strings.Contains(dry, "demo/2026-01-02") {
 		t.Fatalf("unexpected dry-run payload: %s", dry)
 	}
 	if _, err := os.Stat(legacy); err != nil {
@@ -199,7 +199,7 @@ func TestMigrateModuleLayout(t *testing.T) {
 	if err != nil {
 		t.Fatalf("migrate dry-run returned error: %v", err)
 	}
-	if !strings.Contains(dry, "\"changed\": true") || !strings.Contains(dry, "server/export/module-context") {
+	if !strings.Contains(dry, "\"changed\":true") || !strings.Contains(dry, "server/export/module-context") {
 		t.Fatalf("unexpected dry-run payload: %s", dry)
 	}
 

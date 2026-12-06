@@ -40,7 +40,7 @@ func newSelfCheckCmd() *cobra.Command {
 			}
 			status := planUpgrade(Version, latest)
 			if jsonOutput {
-				payload, err := json.MarshalIndent(status, "", "  ")
+				payload, err := encodeJSON(status)
 				if err != nil {
 					return err
 				}

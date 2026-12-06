@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"os/exec"
 	"strings"
@@ -61,7 +60,7 @@ depend on shell syntax are reported instead of being guessed.`,
 				return err
 			}
 			if jsonOut {
-				payload, err := json.MarshalIndent(packet, "", "  ")
+				payload, err := encodeJSON(packet)
 				if err != nil {
 					return err
 				}

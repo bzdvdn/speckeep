@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"encoding/json"
 	"fmt"
 
 	"github.com/spf13/cobra"
@@ -73,7 +72,7 @@ Synchronizes:
 			}
 
 			if jsonOutput {
-				payload, err := json.MarshalIndent(result, "", "  ")
+				payload, err := encodeJSON(result)
 				if err != nil {
 					return err
 				}

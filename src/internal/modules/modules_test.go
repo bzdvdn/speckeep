@@ -130,3 +130,19 @@ func TestMigrateLegacyNeverMerges(t *testing.T) {
 		t.Fatalf("canonical contract was overwritten: %s", data)
 	}
 }
+
+func TestVerifyCommandsStripsTrailingExplanation(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "server", "export", "module-context", "context.md"),
+		"# Export\n\n## Verify\n- `go test ./server/export/...` — unit tests\n- `go vet ./...`\n")
+	commands := VerifyCommands(root, "server/export/module-context/context.md")
+	want := []string{"go test ./server/export/...", "go vet ./..."}
+	if len(commands) != len(want) {
+		t.Fatalf("unexpected commands: %#v", commands)
+	}
+	for i, command := range want {
+		if commands[i] != command {
+			t.Fatalf("command %d = %q, want %q", i, commands[i], command)
+		}
+	}
+}

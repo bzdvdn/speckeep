@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"path/filepath"
 
@@ -50,7 +49,7 @@ func newMigrateCmd() *cobra.Command {
 			}
 
 			if jsonOutput {
-				payload, err := json.MarshalIndent(result, "", "  ")
+				payload, err := encodeJSON(result)
 				if err != nil {
 					return err
 				}
@@ -105,7 +104,7 @@ func migrateArchiveLayout(cmd *cobra.Command, root string, dryRun, jsonOutput bo
 		Moves   []archivepath.Move `json:"moves,omitempty"`
 	}{DryRun: dryRun, Changed: len(moves) > 0, Moves: moves}
 	if jsonOutput {
-		encoded, err := json.MarshalIndent(payload, "", "  ")
+		encoded, err := encodeJSON(payload)
 		if err != nil {
 			return err
 		}
@@ -142,7 +141,7 @@ func migrateModuleLayout(cmd *cobra.Command, root string, dryRun, jsonOutput boo
 		Warnings []string       `json:"warnings,omitempty"`
 	}{DryRun: dryRun, Changed: len(moves) > 0, Moves: moves, Warnings: warnings}
 	if jsonOutput {
-		encoded, err := json.MarshalIndent(payload, "", "  ")
+		encoded, err := encodeJSON(payload)
 		if err != nil {
 			return err
 		}

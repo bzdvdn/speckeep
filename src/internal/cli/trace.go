@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -61,7 +60,7 @@ func newTraceCmd() *cobra.Command {
 			}
 
 			if jsonOutput {
-				payload, err := json.MarshalIndent(entries, "", "  ")
+				payload, err := encodeJSON(entries)
 				if err != nil {
 					return err
 				}
@@ -150,7 +149,7 @@ func runTraceFiles(cmd *cobra.Command, root, slug string, jsonOutput bool) error
 	}
 
 	if jsonOutput {
-		payload, err := json.MarshalIndent(changes, "", "  ")
+		payload, err := encodeJSON(changes)
 		if err != nil {
 			return err
 		}
@@ -324,7 +323,7 @@ func runTraceFile(cmd *cobra.Command, root, filePath string, jsonOutput bool) er
 	})
 
 	if jsonOutput {
-		payload, err := json.MarshalIndent(hits, "", "  ")
+		payload, err := encodeJSON(hits)
 		if err != nil {
 			return err
 		}
@@ -381,7 +380,7 @@ func newTraceInitCmd() *cobra.Command {
 			}
 
 			if jsonOutput {
-				payload, err := json.MarshalIndent(meta, "", "  ")
+				payload, err := encodeJSON(meta)
 				if err != nil {
 					return err
 				}
@@ -453,7 +452,7 @@ func newTraceRebuildCmd() *cobra.Command {
 				return err
 			}
 			if jsonOutput {
-				payload, err := json.MarshalIndent(results, "", "  ")
+				payload, err := encodeJSON(results)
 				if err != nil {
 					return err
 				}

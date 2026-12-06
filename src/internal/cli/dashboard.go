@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
 	"sort"
@@ -46,7 +45,7 @@ Includes phase, task progress, readiness, and branch mismatch hints.`,
 			summary := computeDashboardSummary(active, archived, displayed, includeArchived, archivedOnly)
 
 			if jsonOutput {
-				payload, err := json.MarshalIndent(summary, "", "  ")
+				payload, err := encodeJSON(summary)
 				if err != nil {
 					return err
 				}

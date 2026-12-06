@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"sort"
 	"strings"
@@ -66,7 +65,7 @@ This is a CLI command, not the retired resume skill.`,
 				return err
 			}
 			if jsonOut {
-				payload, err := json.MarshalIndent(packet, "", "  ")
+				payload, err := encodeJSON(packet)
 				if err != nil {
 					return err
 				}

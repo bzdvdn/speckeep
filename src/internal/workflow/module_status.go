@@ -25,7 +25,7 @@ func ModuleCloseHints(ctx context.Context, cfg config.Config, root, slug string)
 	}
 	cardPath, ok := featurepaths.ResolveTaskCard(specsDir, slug)
 	if !ok {
-		if tasksPath, tasksOK := featurepaths.ResolveTasksOnly(specsDir, slug); tasksOK {
+		if tasksPath, _ := featurepaths.ResolveTasksOnly(specsDir, slug); fileExists(tasksPath) {
 			cardPath, ok = tasksPath, true
 		}
 	}

@@ -320,3 +320,40 @@ func TestManualProofResolvesToAFileInTrace(t *testing.T) {
 		t.Fatalf("trace read the note as a path:\n%s", out)
 	}
 }
+
+func TestTaskFileResolvesPackageTasks(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	specDir := filepath.Join(root, "specs", "active", "pkg")
+	if err := os.MkdirAll(specDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	tasks := "# Tasks\n\n## Tasks\n- [ ] T1.1 Ship it — Touches: server/export/\n\n## Acceptance Coverage\n- AC-001 -> T1.1\n"
+	if err := os.WriteFile(filepath.Join(specDir, "tasks.md"), []byte(tasks), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	path, err := taskFile(context.Background(), root, "pkg")
+	if err != nil {
+		t.Fatalf("taskFile returned error: %v", err)
+	}
+	if filepath.Base(path) != "tasks.md" {
+		t.Fatalf("unexpected task file: %s", path)
+	}
+
+	out, _, err := executeRoot(t, "resume", "pkg", root, "--json")
+	if err != nil {
+		t.Fatalf("resume returned error: %v", err)
+	}
+	var packet struct {
+		Open int `json:"open"`
+		Next struct {
+			ID string `json:"id"`
+		} `json:"next"`
+	}
+	if err := json.Unmarshal([]byte(out), &packet); err != nil {
+		t.Fatalf("decode resume: %v\n%s", err, out)
+	}
+	if packet.Open != 1 || packet.Next.ID != "T1.1" {
+		t.Fatalf("package tasks not picked up by resume: %+v", packet)
+	}
+}

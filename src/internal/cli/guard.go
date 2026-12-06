@@ -136,7 +136,7 @@ reading spec prose — only structure and deterministic proof.`,
 			out.Passed = out.Blocked == 0
 
 			if jsonOutput {
-				payload, err := json.MarshalIndent(out, "", "  ")
+				payload, err := encodeJSON(out)
 				if err != nil {
 					return err
 				}

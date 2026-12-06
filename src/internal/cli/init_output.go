@@ -3,6 +3,9 @@ package cli
 import (
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
+	"sort"
 	"strings"
 
 	"speckeep/src/internal/project"
@@ -58,6 +61,14 @@ func printInitOutput(w io.Writer, result project.InitResult) {
 		styleCmd(w, "/spk-repo-map") + " (optional)    - navigation index",
 		styleCmd(w, "/spk-module-context") + " <path> - module `module-context/context.md`",
 	})
+
+	if suggestions := moduleSuggestions(result.RootAbs, result.SpecsDir, result.ArchiveDir); len(suggestions) > 0 {
+		lines := []string{"Optional: capture a contract and history for the modules you work in:"}
+		for _, module := range suggestions {
+			lines = append(lines, "  "+styleCmd(w, "/spk-module-context "+module))
+		}
+		printPanel(w, "Module Context", lines)
+	}
 
 	printPanel(w, "Useful CLI Commands", []string{
 		styleCmd(w, "speckeep doctor .") + "        - workspace health check",
@@ -143,4 +154,65 @@ func renderStepSuffix(status string, detail string) string {
 		return label
 	}
 	return label + ": " + detail
+}
+
+// moduleSuggestions names top-level folders that look like modules: a manifest
+// at their root, or a manifest at the project root itself. It never suggests a
+// module that already has a bundle.
+func moduleSuggestions(root, specsDir, archiveDir string) []string {
+	if root == "" {
+		return nil
+	}
+	manifests := []string{"go.mod", "package.json", "pyproject.toml", "Cargo.toml", "pom.xml", "build.gradle", "build.gradle.kts"}
+	hasManifest := func(dir string) bool {
+		for _, name := range manifests {
+			if info, err := os.Stat(filepath.Join(dir, name)); err == nil && !info.IsDir() {
+				return true
+			}
+		}
+		matches, _ := filepath.Glob(filepath.Join(dir, "*.csproj"))
+		return len(matches) > 0
+	}
+	hasBundle := func(dir string) bool {
+		for _, rel := range []string{
+			filepath.Join("module-context", "context.md"),
+			filepath.Join(".agent", "context.md"),
+		} {
+			if info, err := os.Stat(filepath.Join(dir, rel)); err == nil && !info.IsDir() {
+				return true
+			}
+		}
+		return false
+	}
+
+	var out []string
+	if hasManifest(root) && !hasBundle(root) {
+		out = append(out, ".")
+	}
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		return out
+	}
+	skip := map[string]bool{
+		".git": true, ".speckeep": true, "node_modules": true, "vendor": true,
+		"dist": true, "build": true, "coverage": true, "bin": true,
+	}
+	for _, entry := range entries {
+		if !entry.IsDir() || skip[entry.Name()] || strings.HasPrefix(entry.Name(), ".") {
+			continue
+		}
+		dir := filepath.Join(root, entry.Name())
+		if filepath.ToSlash(dir) == filepath.ToSlash(specsDir) || filepath.ToSlash(dir) == filepath.ToSlash(archiveDir) {
+			continue
+		}
+		if hasBundle(dir) || !hasManifest(dir) {
+			continue
+		}
+		out = append(out, entry.Name())
+	}
+	sort.Strings(out)
+	if len(out) > 3 {
+		out = out[:3]
+	}
+	return out
 }

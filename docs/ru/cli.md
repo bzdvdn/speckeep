@@ -76,6 +76,11 @@ SpecKeep использует два кода выхода:
 - Все остальные команды выходят с `1` только при реальной ошибке или неверном использовании.
 - С `--json` гейт-команды сохраняют те же коды и сначала печатают payload, поэтому CI может разбирать вывод и опираться на статус.
 
+## Общие флаги
+
+- `--json` — машиночитаемый payload, по умолчанию компактный (дешевле для агентов).
+- `--pretty` — отступы для человеческого чтения; пайпы в `jq` и CI не затрагиваются.
+
 ## Команды
 
 ### `speckeep init [path]`
@@ -105,6 +110,8 @@ speckeep init my-project --docs-lang ru --agent-lang en --comments-lang en --she
 - `--agent-lang` задает язык генерируемых промтов и guidance для агентов
 - `--comments-lang` фиксирует предпочитаемый язык комментариев в коде
 - `--agents` генерирует project-local agent files
+
+Если в целевом каталоге уже есть модули (папка с `go.mod`, `package.json`, `pyproject.toml`, `Cargo.toml`, `pom.xml`, `build.gradle` или `*.csproj`), `init` предлагает `/spk-module-context <path>` для максимум трёх из них.
 
 ### `speckeep refresh [path]`
 

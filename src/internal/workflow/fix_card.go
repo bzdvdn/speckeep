@@ -52,7 +52,7 @@ func FixFeature(ctx context.Context, root, slug string, apply bool) (FixReport, 
 	}
 	cardPath, ok := featurepaths.ResolveTaskCard(specsDir, slug)
 	if !ok {
-		if tasksPath, tasksOK := featurepaths.ResolveTasksOnly(specsDir, slug); tasksOK {
+		if tasksPath, _ := featurepaths.ResolveTasksOnly(specsDir, slug); fileExists(tasksPath) {
 			cardPath, ok = tasksPath, true
 		}
 	}

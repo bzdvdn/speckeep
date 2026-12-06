@@ -75,6 +75,8 @@ Documentation:
 
 	cmd.SetHelpCommand(newHelpCmd())
 
+	cmd.PersistentFlags().BoolVar(&jsonPretty, "pretty", false, "indent JSON output (compact by default)")
+
 	cmd.AddCommand(newInitCmd())
 	cmd.AddCommand(newRefreshCmd())
 	cmd.AddCommand(newAddAgentCmd())

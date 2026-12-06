@@ -1502,3 +1502,31 @@ func TestStatusNextEmitsOneJSONLine(t *testing.T) {
 		t.Fatalf("blockers must be an empty array, not null: %+v", payload)
 	}
 }
+
+func TestInitSuggestsModuleContextForLikelyModules(t *testing.T) {
+	root := t.TempDir()
+	for _, dir := range []string{"server", "ui", "empty"} {
+		if err := os.MkdirAll(filepath.Join(root, dir), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(root, "server", "go.mod"), []byte("module server\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "ui", "package.json"), []byte("{}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	out, stderr, err := executeRoot(t, "init", root, "--git=false", "--lang", "en", "--shell", "sh")
+	if err != nil {
+		t.Fatalf("init returned error: %v\nstderr: %s", err, stderr)
+	}
+	for _, want := range []string{"/spk-module-context server", "/spk-module-context ui"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("init must suggest %q:\n%s", want, out)
+		}
+	}
+	if strings.Contains(out, "/spk-module-context empty") {
+		t.Fatalf("a folder without a manifest must not be suggested:\n%s", out)
+	}
+}

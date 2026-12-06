@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -692,7 +691,7 @@ func copyFile(src, dst string) error {
 
 func outputArchiveResult(cmd *cobra.Command, result ArchiveResult, jsonOutput bool) error {
 	if jsonOutput {
-		payload, err := json.MarshalIndent(result, "", "  ")
+		payload, err := encodeJSON(result)
 		if err != nil {
 			return err
 		}

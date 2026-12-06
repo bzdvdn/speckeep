@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -75,7 +74,7 @@ by archive status, and --since to filter by date.`,
 			}
 
 			if jsonOutput {
-				payload, err := json.MarshalIndent(entries, "", "  ")
+				payload, err := encodeJSON(entries)
 				if err != nil {
 					return err
 				}
