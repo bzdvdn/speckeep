@@ -23,11 +23,29 @@ func newMigrateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "migrate [path]",
 		Short: "Migrate safe legacy SpecKeep artifacts to canonical paths",
-		Args:  cobra.MaximumNArgs(1),
+		Args:  cobra.MaximumNArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := "."
-			if len(args) == 1 {
-				root = args[0]
+			switch {
+			case len(args) == 1:
+				switch args[0] {
+				case "archive-layout":
+					archiveLayout = true
+				case "module-layout":
+					moduleLayout = true
+				default:
+					root = args[0]
+				}
+			case len(args) == 2:
+				switch args[0] {
+				case "archive-layout":
+					archiveLayout = true
+				case "module-layout":
+					moduleLayout = true
+				default:
+					return fmt.Errorf("unknown migrate mode %q: use archive-layout or module-layout", args[0])
+				}
+				root = args[1]
 			}
 
 			if archiveLayout {

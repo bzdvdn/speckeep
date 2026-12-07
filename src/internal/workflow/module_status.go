@@ -7,6 +7,7 @@ import (
 
 	"speckeep/src/internal/config"
 	"speckeep/src/internal/featurepaths"
+	"speckeep/src/internal/modules"
 )
 
 // LegacyModule is a module that still uses a pre-module-context layout.
@@ -54,4 +55,27 @@ func ModuleCloseHints(ctx context.Context, cfg config.Config, root, slug string)
 		}
 	}
 	return noContext, legacy, missingFragment
+}
+
+// ModulesMissingHistory lists touched modules without a fragment for the card.
+// It is empty for features that have not finished their tasks yet, so check
+// only nudges at the close.
+func ModulesMissingHistory(ctx context.Context, cfg config.Config, root, slug string) []string {
+	scope, err := FeatureCodeScopeFor(ctx, cfg, root, slug)
+	if err != nil {
+		return nil
+	}
+	seen := map[string]bool{}
+	var missing []string
+	for _, ref := range scope.Refs {
+		module, resolveErr := modules.Resolve(root, ref)
+		if resolveErr != nil || module.IsRoot() || seen[module.Path] {
+			continue
+		}
+		seen[module.Path] = true
+		if !moduleHasFragment(root, module, slug) {
+			missing = append(missing, module.Path)
+		}
+	}
+	return missing
 }

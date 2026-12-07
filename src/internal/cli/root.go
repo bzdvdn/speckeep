@@ -50,6 +50,7 @@ CLI commands:
   speckeep fix <slug> . [--apply]        — diagnose drift and repair the safe parts
   speckeep trace --file <path> .         — which feature changed a file
   speckeep log .                         — history: module fragments + archive closes
+  speckeep changes new <slug> .          — scaffold fragments for touched owners
   speckeep feature <slug> .              — detailed view for one feature
   speckeep features .                    — workflow table for all features
   speckeep risk <slug> . [--json]        — card or package recommendation
@@ -106,6 +107,7 @@ Documentation:
 	cmd.AddCommand(newResumeCmd())
 	cmd.AddCommand(newWhereCmd())
 	cmd.AddCommand(newChecksCmd())
+	cmd.AddCommand(newChangesCmd())
 	cmd.AddCommand(newFixCmd())
 	cmd.AddCommand(newArchiveCmd())
 	cmd.AddCommand(newFinishCmd())

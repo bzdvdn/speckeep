@@ -207,7 +207,7 @@ speckeep archive legacy-feature . --status deferred --reason "pre-1.4 work witho
 
 Используй `--json`, если нужен machine-readable output для automation и CI.
 
-`doctor` также предупреждает, если `REPOSITORY_MAP.md` вырос больше ~80 непустых строк при наличии модульных бандлов — это файловый инвентарь, его место в `module-context/context.md`. Он также сообщает о несоответствиях бандла: модуль с `module-context/changelog/`, но без `module-context/context.md` (включая legacy `CONTEXT.md` рядом с новой историей), и папка `changelogs/`, которую `speckeep log` не читает.
+`doctor` также предупреждает, если `REPOSITORY_MAP.md` вырос больше ~80 непустых строк при наличии модульных бандлов — это файловый инвентарь, его место в `module-context/context.md`. Он также предупреждает, если в архивном `summary.md` нет `goal:` (закрытие становится нечитаемым), и сообщает о несоответствиях бандла: модуль с `module-context/changelog/`, но без `module-context/context.md` (включая legacy `CONTEXT.md` рядом с новой историей), и папка `changelogs/`, которую `speckeep log` не читает.
 
 ### `speckeep dashboard [path]`
 
@@ -296,9 +296,9 @@ speckeep status export-report --next --json
 Сейчас основная область миграции — каноникализация legacy inspect reports по всему проекту. `--module-layout` переносит legacy-бандлы `.agent/` в `module-context/` и никогда не сливает с существующим `module-context/` (конфликт печатается). `--archive-layout` переключает на отдельную миграцию: каждый legacy-снимок `<slug>/<date>` переезжает в `<date>/<slug>`, существующий канонический снимок не перезаписывается (при коллизии появляется каталог с `-HHMMSS`), пустые slug-каталоги удаляются. `--dry-run` печатает перемещения без изменений.
 
 ```bash
-speckeep migrate --archive-layout --dry-run
-speckeep migrate --archive-layout
-speckeep migrate --module-layout --dry-run
+speckeep migrate archive-layout --dry-run
+speckeep migrate archive-layout
+speckeep migrate module-layout --dry-run
 ```
 
 ### `speckeep list-specs [path]`
@@ -531,6 +531,17 @@ speckeep baseline export-report .
 speckeep baseline export-report . --json
 ```
 
+### `speckeep changes new <slug> [path]`
+
+Читает карточку или `tasks.md`, резолвит каждый путь `Touches:` до его модуля и пишет по фрагменту-заготовке на владельца, у которого ещё нет записи `Card: <slug>`. Корневые пути используют `.speckeep/changelog/`; legacy-бандлы `.agent/` держат историю там же. Заготовка — заголовок, TODO-пункт и ссылка `Card:`; пункты заполняются по существу. Существующие фрагменты не трогаются.
+
+```bash
+speckeep changes new export-report . --dry-run
+speckeep changes new export-report .
+```
+
+Когда фича доходит до закрытия, `check` предупреждает `module_history_missing` для затронутых модулей без фрагмента.
+
 ### `speckeep log [path]`
 
 Read-only хронология: фрагменты `module-context/changelog/*.md` по модулям плюс архивные summary, новые сверху. Ничего не пишет, поэтому параллельные ветки не конфликтуют в общем changelog.
@@ -584,7 +595,9 @@ speckeep where server/report_export --brief   # одна строка: моду�
 
 ### `speckeep checks <slug> [path]`
 
-Объединяет command-proofs карточки, команды `## Verify` затронутых модулей и `workflow.checks` из `.speckeep/speckeep.yaml`. Без `--run` только печатает, с `--run` выполняет каждую напрямую (`exec`, без shell) — одинаково на Linux, macOS и Windows. `--quiet` оставляет строки `ok`/`fail` и убирает хвост вывода, чтобы красный suite не заливал контекст агента. Команды с shell-синтаксисом не выполняются, а помечаются. При провале код выхода ненулевой.
+Объединяет command-proofs карточки, команды `## Verify` затронутых модулей и `workflow.checks` из `.speckeep/speckeep.yaml`. Без `--run` только печатает, с `--run` выполняет каждую напрямую (`exec`, без shell) — одинаково на Linux, macOS и Windows. `--quiet` оставляет строки `ok`/`fail` и убирает хвост вывода, чтобы красный suite не заливал контекст агента.
+
+`--log <dir>` пишет воспроизводимую запись на проверку: `command.txt`, `stdout.log`, `stderr.log`, `exit.txt` и `meta.json` (cwd, время старта, длительность, timeout, имена env — без значений). `--timeout` ограничивает проверку, `--env KEY=VALUE` добавляет переменные. Ссылайся на лог через `Proof: manual <path>`: command-proof — только для проверок, которые можно повторить локально. Команды с shell-синтаксисом не выполняются, а помечаются. При провале код выхода ненулевой.
 
 ```bash
 speckeep checks export-report .
@@ -640,7 +653,7 @@ speckeep archive export-report . --restore
 
 Локальное закрытие: архивирует завершённую фичу, коммитит архивный снимок на feature-ветке, мерджит ветку в базовую через `--no-ff` и удаляет локальную feature-ветку.
 
-Предусловия: archive-ready (`Proof:` у каждой `[x]` задачи, verify-policy соблюдена), checked out feature/hotfix-ветка, чистое worktree и существующая **локальная** target-ветка (по умолчанию `main`, затем `master`; переопределяется `--into`, например `--into dev`).
+Предусловия: archive-ready (`Proof:` у каждой `[x]` задачи, verify-policy соблюдена), checked out feature/hotfix-ветка, чистое worktree (или `--commit`) и существующая **локальная** target-ветка (по умолчанию `main`, затем `master`; переопределяется `--into`, например `--into dev`).
 
 Флаги:
 
@@ -648,6 +661,8 @@ speckeep archive export-report . --restore
 - `--branch <name>` — feature/hotfix-ветка (по умолчанию `feature/<slug>` или `hotfix/<slug>`)
 - `--keep-branch` — не удалять локальную feature-ветку после merge
 - `--stack` — мерджить в ближайшую ветку-предок (стопка фич), а не в `main`/`master`; подсказывает следующую команду `finish` для родителя
+- `--commit` — закоммитить scope фичи до архивации: раскрытые `Touches:`, артефакты фичи и бандлы `module-context/`. Всё остальное отклоняется, поэтому агент может закрыть без ручного коммита
+- `--allow-unmapped` — с `--commit` включить в коммит изменения вне scope (tooling-файлы помечаются)
 - `--dry-run` — проверить и показать план без изменений
 - `--json` — машинно-читаемый вывод
 
@@ -658,7 +673,8 @@ speckeep finish export-report .
 speckeep finish export-report . --into main
 speckeep finish export-report . --into dev
 speckeep finish export-report . --stack
-speckeep finish export-report . --dry-run
+speckeep finish export-report . --commit --dry-run
+speckeep finish export-report . --commit
 ```
 
 ### `speckeep list-archive [path]`

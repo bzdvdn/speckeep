@@ -207,7 +207,7 @@ Checks workspace health.
 
 Use `--json` for machine-readable output in automation and CI.
 
-`doctor` also reports bundle inconsistencies: a module with `module-context/changelog/` but no `module-context/context.md` (including a legacy `CONTEXT.md` kept next to new history), and a `changelogs/` directory, which `speckeep log` does not read.
+`doctor` warns when an archived `summary.md` has no `goal:` (the close becomes unreadable), and reports bundle inconsistencies: a module with `module-context/changelog/` but no `module-context/context.md` (including a legacy `CONTEXT.md` kept next to new history), and a `changelogs/` directory, which `speckeep log` does not read.
 
 ### `speckeep dashboard [path]`
 
@@ -296,9 +296,9 @@ Runs safe project-wide SpecKeep migrations.
 Current migration scope focuses on canonicalizing legacy inspect report paths across the project. `--module-layout` moves legacy `.agent/` module bundles to `module-context/` and never merges into an existing `module-context/` (it reports the conflict). `--archive-layout` switches to a single-purpose migration: every legacy `<slug>/<date>` snapshot moves to `<date>/<slug>`, an existing canonical snapshot is never overwritten (a collision gets a `-HHMMSS` directory), and empty slug directories are removed. `--dry-run` prints the moves without touching files.
 
 ```bash
-speckeep migrate --archive-layout --dry-run
-speckeep migrate --archive-layout
-speckeep migrate --module-layout --dry-run
+speckeep migrate archive-layout --dry-run
+speckeep migrate archive-layout
+speckeep migrate module-layout --dry-run
 ```
 
 ### `speckeep list-specs [path]`
@@ -519,6 +519,17 @@ speckeep baseline export-report .
 speckeep baseline export-report . --json
 ```
 
+### `speckeep changes new <slug> [path]`
+
+Reads the card or `tasks.md`, resolves each `Touches:` path to its owning module, and writes one scaffold fragment per owner that has no `Card: <slug>` entry yet. Root-owned paths use `.speckeep/changelog/`; legacy `.agent/` bundles keep their history there. The scaffold is a heading, a TODO bullet and the `Card:` link — fill the bullets with substance. Existing fragments are never touched.
+
+```bash
+speckeep changes new export-report . --dry-run
+speckeep changes new export-report .
+```
+
+When a feature reaches its close, `check` warns `module_history_missing` for touched modules that still lack a fragment.
+
 ### `speckeep log [path]`
 
 Read-only chronological history: per-module `module-context/changelog/*.md` fragments plus archived feature summaries, newest first. Nothing is written, so parallel branches never conflict on a shared changelog.
@@ -572,7 +583,9 @@ speckeep where server/report_export --brief   # one line: module, owners, check 
 
 ### `speckeep checks <slug> [path]`
 
-Merges the command proofs on the card, each touched module's `## Verify` commands, and `workflow.checks` from `.speckeep/speckeep.yaml`. Without `--run` it only prints them; with `--run` it executes each directly (`exec`, no shell) so the same list works on Linux, macOS and Windows. `--quiet` keeps the `ok`/`fail` lines and drops the output tail, so a red test suite does not flood an agent's context. Commands that need shell syntax are reported, not guessed. Exit code is non-zero when a check fails.
+Merges the command proofs on the card, each touched module's `## Verify` commands, and `workflow.checks` from `.speckeep/speckeep.yaml`. Without `--run` it only prints them; with `--run` it executes each directly (`exec`, no shell) so the same list works on Linux, macOS and Windows. `--quiet` keeps the `ok`/`fail` lines and drops the output tail, so a red test suite does not flood an agent's context.
+
+`--log <dir>` writes a reproducible record per check: `command.txt`, `stdout.log`, `stderr.log`, `exit.txt` and `meta.json` (cwd, start time, duration, timeout, env keys — never env values). `--timeout` bounds each check, `--env KEY=VALUE` adds variables. Reference the saved log with `Proof: manual <path>`: a command proof is only for checks that can be re-run locally. Commands that need shell syntax are reported, not guessed. Exit code is non-zero when a check fails.
 
 ```bash
 speckeep checks export-report .
@@ -628,7 +641,7 @@ speckeep archive export-report . --restore
 
 Local-merge close: archives the completed feature, commits the archive snapshot on the feature branch, merges the branch into the base branch with `--no-ff`, and deletes the local feature branch.
 
-Preconditions: archive-ready (`Proof:` on every `[x]` task, verify policy met), the feature/hotfix branch checked out, a clean worktree, and an existing **local** target branch (default: `main`, then `master`; override with `--into`, e.g. `--into dev`).
+Preconditions: archive-ready (`Proof:` on every `[x]` task, verify policy met), the feature/hotfix branch checked out, a clean worktree (or `--commit`), and an existing **local** target branch (default: `main`, then `master`; override with `--into`, e.g. `--into dev`).
 
 Flags:
 
@@ -636,6 +649,8 @@ Flags:
 - `--branch <name>` — feature/hotfix branch (default: `feature/<slug>` or `hotfix/<slug>`)
 - `--keep-branch` — keep the local feature branch after merging
 - `--stack` — merge into the nearest ancestor branch (stacked features) instead of `main`/`master`; suggests the parent's next `finish` command
+- `--commit` — commit the feature scope before archiving: expanded `Touches:`, the feature artifacts, and `module-context/` bundles. Every other change is refused, so an agent can close without a manual commit
+- `--allow-unmapped` — with `--commit`, also commit changes outside the scope (tooling files are labelled)
 - `--dry-run` — validate and print the plan without changing anything
 - `--json` — machine-readable output
 
@@ -646,7 +661,8 @@ speckeep finish export-report .
 speckeep finish export-report . --into main
 speckeep finish export-report . --into dev
 speckeep finish export-report . --stack
-speckeep finish export-report . --dry-run
+speckeep finish export-report . --commit --dry-run
+speckeep finish export-report . --commit
 ```
 
 ### `speckeep list-archive [path]`

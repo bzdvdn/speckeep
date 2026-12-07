@@ -40,12 +40,14 @@
 - `speckeep task close <slug> <id> --proof "…"` — пишет `[x]` + `Proof:` и проверяет путь или `exit=0`; `task add` и `task reopen` дополняют набор.
 - `speckeep checks <slug> --run` — command-proofs + `## Verify` модулей + `workflow.checks`, запуск без shell.
 - `speckeep fix <slug> --apply` — расширяет `Scope In:` под уже объявленные `Touches:` и обновляет устаревший worktree-baseline; остальное печатается с командой починки.
+- `Proof: command exit=0` — только для воспроизводимых локальных проверок. Команда, которой нужен cluster, daemon или env, — свидетельство запуска, а не proof: сохрани её через `speckeep checks --run --log .specs/active/<slug>/proof` и сошлись на лог как `Proof: manual <path>`.
+- `speckeep changes new <slug> .` — создать заготовку фрагмента на владельца, у которого её ещё нет.
 - `speckeep log .` — фрагменты изменений модулей и закрытия архива, новые сверху; общего файла changelog нет.
 
 ## Закрытие (только CLI)
 
 - `speckeep archive <slug> .` — по умолчанию: только архив артефактов (PR/ручной merge, deferred/abandoned). Для `completed` нужны закрытые задачи, `Proof:` у каждой `[x]` и `verify: pass` при `workflow.verify: required`; non-completed статусы могут архивировать незавершённую работу. Старые `completed`-фичи без `Proof:` должны добавить evidence или архивироваться с non-completed статусом и причиной.
-- `speckeep archive <slug> .` никогда не коммитит — только переносит артефакты, коммитит человек. `speckeep finish <slug> .` — локальное закрытие: archive + commit снимка + merge `--no-ff` в базовую ветку + удаление локальной feature-ветки. Только когда пользователь явно просит merge/close. Если пользователь называет target-ветку, передай `--into <branch>` (например, `--into dev`); она должна существовать локально. Никогда не push и не удаляет remote-ветки.
+- `speckeep archive <slug> .` никогда не коммитит — только переносит артефакты, коммитит человек. `speckeep finish <slug> .` — локальное закрытие: archive + commit снимка + merge `--no-ff` в базовую ветку + удаление локальной feature-ветки. Только когда пользователь явно просит merge/close. Если дерево грязное, `finish --commit` коммитит только scope фичи и отклоняет unmapped-файлы (`--allow-unmapped` включает их). Если пользователь называет target-ветку, передай `--into <branch>` (например, `--into dev`); она должна существовать локально. Никогда не push и не удаляет remote-ветки.
 
 Для стопки фич (`catalog → knowledge → agent`) закрывайте верхнюю: `speckeep finish <slug> . --stack` мерджит в ближайшую ветку-предок и подсказывает следующий `finish`.
 

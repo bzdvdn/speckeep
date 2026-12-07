@@ -260,7 +260,17 @@ func buildCheckResult(ctx context.Context, cfg config.Config, root string, state
 	if len(phaseResult.Findings) > 0 {
 		result.CheckFindings = phaseResult.Findings
 	}
-	if summary := summarizeCheckFindings(phaseResult.Findings); summary != nil {
+	if !state.Archived && state.TasksTotal > 0 && state.TasksOpen == 0 {
+		if missing := workflow.ModulesMissingHistory(ctx, cfg, root, state.Slug); len(missing) > 0 {
+			result.CheckFindings = append(result.CheckFindings, workflow.CheckFinding{
+				Code:     "module_history_missing",
+				Severity: workflow.SeverityWarning,
+				Category: workflow.CategoryConsistency,
+				Message:  "no module-context/changelog fragment for: " + strings.Join(missing, ", ") + " — run speckeep changes new " + state.Slug,
+			})
+		}
+	}
+	if summary := summarizeCheckFindings(result.CheckFindings); summary != nil {
 		result.CheckSummary = summary
 	}
 

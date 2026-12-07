@@ -255,6 +255,7 @@ func Check(ctx context.Context, root string) (Result, error) {
 	}
 	findings = append(findings, moduleBundleFindings(root)...)
 	findings = append(findings, mapFindings(root)...)
+	findings = append(findings, archiveFindings(cfg, root)...)
 	findings = append(findings, legacyNestedPlanFindings(specsDir)...)
 
 	enabledTargets := map[string]struct{}{}

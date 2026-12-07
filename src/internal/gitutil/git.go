@@ -547,3 +547,49 @@ func run(ctx context.Context, dir string, name string, args ...string) (string, 
 
 	return stdout.String(), stderr.String(), nil
 }
+
+// DirtyPath is one changed path in the worktree.
+type DirtyPath struct {
+	Path   string
+	Status string
+}
+
+// DirtyPaths lists tracked and untracked changes, including renames, using
+// NUL-separated porcelain output so paths with spaces stay intact.
+func DirtyPaths(ctx context.Context, root string) ([]DirtyPath, error) {
+	out, _, err := run(ctx, root, "git", "status", "--porcelain", "-z", "--untracked-files=all")
+	if err != nil {
+		return nil, err
+	}
+	fields := strings.Split(out, "\x00")
+	var paths []DirtyPath
+	for i := 0; i < len(fields); i++ {
+		entry := fields[i]
+		if len(entry) < 4 {
+			continue
+		}
+		status := entry[:2]
+		path := entry[3:]
+		paths = append(paths, DirtyPath{Path: path, Status: status})
+		if status[0] == 'R' || status[0] == 'C' {
+			// The next field is the original path of a rename/copy.
+			i++
+		}
+	}
+	return paths, nil
+}
+
+// CommitPaths stages and commits only the named paths. It never runs `git add
+// -A`, so a scoped close cannot sweep unrelated work into the commit.
+func CommitPaths(ctx context.Context, root, message string, paths []string) error {
+	if len(paths) == 0 {
+		return fmt.Errorf("no paths to commit")
+	}
+	args := append([]string{"add", "--"}, paths...)
+	if _, _, err := run(ctx, root, "git", args...); err != nil {
+		return err
+	}
+	commitArgs := append([]string{"commit", "-m", message, "--"}, paths...)
+	_, _, err := run(ctx, root, "git", commitArgs...)
+	return err
+}

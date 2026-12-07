@@ -38,12 +38,14 @@ Run `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>` before a gated 
 - `speckeep task close <slug> <id> --proof "…"` — writes `[x]` + `Proof:` and validates the path or `exit=0`; `task add` and `task reopen` complete the set.
 - `speckeep checks <slug> --run` — command proofs + module `## Verify` + `workflow.checks`, executed without a shell.
 - `speckeep fix <slug> --apply` — widens `Scope In:` for already-declared `Touches:` and refreshes a stale worktree baseline; everything else is printed with the command that fixes it.
+- `Proof: command exit=0` is only for reproducible local checks. A command that needs a cluster, daemon or env is evidence of a run, not a proof: save it with `speckeep checks --run --log .specs/active/<slug>/proof` and reference the log as `Proof: manual <path>`.
+- `speckeep changes new <slug> .` — create a stub fragment per touched owner that has none for this card.
 - `speckeep log .` — module change fragments and archive closes, newest first; there is no shared changelog file.
 
 ## Close (CLI-only)
 
 - `speckeep archive <slug> .` — default: archive artifacts only (PR/manual merge, deferred/abandoned). Completed archives require closed tasks, `Proof:` on every `[x]` task, and `verify: pass` when `workflow.verify: required`; non-completed statuses may park incomplete work. Legacy completed features without `Proof:` must add evidence or be archived with a non-completed status and a reason.
-- `speckeep archive <slug> .` never commits — it only moves artifacts, so the human reviews and commits. `speckeep finish <slug> .` — local close: archive + commit the snapshot + merge `--no-ff` into the base branch + delete the local feature branch. Use only when the user explicitly asks to merge/close. If the user names a target branch, pass `--into <branch>` (e.g. `--into dev`); it must exist locally. Never pushes or deletes remote branches.
+- `speckeep archive <slug> .` never commits — it only moves artifacts, so the human reviews and commits. `speckeep finish <slug> .` — local close: archive + commit the snapshot + merge `--no-ff` into the base branch + delete the local feature branch. Use only when the user explicitly asks to merge/close. If the worktree is dirty, `finish --commit` commits only the feature scope and refuses unmapped files (`--allow-unmapped` includes them). If the user names a target branch, pass `--into <branch>` (e.g. `--into dev`); it must exist locally. Never pushes or deletes remote branches.
 
 For a stack (`catalog → knowledge → agent`) close the top feature: `speckeep finish <slug> . --stack` merges into the nearest ancestor branch and suggests the next `finish`.
 

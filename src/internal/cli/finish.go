@@ -27,6 +27,9 @@ type FinishResult struct {
 	Stack            bool     `json:"stack,omitempty"`
 	StackParent      string   `json:"stack_parent,omitempty"`
 	PlannedActions   []string `json:"planned_actions,omitempty"`
+	Committed        bool     `json:"committed,omitempty"`
+	CommitPaths      []string `json:"commit_paths,omitempty"`
+	Unmapped         []string `json:"unmapped,omitempty"`
 	NextCommand      string   `json:"next_command,omitempty"`
 }
 
@@ -37,6 +40,8 @@ func newFinishCmd() *cobra.Command {
 		keepBranch    bool
 		dryRun        bool
 		stack         bool
+		commitDirty   bool
+		allowUnmapped bool
 		jsonOutput    bool
 	)
 
@@ -73,7 +78,7 @@ Never pushes and never deletes a remote branch.`,
 				root = args[1]
 			}
 
-			result, err := finishFeature(context.Background(), root, args[0], intoBranch, featureBranch, keepBranch, dryRun, stack)
+			result, err := finishFeature(context.Background(), root, args[0], intoBranch, featureBranch, keepBranch, dryRun, stack, commitDirty, allowUnmapped)
 			if err != nil {
 				return err
 			}
@@ -97,12 +102,17 @@ Never pushes and never deletes a remote branch.`,
 	cmd.Flags().BoolVar(&keepBranch, "keep-branch", false, "Keep the local feature branch after merging")
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "Show the plan and validate preconditions without changing anything")
 	cmd.Flags().BoolVar(&stack, "stack", false, "Merge into the nearest ancestor feature branch instead of main/master")
+	cmd.Flags().BoolVar(&commitDirty, "commit", false, "Commit only the feature's Touches and artifacts before archiving; unmapped changes are refused")
+	cmd.Flags().BoolVar(&allowUnmapped, "allow-unmapped", false, "With --commit, also commit changes outside the feature scope")
 	cmd.Flags().BoolVar(&jsonOutput, "json", false, "Output as JSON")
 
 	return cmd
 }
 
-func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch string, keepBranch, dryRun, stack bool) (FinishResult, error) {
+func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch string, keepBranch, dryRun, stack, commitDirty, allowUnmapped bool) (FinishResult, error) {
+	if allowUnmapped && !commitDirty {
+		return FinishResult{}, fmt.Errorf("--allow-unmapped requires --commit")
+	}
 	root, err := filepath.Abs(root)
 	if err != nil {
 		return FinishResult{}, err
@@ -169,14 +179,6 @@ func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch st
 		return FinishResult{}, fmt.Errorf("target branch %s does not exist", intoBranch)
 	}
 
-	clean, err := gitutil.WorktreeClean(ctx, root)
-	if err != nil {
-		return FinishResult{}, err
-	}
-	if !clean {
-		return FinishResult{}, fmt.Errorf("worktree has uncommitted changes; commit or stash them before running speckeep finish")
-	}
-
 	result := FinishResult{
 		Slug:          slug,
 		FeatureBranch: featureBranch,
@@ -186,6 +188,47 @@ func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch st
 	}
 	if stack {
 		result.StackParent = intoBranch
+	}
+
+	clean, err := gitutil.WorktreeClean(ctx, root)
+	if err != nil {
+		return result, err
+	}
+	if !clean {
+		if !commitDirty {
+			return result, fmt.Errorf("worktree has uncommitted changes; commit or stash them, or rerun with --commit to commit only the feature scope")
+		}
+		plan, planErr := planFinishCommit(ctx, cfg, root, slug)
+		if planErr != nil {
+			return result, planErr
+		}
+		if len(plan.Unmapped) > 0 && !allowUnmapped {
+			return result, formatFinishCommitError(plan)
+		}
+		commitPaths := append([]string{}, plan.Paths...)
+		if allowUnmapped {
+			commitPaths = append(commitPaths, plan.Unmapped...)
+		}
+		result.CommitPaths = commitPaths
+		result.Unmapped = plan.Unmapped
+		if dryRun {
+			if len(commitPaths) > 0 {
+				result.PlannedActions = append(result.PlannedActions,
+					fmt.Sprintf("commit %d files before archive: %s", len(commitPaths), summarizePaths(commitPaths)))
+			}
+		} else if len(commitPaths) > 0 {
+			if err := gitutil.CommitPaths(ctx, root, plan.Message, commitPaths); err != nil {
+				return result, fmt.Errorf("scoped commit failed: %w", err)
+			}
+			result.Committed = true
+			clean, err = gitutil.WorktreeClean(ctx, root)
+			if err != nil {
+				return result, err
+			}
+		}
+		if !clean && !dryRun {
+			return result, fmt.Errorf("worktree is still dirty after the scoped commit; commit or stash the remaining files")
+		}
 	}
 
 	needArchive := state.SpecExists || state.HotfixExists || state.CardExists
@@ -290,6 +333,18 @@ func printFinishResult(cmd *cobra.Command, result FinishResult) {
 	if result.ArchiveDir != "" {
 		printPanel(w, "Archive", []string{"archive_dir: " + stylePath(w, result.ArchiveDir)})
 	}
+	if len(result.CommitPaths) > 0 {
+		verdict := "committed"
+		if result.DryRun {
+			verdict = "would commit"
+		}
+		printPanel(w, "Commit", []string{
+			fmt.Sprintf("%s %d file(s): %s", verdict, len(result.CommitPaths), summarizePaths(result.CommitPaths)),
+		})
+	}
+	if len(result.Unmapped) > 0 {
+		fmt.Fprintf(w, "%s %d change(s) outside the feature scope were included\n", styleWarn(w, "!"), len(result.Unmapped))
+	}
 	if result.DryRun {
 		fmt.Fprintln(w)
 		for _, action := range result.PlannedActions {
@@ -313,4 +368,12 @@ func printFinishResult(cmd *cobra.Command, result FinishResult) {
 	if result.NextCommand != "" {
 		fmt.Fprintf(w, "Next: %s\n", styleCmd(w, result.NextCommand))
 	}
+}
+
+func summarizePaths(paths []string) string {
+	const max = 6
+	if len(paths) <= max {
+		return strings.Join(paths, ", ")
+	}
+	return strings.Join(paths[:max], ", ") + fmt.Sprintf(" (+%d more)", len(paths)-max)
 }

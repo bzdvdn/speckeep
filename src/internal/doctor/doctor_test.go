@@ -1092,3 +1092,48 @@ func TestCheckAcceptsLargeMapWithoutBundles(t *testing.T) {
 		t.Fatalf("a repo without bundles may need a larger map: %+v", result.Findings)
 	}
 }
+
+func TestCheckWarnsAboutArchiveWithoutGoal(t *testing.T) {
+	root := t.TempDir()
+	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh", AgentTargets: []string{"claude"}}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	snapshot := filepath.Join(root, "specs", "archived", "2026-01-02", "demo")
+	if err := os.MkdirAll(snapshot, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	body := "---\nslug: demo\nstatus: completed\ngoal: \"\"\n---\n\n# Archive Summary: demo\n"
+	if err := os.WriteFile(filepath.Join(snapshot, "summary.md"), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := Check(context.Background(), root)
+	if err != nil {
+		t.Fatalf("Check returned error: %v", err)
+	}
+	if !hasFinding(result, "warning", "has no goal in summary.md") {
+		t.Fatalf("missing goal warning: %+v", result.Findings)
+	}
+}
+
+func TestCheckAcceptsArchiveWithGoal(t *testing.T) {
+	root := t.TempDir()
+	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh", AgentTargets: []string{"claude"}}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	snapshot := filepath.Join(root, "specs", "archived", "2026-01-02", "demo")
+	if err := os.MkdirAll(snapshot, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	body := "---\nslug: demo\nstatus: completed\ngoal: \"Ship the export\"\n---\n\n# Archive Summary: demo\n"
+	if err := os.WriteFile(filepath.Join(snapshot, "summary.md"), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	result, err := Check(context.Background(), root)
+	if err != nil {
+		t.Fatalf("Check returned error: %v", err)
+	}
+	if hasFinding(result, "warning", "has no goal in summary.md") {
+		t.Fatalf("goal must satisfy the check: %+v", result.Findings)
+	}
+}

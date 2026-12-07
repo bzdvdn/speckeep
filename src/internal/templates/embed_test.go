@@ -1046,12 +1046,12 @@ func TestPackageAndAuditPromptContracts(t *testing.T) {
 	}{
 		{
 			lang:  "en",
-			pkg:   []string{"single package entry", "Do not create a task card", "spec.md", "tasks.md", "/spk-audit evidence", "**Checkpoint**", "explicit yes", "Do not commit"},
+			pkg:   []string{"single package entry", "Do not create a task card", "spec.md", "tasks.md", "/spk-audit evidence", "**Checkpoint**", "explicit yes", "Do not commit", "speckeep finish"},
 			audit: []string{"intent", "evidence", "diff", "loop", "scope", "pass | concerns | blocked", "No diff"},
 		},
 		{
 			lang:  "ru",
-			pkg:   []string{"единственный package-вход", "Не создавай task card", "spec.md", "tasks.md", "/spk-audit evidence", "**Чекпоинт**", "явного «да»", "Не коммить"},
+			pkg:   []string{"единственный package-вход", "Не создавай task card", "spec.md", "tasks.md", "/spk-audit evidence", "**Чекпоинт**", "явного «да»", "Не коммить", "speckeep finish"},
 			audit: []string{"intent", "evidence", "diff", "loop", "scope", "pass | concerns | blocked", "Нет diff"},
 		},
 	}
@@ -1149,8 +1149,8 @@ func TestConstitutionInterview(t *testing.T) {
 // waits for an explicit yes before code.
 func TestCardPromptApprovalGate(t *testing.T) {
 	cases := map[string][]string{
-		"en": {"workflow.approvals: package", "workflow.approvals: all", "receipt", "explicit yes", "Do not commit", "Ready for: /spk-do"},
-		"ru": {"workflow.approvals: package", "workflow.approvals: all", "квитанцию", "явного «да»", "Не коммить", "Готово к: /spk-do"},
+		"en": {"workflow.approvals: package", "workflow.approvals: all", "receipt", "explicit yes", "Do not commit", "speckeep finish", "Ready for: /spk-do"},
+		"ru": {"workflow.approvals: package", "workflow.approvals: all", "квитанцию", "явного «да»", "Не коммить", "speckeep finish", "Готово к: /spk-do"},
 	}
 	for lang, wants := range cases {
 		content, err := localizedFileContent(lang, "templates/prompts/do.md")

@@ -59,7 +59,7 @@ For `card`, create/switch `feature/<slug>` first, then write the card. `direct` 
 ## Gate and output
 
 - Run `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug> --brief`; fix findings.
-- Do not commit; leave the diff in the worktree and report the touched files.
+- Do not commit; leave the diff. `speckeep finish` only on request.
 - Open tasks: `Ready for: continue — Phase N` and ask whether to continue.
 - Done: `Ready for: speckeep archive <slug> .` (alt: `speckeep finish <slug> .` when the verify policy allows). For high-risk work, suggest `/spk-audit evidence <slug>`.
 - End with the canonical end block from `AGENTS.md`.

@@ -150,7 +150,7 @@ func TestMigrateArchiveLayout(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	dry, _, err := executeRoot(t, "migrate", root, "--archive-layout", "--dry-run", "--json")
+	dry, _, err := executeRoot(t, "migrate", "archive-layout", root, "--dry-run", "--json")
 	if err != nil {
 		t.Fatalf("migrate dry-run returned error: %v", err)
 	}
@@ -161,7 +161,7 @@ func TestMigrateArchiveLayout(t *testing.T) {
 		t.Fatalf("dry-run moved the snapshot: %v", err)
 	}
 
-	out, stderr, err := executeRoot(t, "migrate", root, "--archive-layout")
+	out, stderr, err := executeRoot(t, "migrate", "archive-layout", root)
 	if err != nil {
 		t.Fatalf("migrate returned error: %v\nstderr: %s", err, stderr)
 	}
@@ -195,7 +195,7 @@ func TestMigrateModuleLayout(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	dry, _, err := executeRoot(t, "migrate", root, "--module-layout", "--dry-run", "--json")
+	dry, _, err := executeRoot(t, "migrate", "module-layout", root, "--dry-run", "--json")
 	if err != nil {
 		t.Fatalf("migrate dry-run returned error: %v", err)
 	}
@@ -203,7 +203,7 @@ func TestMigrateModuleLayout(t *testing.T) {
 		t.Fatalf("unexpected dry-run payload: %s", dry)
 	}
 
-	out, stderr, err := executeRoot(t, "migrate", root, "--module-layout")
+	out, stderr, err := executeRoot(t, "migrate", "module-layout", root)
 	if err != nil {
 		t.Fatalf("migrate returned error: %v\nstderr: %s", err, stderr)
 	}

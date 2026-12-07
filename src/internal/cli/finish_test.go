@@ -43,9 +43,9 @@ func setupFinishRepo(t *testing.T, slug string, withProof bool) (string, string)
 	if err := os.WriteFile(filepath.Join(specDir, "spec.md"), []byte(specContent), 0o644); err != nil {
 		t.Fatalf("WriteFile(spec): %v", err)
 	}
-	tasksContent := "# Tasks\n\n## Phase 1\n- [x] T1.1 implement demo\n  Proof: code src/demo.go Demo\n\n## Acceptance Coverage\n- AC-001 -> T1.1\n"
+	tasksContent := "# Tasks\n\n## Phase 1\n- [x] T1.1 implement demo — Touches: src/\n  Proof: code src/demo.go Demo\n\n## Acceptance Coverage\n- AC-001 -> T1.1\n"
 	if !withProof {
-		tasksContent = "# Tasks\n\n## Phase 1\n- [x] T1.1 implement demo\n\n## Acceptance Coverage\n- AC-001 -> T1.1\n"
+		tasksContent = "# Tasks\n\n## Phase 1\n- [x] T1.1 implement demo — Touches: src/\n\n## Acceptance Coverage\n- AC-001 -> T1.1\n"
 	}
 	if err := os.WriteFile(filepath.Join(specDir, "tasks.md"), []byte(tasksContent), 0o644); err != nil {
 		t.Fatalf("WriteFile(tasks): %v", err)
@@ -98,8 +98,16 @@ func TestFinishArchivesMergesAndDeletesBranch(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(specsDir, "demo", "spec.md")); !os.IsNotExist(err) {
 		t.Fatalf("expected active spec to be archived, stat err=%v", err)
 	}
-	if snapshots, err := archivepath.FindSnapshots(archiveDir, "demo"); err != nil || len(snapshots) != 1 {
-		t.Fatalf("expected one archive snapshot, snapshots=%v err=%v", snapshots, err)
+	snapshots, snapErr := archivepath.FindSnapshots(archiveDir, "demo")
+	if snapErr != nil || len(snapshots) != 1 {
+		t.Fatalf("expected one archive snapshot, snapshots=%v err=%v", snapshots, snapErr)
+	}
+	summary, err := os.ReadFile(filepath.Join(snapshots[0].Dir, "summary.md"))
+	if err != nil {
+		t.Fatalf("read summary: %v", err)
+	}
+	if strings.Contains(string(summary), "- path:") {
+		t.Fatalf("summary must not store its own path:\n%s", summary)
 	}
 	if _, err := os.Stat(filepath.Join(root, "src", "demo.go")); err != nil {
 		t.Fatalf("expected merged code on target: %v", err)
@@ -395,5 +403,76 @@ func TestFinishStackMergesIntoNearestParent(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(root, "src", "agent.go")); err != nil {
 		t.Fatalf("agent work must be merged into the parent branch: %v", err)
+	}
+}
+
+func TestFinishCommitScopesDirtyWorktree(t *testing.T) {
+	root, target := setupFinishRepo(t, "demo", true)
+	if err := os.WriteFile(filepath.Join(root, "src", "demo.go"), []byte("package main\n\nfunc Demo() {}\n\nfunc Extra() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, ".opencode"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, ".opencode", "tooling.json"), []byte("{}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	_, stderr, err := executeRoot(t, "finish", "demo", root, "--commit")
+	if err == nil {
+		t.Fatal("finish --commit must refuse unmapped tooling changes")
+	}
+	if !strings.Contains(stderr, "outside the feature scope") || !strings.Contains(stderr, ".opencode/tooling.json") {
+		t.Fatalf("unexpected error: %s", stderr)
+	}
+	exists, _ := gitutil.BranchExists(context.Background(), root, "feature/demo")
+	if !exists {
+		t.Fatal("failed scoped commit must keep the feature branch")
+	}
+
+	stdout, stderr, err := executeRoot(t, "finish", "demo", root, "--commit", "--allow-unmapped")
+	if err != nil {
+		t.Fatalf("finish --commit --allow-unmapped returned error: %v\nstderr: %s", err, stderr)
+	}
+	if !strings.Contains(stdout, "outside the feature scope") {
+		t.Fatalf("allowed unmapped changes must still warn: %s", stdout)
+	}
+	current, _ := gitutil.CurrentBranch(context.Background(), root)
+	if current != target {
+		t.Fatalf("expected merge into %s, on %s", target, current)
+	}
+	if _, err := os.Stat(filepath.Join(root, "src", "demo.go")); err != nil {
+		t.Fatalf("feature code missing after merge: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(root, ".opencode", "tooling.json")); err != nil {
+		t.Fatalf("allowed tooling file missing after merge: %v", err)
+	}
+}
+
+func TestFinishCommitDryRunListsScopedFiles(t *testing.T) {
+	root, _ := setupFinishRepo(t, "demo", true)
+	if err := os.WriteFile(filepath.Join(root, "src", "demo.go"), []byte("package main\n\nfunc Demo() {}\n\nfunc Extra() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	stdout, stderr, err := executeRoot(t, "finish", "demo", root, "--commit", "--dry-run")
+	if err != nil {
+		t.Fatalf("finish --commit --dry-run returned error: %v\nstderr: %s", err, stderr)
+	}
+	if !strings.Contains(stdout, "would commit") || !strings.Contains(stdout, "src/demo.go") {
+		t.Fatalf("dry-run must list the scoped commit: %s", stdout)
+	}
+	if _, err := os.Stat(filepath.Join(root, "src", "demo.go")); err != nil {
+		t.Fatalf("dry-run must not touch files: %v", err)
+	}
+	if clean, _ := gitutil.WorktreeClean(context.Background(), root); clean {
+		t.Fatal("dry-run must not commit the dirty worktree")
+	}
+}
+
+func TestFinishAllowUnmappedRequiresCommit(t *testing.T) {
+	root, _ := setupFinishRepo(t, "demo", true)
+	if _, _, err := executeRoot(t, "finish", "demo", root, "--allow-unmapped"); err == nil {
+		t.Fatal("--allow-unmapped without --commit must fail")
 	}
 }

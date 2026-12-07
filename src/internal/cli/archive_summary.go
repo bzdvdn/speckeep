@@ -3,7 +3,6 @@ package cli
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
@@ -148,7 +147,8 @@ func generateArchiveSummary(path, slug, status, reason string, state workflow.Fe
 	sb.WriteString("\n")
 
 	sb.WriteString("## Snapshot\n\n")
-	sb.WriteString(fmt.Sprintf("- path: `%s`\n", filepath.Dir(path)))
+	// The snapshot path is the directory summary.md lives in; storing it
+	// would go stale after migrate --archive-layout.
 	if compact {
 		sb.WriteString("- mode: compact — summary.md + `snapshot.sha` git pointer\n")
 		if branch != "" {

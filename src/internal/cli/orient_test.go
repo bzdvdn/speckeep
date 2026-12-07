@@ -265,7 +265,7 @@ func TestChecksMergesSourcesAndRunsPlainCommands(t *testing.T) {
 }
 
 func TestRunCheckSkipsShellSyntax(t *testing.T) {
-	result := runCheck(context.Background(), t.TempDir(), "go test ./... | tee out.txt")
+	result := runCheck(context.Background(), t.TempDir(), "go test ./... | tee out.txt", checkRunOptions{}, 1)
 	if !result.Skipped || result.Failed {
 		t.Fatalf("shell-dependent command must be skipped, got %+v", result)
 	}
@@ -355,5 +355,38 @@ func TestTaskFileResolvesPackageTasks(t *testing.T) {
 	}
 	if packet.Open != 1 || packet.Next.ID != "T1.1" {
 		t.Fatalf("package tasks not picked up by resume: %+v", packet)
+	}
+}
+
+func TestChecksLogWritesReproducibleArtifacts(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	writeOrientFeature(t, root, "export-report", true)
+	overrideVerify(t, root, "server/report_export", "go version")
+
+	out, stderr, err := executeRoot(t, "checks", "export-report", root, "--run", "--log", "proof", "--json")
+	if err != nil {
+		t.Fatalf("checks --run --log returned error: %v\nstderr: %s", err, stderr)
+	}
+	var packet checksPacket
+	if err := json.Unmarshal([]byte(out), &packet); err != nil {
+		t.Fatalf("decode checks: %v\n%s", err, out)
+	}
+	if len(packet.Results) != 1 || packet.Results[0].Log == "" {
+		t.Fatalf("result must name its log: %+v", packet.Results)
+	}
+	dir := filepath.Join(root, filepath.FromSlash(packet.Results[0].Log))
+	for _, name := range []string{"command.txt", "stdout.log", "stderr.log", "exit.txt", "meta.json"} {
+		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
+			t.Fatalf("missing %s in %s: %v", name, dir, err)
+		}
+	}
+	command, _ := os.ReadFile(filepath.Join(dir, "command.txt"))
+	if strings.TrimSpace(string(command)) != "go version" {
+		t.Fatalf("unexpected command log: %s", command)
+	}
+	exit, _ := os.ReadFile(filepath.Join(dir, "exit.txt"))
+	if strings.TrimSpace(string(exit)) != "0" {
+		t.Fatalf("unexpected exit log: %s", exit)
 	}
 }
