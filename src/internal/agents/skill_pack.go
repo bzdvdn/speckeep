@@ -367,7 +367,7 @@ func renderPhaseSkill(command CommandDefinition, lang, shell string) (string, er
 	if lang == "ru" {
 		return fmt.Sprintf(`---
 name: spk-%s
-description: SpecKeep-фаза «%s» — %s.
+description: speckeep-фаза «%s» — %s.
 ---
 
 # /spk-%s
@@ -383,7 +383,7 @@ description: SpecKeep-фаза «%s» — %s.
 
 	return fmt.Sprintf(`---
 name: spk-%s
-description: SpecKeep phase "%s" — %s.
+description: speckeep phase "%s" — %s.
 ---
 
 # /spk-%s
@@ -496,9 +496,9 @@ func dropLeadingHeading(content string) string {
 }
 
 func renderAiderPointer() string {
-	return `# SpecKeep Conventions
+	return `# speckeep Conventions
 
-Load the SpecKeep skills:
+Load the speckeep skills:
 - default entry: .aider/skills/spk-do/SKILL.md
 - package lane: .aider/skills/spk-package/SKILL.md
 - audit: .aider/skills/spk-audit/SKILL.md

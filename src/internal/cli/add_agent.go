@@ -15,7 +15,7 @@ func newAddAgentCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "add-agent [path]",
-		Short: "Generate additional agent command files for an existing SpecKeep project",
+		Short: "Generate additional agent command files for an existing speckeep project",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := "."

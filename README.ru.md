@@ -35,8 +35,8 @@
 
 ```bash
 # 0. Установить — рекомендуем npm (или npx без глобальной установки)
-npm install -g speckeep@1.4.1
-# npx speckeep@1.4.1 demo ./my-demo
+npm install -g speckeep@2.0.0
+# npx speckeep@2.0.0 demo ./my-demo
 
 # 1. Попробовать сразу — без настройки проекта
 speckeep demo ./my-demo
@@ -71,7 +71,7 @@ speckeep решает это через **discipline per token** — миним�
 - **Независимый аудит** (`/spk-audit`) — один скилл для intent, evidence, diff, loop и scope; отчёт опционален
 - **CI-гейт** (`speckeep guard`) — машино-проверяемый ответ «можно ли прямо сейчас закрыть каждую фичу?»
 - **One-pass `/spk-do`** — обычная задача закрывается одним `do.md` (Goal/AC/tasks/proof), без `spec`/`plan`/`tasks`
-- **Лёгкий always-on** — `AGENTS.md` остаётся ~1.3 KB; полные правила лежат в `.speckeep/rules.md` и читаются по требованию (`speckeep context --project .` покажет footprint)
+- **Лёгкий always-on** — `AGENTS.md` остаётся ~1.9 KB EN / ~2.7 KB RU; полные правила лежат в `.speckeep/rules.md` и читаются по требованию (`speckeep context --project .` покажет footprint)
 - **Package `/spk-package`** — эскалация для multi-surface/риска: `spec` + `tasks` (+ `data-model.md`/contracts при необходимости), затем чекпоинт с подтверждением артефактов до кода; package самодостаточен (без legacy phase prompts)
 - **Миграция на лету** (`speckeep import openspec|speckit`) — конвертация feature packages из OpenSpec/Spec Kit в наш layout за секунды
 - **Локальное закрытие** (`speckeep finish`) — archive, merge `--no-ff` и удаление локальной feature-ветки; `archive` остаётся для PR/ручного merge
@@ -92,7 +92,7 @@ context → /spk-package (spec + tasks) → ...     # package escalation
 
 `/spk-do` — дефолтный вход: одна задача, один `do.md`, `Proof:` и `speckeep check`. `spec`/`plan`/`tasks` создаются только при эскалации: несколько модулей, публичный контракт/API/схема/данные, security или неясный intent. Конституция обязательна: `speckeep check`, `guard` и `archive` блокируются, если она отсутствует или пуста; следующий шаг — `/spk-constitution`. `verify` остаётся опциональным аудитом; `completed`-архив требует `Proof:` у каждой `[x]`, а `deferred`/`abandoned` могут архивировать незавершённую работу с причиной.
 
-Каждая фаза загружает только минимум контекста. Опциональные скиллы: `/spk-grill` (pre-flight design tree), `/spk-audit` (независимый аудит), `/spk-repo-map`, `/spk-module-context`, `/spk-module-changes`, `/spk-glossary`. `research`, `diagnose` и `hotfix` — режимы `/spk-do`; `handoff`, `resume`, `recap` и `rollback` сняты — их заменяют `speckeep status` и end block.
+Каждая фаза загружает только минимум контекста. Опциональные скиллы: `/spk-grill` (pre-flight design tree), `/spk-audit` (независимый аудит), `/spk-repo-map`, `/spk-module-context`, `/spk-module-changes`, `/spk-glossary`. `research`, `diagnose` и `hotfix` — режимы `/spk-do`; `handoff`, `recap` и `rollback` сняты, скилл `resume` тоже — `speckeep resume` остаётся read-only пакетом, остальное заменяют `speckeep status` и end block.
 
 ---
 
@@ -120,6 +120,8 @@ speckeep check <slug> [path] [--json]
 speckeep check [path] --all [--json]
 speckeep feature <slug> [path]
 speckeep features [path]
+speckeep context <slug> [path] [--project]
+speckeep baseline <slug> [path]
 speckeep list-specs [path]
 speckeep show-spec <name> [path]
 speckeep trace <slug> [path] [--tests|--files]
@@ -142,7 +144,7 @@ speckeep archive <slug> [path] [--compact]
 speckeep finish <slug> [path] [--into <branch>] [--commit] [--allow-unmapped] [--dry-run]
 speckeep list-archive [path] [--status <status>] [--since <YYYY-MM-DD>] [--json]
 speckeep self check | self upgrade
-speckeep migrate [path] [--archive-layout|--module-layout] [--dry-run]
+speckeep migrate [archive-layout|module-layout] [path] [--dry-run]
 speckeep add-agent | list-agents | remove-agent | cleanup-agents [path]
 ```
 
@@ -154,19 +156,19 @@ speckeep add-agent | list-agents | remove-agent | cleanup-agents [path]
 
 ## Установка
 
-**Рекомендуем npm** (актуальный релиз: **v1.4.1**). Npm-launcher скачивает подходящий нативный бинарник для вашей ОС/архитектуры, поэтому с PATH обычно нет проблем:
+**Рекомендуем npm** (актуальный релиз: **v2.0.0**). Npm-launcher скачивает подходящий нативный бинарник для вашей ОС/архитектуры, поэтому с PATH обычно нет проблем:
 
 ```bash
-npm install -g speckeep@1.4.1
+npm install -g speckeep@2.0.0
 
 # или запуск без глобальной установки
-npx speckeep@1.4.1 init my-project --lang ru --agents claude
+npx speckeep@2.0.0 init my-project --lang ru --agents claude
 ```
 
 **Нативный установщик (Linux / macOS):**
 
 ```bash
-VERSION=v1.4.1
+VERSION=v2.0.0
 curl -fsSL "https://raw.githubusercontent.com/bzdvdn/speckeep/${VERSION}/scripts/install.sh" | bash -s -- --version "${VERSION}"
 # --add-to-path регистрирует директорию установки в PATH
 ```
@@ -174,10 +176,10 @@ curl -fsSL "https://raw.githubusercontent.com/bzdvdn/speckeep/${VERSION}/scripts
 **Windows (PowerShell):**
 
 ```powershell
-npm install -g speckeep@1.4.1
+npm install -g speckeep@2.0.0
 
 # Нативная альтернатива
-$version="v1.4.1"
+$version="v2.0.0"
 $env:SPECKEEP_VERSION=$version
 powershell -ExecutionPolicy Bypass -c "iwr -useb https://raw.githubusercontent.com/bzdvdn/speckeep/$version/scripts/install.ps1 | iex"
 ```
@@ -204,7 +206,7 @@ speckeep self upgrade   # скачивание, sha256-проверка и за�
 **Сборка из исходников:**
 
 ```bash
-go build -ldflags "-X speckeep/src/internal/cli.Version=v1.4.1" -o bin/speckeep ./src/cmd/speckeep
+go build -ldflags "-X speckeep/src/internal/cli.Version=v2.0.0" -o bin/speckeep ./src/cmd/speckeep
 ```
 
 **CI:**

@@ -1,4 +1,4 @@
-Purpose: Demo project for exploring SpecKeep 2.0 one-pass changes.
+Purpose: Demo project for exploring speckeep 2.0 one-pass changes.
 
 Non-negotiables:
 - MUST keep REPOSITORY_MAP.md and module `module-context/context.md` and its `module-context/changelog/` current.

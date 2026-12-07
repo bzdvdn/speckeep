@@ -1,8 +1,8 @@
 # Self-Hosting и Разработка
 
-## Разработка самого SpecKeep
+## Разработка самого speckeep
 
-Внутри репозитория SpecKeep сгенерированный `/.speckeep/` — локальный development output и остаётся в gitignore; `AGENTS.md` закоммичен и поддерживается вручную, поэтому самому репозиторию generated workspace не нужен. Smoke-тесты идут на одноразовом workspace от `speckeep demo`.
+Внутри репозитория speckeep сгенерированный `/.speckeep/` — локальный development output и остаётся в gitignore; `AGENTS.md` закоммичен и поддерживается вручную, поэтому самому репозиторию generated workspace не нужен. Smoke-тесты идут на одноразовом workspace от `speckeep demo`.
 
 ## Рекомендуемый локальный цикл
 
@@ -31,7 +31,7 @@ sh scripts/release-check.sh --quick
 
 ## Зачем нужны `doctor` и `cleanup-agents`
 
-Когда ты тестируешь несколько agent targets, в проекте легко остаются stale generated files. SpecKeep разделяет эти задачи:
+Когда ты тестируешь несколько agent targets, в проекте легко остаются stale generated files. speckeep разделяет эти задачи:
 
 - `remove-agent` обновляет config и удаляет файлы для выбранных включенных targets
 - `cleanup-agents` удаляет leftover artifacts для targets, которые уже не включены

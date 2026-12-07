@@ -25,13 +25,13 @@ func newRefreshCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "refresh [path]",
-		Short: "Refresh generated SpecKeep artifacts for an existing project without touching authored feature state",
-		Long: `Refreshes SpecKeep-managed artifacts inside an already initialized project.
+		Short: "Refresh generated speckeep artifacts for an existing project without touching authored feature state",
+		Long: `Refreshes speckeep-managed artifacts inside an already initialized project.
 
 Synchronizes:
   - .speckeep/speckeep.yaml (config)
   - managed templates/prompts/scripts inside .speckeep/
-  - the managed SpecKeep block in AGENTS.md
+  - the managed speckeep block in AGENTS.md
   - generated agent skill packs in their target directories
 
 	Does not rewrite authored feature content:

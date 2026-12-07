@@ -1,4 +1,4 @@
-## SpecKeep
+## speckeep
 
 Контекст: `.speckeep/`. Языки: docs=[DOCS_LANGUAGE], agent=[AGENT_LANGUAGE], comments=[COMMENTS_LANGUAGE]
 

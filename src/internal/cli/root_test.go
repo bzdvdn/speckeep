@@ -1318,7 +1318,7 @@ func TestInternalLinkAgentsCommandUsesCLIBackend(t *testing.T) {
 	if err != nil {
 		t.Fatalf("internal link-agents command returned error: %v", err)
 	}
-	if !strings.Contains(stdout, "SpecKeep block added to CUSTOM_AGENTS.md") {
+	if !strings.Contains(stdout, "speckeep block added to CUSTOM_AGENTS.md") {
 		t.Fatalf("unexpected internal link-agents output: %s", stdout)
 	}
 

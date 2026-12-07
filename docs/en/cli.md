@@ -5,27 +5,27 @@
 **npm is the recommended install path** — it ships the matching native binary for your OS/arch and avoids PATH surprises:
 
 ```bash
-# Global install (current release: v1.4.1)
-npm install -g speckeep@1.4.1
+# Global install (current release: v2.0.0)
+npm install -g speckeep@2.0.0
 
 # Or run without a global install
-npx speckeep@1.4.1 init my-project --lang en --agents claude
+npx speckeep@2.0.0 init my-project --lang en --agents claude
 ```
 
 Linux/macOS via the native installer:
 
 ```bash
-VERSION=v1.4.1
+VERSION=v2.0.0
 curl -fsSL "https://raw.githubusercontent.com/bzdvdn/speckeep/${VERSION}/scripts/install.sh" | bash -s -- --version "${VERSION}"
 ```
 
 Windows (PowerShell):
 
 ```powershell
-npm install -g speckeep@1.4.1
+npm install -g speckeep@2.0.0
 
 # Native alternative
-$version="v1.4.1"
+$version="v2.0.0"
 $env:SPECKEEP_VERSION=$version
 powershell -ExecutionPolicy Bypass -c "iwr -useb https://raw.githubusercontent.com/bzdvdn/speckeep/$version/scripts/install.ps1 | iex"
 ```
@@ -41,18 +41,18 @@ To also add the native install directory to `PATH`:
 
 `speckeep self upgrade` (or `npm install -g speckeep@latest`) replaces the binary only. Phase prompts, templates, and generated skills live inside the project, so run `speckeep refresh .` after upgrading — otherwise the project keeps the old behavior.
 
-This matters for **2.0**: the skill pack and prompt set changed (8 active skills, no legacy phase prompts). A project initialized with 1.x keeps the old prompts until refreshed. After `speckeep refresh .`, verify with:
+This matters for **2.0**: the skill pack and prompt set changed (9 active skills, no legacy phase prompts). A project initialized with 1.x keeps the old prompts until refreshed. After `speckeep refresh .`, verify with:
 
 ```bash
 ls .speckeep/templates/prompts
-# audit.md constitution.md do.md glossary.md grill.md module-context.md package.md repo-map.md
+# audit.md constitution.md do.md glossary.md grill.md module-changes.md module-context.md package.md repo-map.md
 ```
 
 `refresh` overwrites managed templates, so back up any local prompt edits first.
 
 ## Exit Codes
 
-SpecKeep uses two exit codes:
+speckeep uses two exit codes:
 
 | Code | Meaning |
 |---|---|
@@ -85,7 +85,7 @@ Notes:
 
 ### `speckeep init [path]`
 
-Initializes a SpecKeep workspace in the target project.
+Initializes a speckeep workspace in the target project.
 
 Examples:
 
@@ -115,7 +115,7 @@ When the target directory already contains modules (a folder with `go.mod`, `pac
 
 ### `speckeep refresh [path]`
 
-Refreshes only SpecKeep-managed generated artifacts in an existing project.
+Refreshes only speckeep-managed generated artifacts in an existing project.
 
 This command updates:
 
@@ -123,7 +123,7 @@ This command updates:
 - `.speckeep/templates/**`
 - `.speckeep/scripts/**`
 - project-local agent skill packs
-- the managed SpecKeep guidance block inside `AGENTS.md`
+- the managed speckeep guidance block inside `AGENTS.md`
 
 This command does not update:
 
@@ -156,7 +156,7 @@ Important flags:
 
 ### `speckeep add-agent [path]`
 
-Adds one or more agent targets to an existing SpecKeep project.
+Adds one or more agent targets to an existing speckeep project.
 
 ```bash
 speckeep add-agent my-project --agents claude --agents codex
@@ -252,7 +252,7 @@ Use `--json` to return structured state plus feature-local findings.
 
 ### `speckeep feature repair <slug> [path]`
 
-Repairs safe feature-local SpecKeep issues.
+Repairs safe feature-local speckeep issues.
 
 Current repair scope includes:
 
@@ -289,9 +289,9 @@ The text view summarizes:
 
 Use `--json` for machine-readable output.
 
-### `speckeep migrate [path]`
+### `speckeep migrate [archive-layout|module-layout] [path]`
 
-Runs safe project-wide SpecKeep migrations.
+Runs safe project-wide speckeep migrations.
 
 Current migration scope focuses on canonicalizing legacy inspect report paths across the project. `--module-layout` moves legacy `.agent/` module bundles to `module-context/` and never merges into an existing `module-context/` (it reports the conflict). `--archive-layout` switches to a single-purpose migration: every legacy `<slug>/<date>` snapshot moves to `<date>/<slug>`, an existing canonical snapshot is never overwritten (a collision gets a `-HHMMSS` directory), and empty slug directories are removed. `--dry-run` prints the moves without touching files.
 

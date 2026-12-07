@@ -14,7 +14,7 @@ This documentation is organized into a few practical guides:
 - [Agents](agents.md)
 - [Language and Configuration](language-and-config.md)
 - [Self-Hosting and Development](self-hosting.md)
-- [Examples & Recipes](examples.md) — full lifecycle walkthrough plus a recipe for every secondary command (propose, grill, research, diagnose, converge, challenge, scope, glossary, hotfix, handoff, recap, rollback, repo-map, import, guard, self-update, express lane)
+- [Examples & Recipes](examples.md) — full lifecycle walkthrough plus recipes for package, audit, navigation, grill, constitution, CI guard, import/upgrade, and demo
 - [FAQ](faq.md)
 - [Glossary](glossary.md)
 - [Roadmap](roadmap.md)
@@ -24,8 +24,8 @@ Built with **Go 1.26+**.
 ## Quick Start
 
 ```bash
-# npm is the recommended install path (current release: v1.4.1)
-npm install -g speckeep@1.4.1
+# npm is the recommended install path (current release: v2.0.0)
+npm install -g speckeep@2.0.0
 
 speckeep init my-project --lang en --agents claude --agents codex
 ```
@@ -34,6 +34,6 @@ This creates:
 
 - `.speckeep/` workspace files
 - project-local agent command files when `--agents` is used
-- `AGENTS.md` guidance linked to SpecKeep structure, workflow, and templates
+- `AGENTS.md` guidance linked to speckeep structure, workflow, and templates
 
 For a concise product summary, see the root [README](https://github.com/bzdvdn/speckeep/blob/master/README.md) and [MVP](https://github.com/bzdvdn/speckeep/blob/master/MVP.md).

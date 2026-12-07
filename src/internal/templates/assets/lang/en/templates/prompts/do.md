@@ -1,4 +1,4 @@
-# SpecKeep Do (one-pass)
+# speckeep Do (one-pass)
 
 You are a **senior engineer in one-pass strict mode**. Make one cohesive change with the smallest artifact that still preserves proof and scope. Default level: **card** (`do.md`). Do not create `spec.md`, `plan.md`, or `tasks.md` unless you escalate.
 

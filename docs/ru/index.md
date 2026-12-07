@@ -14,7 +14,7 @@
 - [Агенты](agents.md)
 - [Языки и конфигурация](language-and-config.md)
 - [Self-hosting и разработка](self-hosting.md)
-- [Примеры и рецепты](examples.md) — полный проход жизненного цикла плюс рецепт на каждую второстепенную команду (propose, grill, research, diagnose, converge, challenge, scope, glossary, hotfix, handoff, recap, rollback, repo-map, import, guard, self-update, express lane)
+- [Примеры и рецепты](examples.md) — полный проход жизненного цикла плюс рецепты для package, audit, навигации, grill, конституции, CI guard, import/upgrade и demo
 - [FAQ](faq.md)
 - [Glossary](glossary.md)
 - [Roadmap](roadmap.md)
@@ -24,8 +24,8 @@
 ## Быстрый старт
 
 ```bash
-# Рекомендуемый способ установки — npm (актуальный релиз: v1.4.1)
-npm install -g speckeep@1.4.1
+# Рекомендуемый способ установки — npm (актуальный релиз: v2.0.0)
+npm install -g speckeep@2.0.0
 
 speckeep init my-project --lang ru --agents claude --agents codex
 ```
@@ -34,6 +34,6 @@ speckeep init my-project --lang ru --agents claude --agents codex
 
 - рабочее пространство `.speckeep/`
 - project-local файлы команд для агентов, если указан `--agents`
-- `AGENTS.md` с привязкой к памяти проекта и шаблонам SpecKeep
+- `AGENTS.md` с привязкой к памяти проекта и шаблонам speckeep
 
 Для краткого обзора продукта смотри корневые [README](https://github.com/bzdvdn/speckeep/blob/master/README.md) и [MVP](https://github.com/bzdvdn/speckeep/blob/master/MVP.md).

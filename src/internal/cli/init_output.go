@@ -26,7 +26,7 @@ func printInitOutput(w io.Writer, result project.InitResult) {
 	}
 	fmt.Fprintf(w, "enabled agent targets: %s\n\n", agentTargets)
 
-	fmt.Fprintln(w, "Initialize SpecKeep Project")
+	fmt.Fprintln(w, "Initialize speckeep Project")
 	steps := initSteps(result)
 	for i, step := range steps {
 		last := i == len(steps)-1
@@ -110,7 +110,7 @@ func initSteps(result project.InitResult) []initStep {
 	return []initStep{
 		{Label: "Ensure .speckeep directory structure", Status: "ok"},
 		{Label: "Install managed templates", Status: "ok", Detail: templateDetail},
-		{Label: "Link SpecKeep block in AGENTS.md", Status: agentsSnippetStatus},
+		{Label: "Link speckeep block in AGENTS.md", Status: agentsSnippetStatus},
 		{Label: "Generate agent target artifacts", Status: agentsStatus, Detail: agentsDetail},
 		{Label: "Initialize git repository", Status: gitStatus},
 		{Label: "Finalize", Status: "ok", Detail: "project ready"},

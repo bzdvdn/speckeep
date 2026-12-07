@@ -207,7 +207,7 @@ func newFeatureRepairCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "repair <slug> [path]",
-		Short: "Repair safe feature-local SpecKeep issues such as legacy inspect paths",
+		Short: "Repair safe feature-local speckeep issues such as legacy inspect paths",
 		Args:  cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := "."

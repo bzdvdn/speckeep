@@ -1,4 +1,4 @@
-# SpecKeep Repo-Map Prompt (compact)
+# speckeep Repo-Map Prompt (compact)
 
 You act as a **codebase cartographer**. The map is topology, not documentation: it says where to go, then `module-context/context.md` says how that module works.
 

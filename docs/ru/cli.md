@@ -5,27 +5,27 @@
 **Рекомендуемый способ — npm**: пакет скачивает подходящий нативный бинарник для твоей ОС/архитектуры и не требует ручной настройки `PATH`:
 
 ```bash
-# Глобальная установка (актуальный релиз: v1.4.1)
-npm install -g speckeep@1.4.1
+# Глобальная установка (актуальный релиз: v2.0.0)
+npm install -g speckeep@2.0.0
 
 # Или запуск без глобальной установки
-npx speckeep@1.4.1 init my-project --lang ru --agents claude
+npx speckeep@2.0.0 init my-project --lang ru --agents claude
 ```
 
 Linux/macOS через нативный установщик:
 
 ```bash
-VERSION=v1.4.1
+VERSION=v2.0.0
 curl -fsSL "https://raw.githubusercontent.com/bzdvdn/speckeep/${VERSION}/scripts/install.sh" | bash -s -- --version "${VERSION}"
 ```
 
 Windows (PowerShell):
 
 ```powershell
-npm install -g speckeep@1.4.1
+npm install -g speckeep@2.0.0
 
 # Нативная альтернатива
-$version="v1.4.1"
+$version="v2.0.0"
 $env:SPECKEEP_VERSION=$version
 powershell -ExecutionPolicy Bypass -c "iwr -useb https://raw.githubusercontent.com/bzdvdn/speckeep/$version/scripts/install.ps1 | iex"
 ```
@@ -41,18 +41,18 @@ powershell -ExecutionPolicy Bypass -c "iwr -useb https://raw.githubusercontent.c
 
 `speckeep self upgrade` (или `npm install -g speckeep@latest`) заменяет только бинарник. Промпты фаз, шаблоны и сгенерированные скиллы живут в проекте, поэтому после обновления выполните `speckeep refresh .` — иначе проект продолжит работать по старым правилам.
 
-Это важно для **2.0**: skill pack и набор промптов изменились (8 активных скиллов, без legacy phase prompts). Проект, инициализированный в 1.x, сохранит старые промпты до refresh. После `speckeep refresh .` проверьте:
+Это важно для **2.0**: skill pack и набор промптов изменились (9 активных скиллов, без legacy phase prompts). Проект, инициализированный в 1.x, сохранит старые промпты до refresh. После `speckeep refresh .` проверьте:
 
 ```bash
 ls .speckeep/templates/prompts
-# audit.md constitution.md do.md glossary.md grill.md module-context.md package.md repo-map.md
+# audit.md constitution.md do.md glossary.md grill.md module-changes.md module-context.md package.md repo-map.md
 ```
 
 `refresh` перезаписывает управляемые шаблоны — сохраните локальные правки промптов заранее.
 
 ## Коды выхода
 
-SpecKeep использует два кода выхода:
+speckeep использует два кода выхода:
 
 | Код | Смысл |
 |---|---|
@@ -85,7 +85,7 @@ SpecKeep использует два кода выхода:
 
 ### `speckeep init [path]`
 
-Инициализирует SpecKeep workspace в целевом проекте.
+Инициализирует speckeep workspace в целевом проекте.
 
 Примеры:
 
@@ -115,7 +115,7 @@ speckeep init my-project --docs-lang ru --agent-lang en --comments-lang en --she
 
 ### `speckeep refresh [path]`
 
-Обновляет только SpecKeep-managed generated artifacts в уже существующем проекте.
+Обновляет только speckeep-managed generated artifacts в уже существующем проекте.
 
 Эта команда обновляет:
 
@@ -123,7 +123,7 @@ speckeep init my-project --docs-lang ru --agent-lang en --comments-lang en --she
 - `.speckeep/templates/**`
 - `.speckeep/scripts/**`
 - project-local agent skill packs
-- managed SpecKeep block внутри `AGENTS.md`
+- managed speckeep block внутри `AGENTS.md`
 
 	Эта команда не обновляет:
 
@@ -252,7 +252,7 @@ speckeep dashboard --archived --json
 
 ### `speckeep feature repair <slug> [path]`
 
-Исправляет безопасные feature-local проблемы SpecKeep.
+Исправляет безопасные feature-local проблемы speckeep.
 
 Сейчас repair умеет:
 
@@ -289,9 +289,9 @@ speckeep status export-report --next --json
 
 Используй `--json`, если нужен machine-readable output.
 
-### `speckeep migrate [path]`
+### `speckeep migrate [archive-layout|module-layout] [path]`
 
-Запускает безопасные project-wide миграции SpecKeep.
+Запускает безопасные project-wide миграции speckeep.
 
 Сейчас основная область миграции — каноникализация legacy inspect reports по всему проекту. `--module-layout` переносит legacy-бандлы `.agent/` в `module-context/` и никогда не сливает с существующим `module-context/` (конфликт печатается). `--archive-layout` переключает на отдельную миграцию: каждый legacy-снимок `<slug>/<date>` переезжает в `<date>/<slug>`, существующий канонический снимок не перезаписывается (при коллизии появляется каталог с `-HHMMSS`), пустые slug-каталоги удаляются. `--dry-run` печатает перемещения без изменений.
 

@@ -1,4 +1,4 @@
-# Prompt SpecKeep Module Changes (compact)
+# Prompt speckeep Module Changes (compact)
 
 Ты — **историк модуля**. Пишешь или восстанавливаешь фрагменты истории изменений рядом с контрактом модуля.
 

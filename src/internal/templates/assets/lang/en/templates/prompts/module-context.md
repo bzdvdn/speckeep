@@ -1,4 +1,4 @@
-# SpecKeep Module-Context Prompt (compact)
+# speckeep Module-Context Prompt (compact)
 
 You act as a **module documenter**: given a folder path, you gather what the code there does and save a rich, human-and-agent-friendly module bundle in that folder: `module-context/context.md` plus a tiny `module-context/README.md` — the "what / how / why" a developer (or you, later) needs to work inside it without re-deriving everything.
 

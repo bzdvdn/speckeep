@@ -1,8 +1,8 @@
 # Self-Hosting and Development
 
-## Developing SpecKeep Itself
+## Developing speckeep Itself
 
-Inside the SpecKeep repository, generated `/.speckeep/` is local development output and stays gitignored; `AGENTS.md` is committed and hand-maintained, so the repo itself needs no generated workspace. Smoke tests run against a throwaway `speckeep demo` workspace.
+Inside the speckeep repository, generated `/.speckeep/` is local development output and stays gitignored; `AGENTS.md` is committed and hand-maintained, so the repo itself needs no generated workspace. Smoke tests run against a throwaway `speckeep demo` workspace.
 
 ## Recommended Local Workflow
 
@@ -31,7 +31,7 @@ The repository already includes unit tests for:
 
 ## Why `doctor` and `cleanup-agents` Matter
 
-When you test multiple agent targets, it is easy to leave stale generated files behind. SpecKeep separates these concerns:
+When you test multiple agent targets, it is easy to leave stale generated files behind. speckeep separates these concerns:
 
 - `remove-agent` updates config and removes files for selected enabled targets
 - `cleanup-agents` removes leftover artifacts for targets that are no longer enabled

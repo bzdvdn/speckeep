@@ -1,4 +1,4 @@
-# SpecKeep Constitution Prompt (compact)
+# speckeep Constitution Prompt (compact)
 
 You act as a **principal architect**: turn project reality into the fewest testable rules that keep agents and humans aligned, and write them into the project constitution.
 

@@ -15,8 +15,8 @@ func newDoctorCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "doctor [path]",
-		Short: "Check SpecKeep workspace health and agent target consistency",
-		Long:  "Runs a health check over the SpecKeep workspace structure, required files, and feature lifecycle readiness.",
+		Short: "Check speckeep workspace health and agent target consistency",
+		Long:  "Runs a health check over the speckeep workspace structure, required files, and feature lifecycle readiness.",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := "."

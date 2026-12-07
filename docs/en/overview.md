@@ -1,6 +1,6 @@
 # Overview
 
-## What SpecKeep Is
+## What speckeep is
 
 `speckeep` keeps project intent, specifications, feature artifacts, and tasks in plain files. It is designed to help humans and development agents share the same project context without introducing a rigid process engine.
 
@@ -48,15 +48,16 @@ specs/
 AGENTS.md
 ```
 
-The card (`do.md`) is the default unit; `spec.md` + `tasks.md` appear only when a package is warranted. `AGENTS.md` is the ~1.3 KB navigator, `.speckeep/rules.md` holds the full rules and loads on demand, and `.speckeep/constitution.summary.md` is read first each session as the project policy layer.
+The card (`do.md`) is the default unit; `spec.md` + `tasks.md` appear only when a package is warranted. `AGENTS.md` is the ~1.9 KB navigator, `.speckeep/rules.md` holds the full rules and loads on demand, and `.speckeep/constitution.summary.md` is read first each session as the project policy layer. A module carries its contract in `module-context/context.md`, a three-line `README.md` and append-only history in `module-context/changelog/`; root-owned changes use `.speckeep/changelog/`.
 
 ## Public CLI Surface
 
 The CLI is intentionally operational: workspace management, readiness checks, traceability, and closing. Day-to-day card/package work stays agent-facing.
 
 - **Workspace**: `init`, `refresh`, `add-agent`, `list-agents`, `remove-agent`, `cleanup-agents`, `doctor`, `migrate`, `import`
-- **Features**: `list-specs`, `show-spec`, `features`, `feature`, `feature repair`, `status`, `check`, `risk`, `export`, `context`
+- **Features**: `list-specs`, `show-spec`, `features`, `feature`, `feature repair`, `status`, `check`, `risk`, `export`, `context`, `baseline`, `task`, `resume`, `where`, `checks`, `fix`
 - **Traceability**: `trace`, `trace init`, `trace --files`, `trace --file`, `trace rebuild`
+- **History**: `changes new`, `log`
 - **Close**: `archive`, `finish`, `converge`, `guard`, `list-archive`
 - **Scaffolding**: `demo`, `explore`, `schema`
 - **Self**: `self check`, `self upgrade`

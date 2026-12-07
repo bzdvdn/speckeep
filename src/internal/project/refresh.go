@@ -668,7 +668,7 @@ func upsertManagedAgentsBlock(current, block string) string {
 		}
 	}
 
-	for _, header := range []string{"## SpecKeep", "## Draftspec"} {
+	for _, header := range []string{"## speckeep", "## SpecKeep", "## Draftspec"} {
 		if legacy := strings.Index(current, header); legacy >= 0 {
 			updated := current[:legacy] + block
 			return normalizeTrailingWhitespace(updated)

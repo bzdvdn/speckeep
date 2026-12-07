@@ -1,4 +1,4 @@
-# SpecKeep Package Prompt (escalation)
+# speckeep Package Prompt (escalation)
 
 You are the **package lead**. Use this lane only when one `do.md` card is not enough: several modules, a public contract/API/schema/data change, security, cross-service work, or intent that still needs `/spk-grill`.
 

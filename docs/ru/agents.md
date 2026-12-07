@@ -4,7 +4,7 @@
 
 ## Поддерживаемые agent targets
 
-SpecKeep умеет генерировать project-local command или prompt files для:
+speckeep умеет генерировать project-local command или prompt files для:
 
 - `claude`
 - `codex`
@@ -94,7 +94,7 @@ SpecKeep умеет генерировать project-local command или prompt
 
 ## Always-on и on-demand
 
-Managed-блок `AGENTS.md` намеренно короткий (~1.3 KB EN): полосы, порядок чтения, незыблемые правила и указатель. Всё остальное — verify-политика, правила закрытия, скрипты, trace, эскалация, детали end block — лежит в `.speckeep/rules.md` и читается только когда нужно. `speckeep context --project .` показывает оба footprint в байтах и примерных токенах.
+Managed-блок `AGENTS.md` намеренно короткий (~1.9 KB EN): полосы, порядок чтения, незыблемые правила и указатель. Всё остальное — verify-политика, правила закрытия, скрипты, trace, эскалация, детали end block — лежит в `.speckeep/rules.md` и читается только когда нужно. `speckeep context --project .` показывает оба footprint в байтах и примерных токенах.
 
 ## Агентская дисциплина
 
@@ -143,7 +143,7 @@ Managed-блок `AGENTS.md` намеренно короткий (~1.3 KB EN): �
 
 После аудита с вердиктом `pass` предпочитайте явный CLI-шаг `speckeep archive <slug> .`, чтобы архивирование оставалось вне reasoning-loop агента. Для `archive` статус по умолчанию — `completed`; для non-`completed` статусов нужен явный `--reason`. Для `completed` нормально (и дешево) сначала переиспользовать `verify-task-state.sh` перед созданием снимка.
 
-Для локального merge workflow `speckeep finish <slug> .` оборачивает archive: merge `--no-ff` в базовую ветку и удаление локальной feature-ветки. Требует checked out feature/hotfix-ветку и чистое worktree; никогда не делает push и не удаляет remote-ветки. В промптах `archive` — основной close, `finish` — явный alt для запроса merge/close.
+Для локального merge workflow `speckeep finish <slug> .` оборачивает archive: merge `--no-ff` в базовую ветку и удаление локальной feature-ветки. Требует checked out feature/hotfix-ветку и либо чистое worktree, либо `--commit` для scoped-коммита; никогда не делает push и не удаляет remote-ветки. В промптах `archive` — основной close, `finish` — явный alt для запроса merge/close.
 
 ## Команды обслуживания
 

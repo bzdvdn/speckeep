@@ -1,6 +1,6 @@
 # Roadmap
 
-This roadmap focuses on the next practical iterations for SpecKeep rather than a long speculative backlog.
+This roadmap focuses on the next practical iterations for speckeep rather than a long speculative backlog.
 
 ## Direction
 
@@ -10,7 +10,7 @@ speckeep positions itself through Proof Cards — between heavier spec-driven sy
 - lighter than spec-kit
 - optimized for agent-first workflows on real codebases
 
-## Current State — 2.0 development
+## Current State — 2.0
 
 Shipped in the 2.0 slice:
 
@@ -23,20 +23,22 @@ Shipped in the 2.0 slice:
 - archive: `completed` enforces closed tasks, `Proof:`, and the verify policy; parked statuses require a reason
 - closing: `archive` for PR/manual merge and `finish` for a local `--no-ff` merge (no push, no remote branch deletion)
 - token footprint: `speckeep context <slug>` reports per-artifact cost
+- work tools: `task` (validated close/edit/drop), `resume`, `where`, `checks` with saved proof logs
+- history: `module-context/` bundles with append-only fragments, `changes new`, `log` grouping by card
+- migrations: `migrate archive-layout` and `migrate module-layout`, both dry-runnable
 
 The iterations below describe direction, not a contract; shipped behavior is tracked in `CHANGELOG.md`.
 
-## Release Focus
+## Next Focus
 
-The immediate goal for SpecKeep is not to match heavier SDD systems in phase count, artifact count, or automation depth.
+The immediate goal for speckeep is not to match heavier SDD systems in phase count, artifact count, or automation depth.
 
 The immediate goal is to:
 
-- ship a lightweight release
-- test the workflow in real codebases and real agent sessions
+- validate 2.0.0 in real codebases and real agent sessions
 - validate that a strict-by-structure approach works without large default context
 
-Before those field tests, SpecKeep should prefer:
+Before those field tests, speckeep should prefer:
 
 - narrow default context over broad repository reads
 - cheap checks and readiness scripts over heavy orchestration
@@ -52,7 +54,7 @@ Lightweight guardrails for the next iterations:
 - traceability should improve through stable IDs and explicit references instead of new shared summary artifacts
 - `archive` should remain a compact historical record rather than becoming a new mutable working-memory layer
 
-Before those field tests, SpecKeep should avoid rushing into:
+Before those field tests, speckeep should avoid rushing into:
 
 - new mandatory phases
 - wider default inspect/verify context
@@ -164,11 +166,11 @@ Use caution with:
 
 ### Why this matters
 
-This makes SpecKeep easier to automate, easier to operate at scale, and stronger for long-lived existing codebases.
+This makes speckeep easier to automate, easier to operate at scale, and stronger for long-lived existing codebases.
 
 ## Always-On Quality Work
 
-Alongside feature work, SpecKeep should keep improving:
+Alongside feature work, speckeep should keep improving:
 
 - documentation consistency
 - unit test coverage
@@ -178,7 +180,7 @@ Alongside feature work, SpecKeep should keep improving:
 
 ## Not Planned Right Now
 
-SpecKeep should avoid these unless there is a very strong reason:
+speckeep should avoid these unless there is a very strong reason:
 
 - a heavy orchestration engine
 - mandatory checkpoint systems

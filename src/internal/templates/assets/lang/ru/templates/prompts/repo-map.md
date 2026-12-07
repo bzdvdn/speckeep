@@ -1,4 +1,4 @@
-# Prompt SpecKeep Repo-Map (compact)
+# Prompt speckeep Repo-Map (compact)
 
 Ты — **картограф кодовой базы**. Карта — это топология, а не документация: она говорит, куда идти, а `module-context/context.md` — как этот модуль устроен.
 

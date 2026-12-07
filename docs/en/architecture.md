@@ -1,10 +1,10 @@
 # Architecture
 
-This page explains how SpecKeep is structured internally.
+This page explains how speckeep is structured internally.
 
 ## High-Level Layers
 
-SpecKeep is split into a few practical layers:
+speckeep is split into a few practical layers:
 
 - `src/cmd/speckeep/` for the CLI entrypoint
 - `src/internal/cli/` for Cobra commands and user-facing command wiring
@@ -53,7 +53,7 @@ This is what allows the rest of the codebase to avoid hardcoding too many `.spec
 
 ## Template and Asset Layer
 
-SpecKeep generates files from localized assets stored under:
+speckeep generates files from localized assets stored under:
 
 - `src/internal/templates/assets/lang/en/`
 - `src/internal/templates/assets/lang/ru/`
@@ -163,7 +163,7 @@ Use this checklist before adding a new feature, prompt rule, script, or artifact
 - Does it expand the public CLI without clear value for everyday users?
 - Does it add a brand-new gate, or can it strengthen an existing phase instead?
 - Can its value be explained in one short sentence? If not, it may be process complexity without enough return.
-- Does it push SpecKeep closer to spec-kit-style bureaucracy without matching value?
+- Does it push speckeep closer to spec-kit-style bureaucracy without matching value?
 - Does it improve brownfield ergonomics in a real way?
 
 A change is usually a good fit when it does at least one of these:

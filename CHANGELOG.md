@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-08
 
 ### Added
 
@@ -333,7 +333,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`speckeep archive --compact`**: lean archive that stores only `summary.md` + `snapshot.sha` (git branch/commit/file list) instead of copying every artifact; restore re-creates files via `git show`. Requires a git repo with committed artifacts.
 - **Optional `data-model.md` and `plan.md` checks**: `check-tasks-ready`, `check-implement-ready`, and the new converge check treat missing `plan.md`/`data-model.md` as warnings (express mode) instead of errors.
 - **Skills-first agent support (20 targets)**: `speckeep init --agents <target>` now lays a composite `sdd` skill pack (root `SKILL.md` + one self-contained per-phase skill under `phases/`) into each target's standard skills directory (`.claude/skills/`, `.opencode/skills/`, `.codex/skills/`, `.gemini/skills/`, … plus `aider`'s `CONVENTIONS.md` pointer). All targets share one renderer (`agents/skill_pack.go`); per-command wrapper generation was removed.
-- **Skills-management subsystem removed**: `add-skill`, `list-skills`, `remove-skill`, `install-skills`, `skills-restore`, `sync-skills` (and the grouped `speckeep skills`), the `.speckeep/skills/manifest.yaml` flow, and the git/local skill installer are gone. SpecKeep now ships only its own workflow as skills.
+- **Skills-management subsystem removed**: `add-skill`, `list-skills`, `remove-skill`, `install-skills`, `skills-restore`, `sync-skills` (and the grouped `speckeep skills`), the `.speckeep/skills/manifest.yaml` flow, and the git/local skill installer are gone. speckeep now ships only its own workflow as skills.
 
 ### Removed
 
@@ -522,7 +522,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - New `opencode` agent target support:
-  - generates SpecKeep workflow wrappers under `.opencode/commands/`
+  - generates speckeep workflow wrappers under `.opencode/commands/`
   - included in agent target normalization, refresh/cleanup flows, skill installation paths, CLI help text, and EN/RU docs
   - OpenCode now participates in project-local skills installation under `.opencode/skills/<id>`
 - New skill checkout recovery command:
@@ -540,7 +540,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Legacy digest artifacts are now effectively retired from the default workflow:
   - `summary.md`, `spec.digest.md`, and `plan.digest.md` are no longer part of the canonical generated artifact set
   - readiness checks and generated guidance no longer depend on `*.digest` files
-  - existing repositories may keep old digest files temporarily, but SpecKeep no longer treats them as required operational inputs
+  - existing repositories may keep old digest files temporarily, but speckeep no longer treats them as required operational inputs
 - Skills lifecycle is now more self-healing and explicit:
   - `install-skills` auto-rehydrates missing git-backed checkouts from `.speckeep/skills/manifest.yaml` before installing into agent folders
   - `add-skill`, `sync-skills`, and `refresh` now maintain a managed root `.gitignore` block for `.speckeep/skills/checkouts/`
@@ -618,7 +618,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - clone + checkout into `.speckeep/skills/checkouts/<id>`
   - stored `resolved_commit` and `checkout_dir` in manifest entries
 - Skills validation in `doctor` (manifest consistency, refs, local paths, checkout state)
-- Skills section in managed SpecKeep block in `AGENTS.md`
+- Skills section in managed speckeep block in `AGENTS.md`
 - Sync path for skill artifacts (`refresh` + dedicated `sync-skills`)
 - Skill installation/reconciliation into target agent folders:
   - `.codex/skills/<id>`
@@ -710,4 +710,5 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [1.3.0]: https://github.com/bzdvdn/speckeep/releases/tag/v1.3.0
 [1.4.0]: https://github.com/bzdvdn/speckeep/releases/tag/v1.4.0
 [1.4.1]: https://github.com/bzdvdn/speckeep/releases/tag/v1.4.1
-[unreleased]: https://github.com/bzdvdn/speckeep/compare/v1.4.1...HEAD
+[2.0.0]: https://github.com/bzdvdn/speckeep/compare/v1.4.1...v2.0.0
+[unreleased]: https://github.com/bzdvdn/speckeep/compare/v2.0.0...HEAD

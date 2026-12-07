@@ -12,7 +12,7 @@ import (
 func newInternalCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:           "__internal",
-		Short:         "Internal SpecKeep helpers",
+		Short:         "Internal speckeep helpers",
 		Hidden:        true,
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -60,7 +60,7 @@ func newInternalCheckConstitutionCmd() *cobra.Command {
 			return renderCheckResult(cmd, result, err)
 		},
 	}
-	cmd.Flags().StringVar(&root, "root", ".", "SpecKeep project root")
+	cmd.Flags().StringVar(&root, "root", ".", "speckeep project root")
 	return cmd
 }
 
@@ -81,7 +81,7 @@ func newInternalCheckConstitutionReadyCmd() *cobra.Command {
 			return renderCheckResult(cmd, result, err)
 		},
 	}
-	cmd.Flags().StringVar(&root, "root", ".", "SpecKeep project root")
+	cmd.Flags().StringVar(&root, "root", ".", "speckeep project root")
 	return cmd
 }
 
@@ -183,7 +183,7 @@ func newInternalCheckReadyCmd() *cobra.Command {
 			}
 		},
 	}
-	cmd.Flags().StringVar(&root, "root", ".", "SpecKeep project root")
+	cmd.Flags().StringVar(&root, "root", ".", "speckeep project root")
 	return cmd
 }
 
@@ -208,7 +208,7 @@ func newInternalCheckSpecReadyCmd() *cobra.Command {
 			return renderCheckResult(cmd, result, err)
 		},
 	}
-	cmd.Flags().StringVar(&root, "root", ".", "SpecKeep project root")
+	cmd.Flags().StringVar(&root, "root", ".", "speckeep project root")
 	return cmd
 }
 
@@ -233,7 +233,7 @@ func newInternalCheckProposeReadyCmd() *cobra.Command {
 			return renderCheckResult(cmd, result, err)
 		},
 	}
-	cmd.Flags().StringVar(&root, "root", ".", "SpecKeep project root")
+	cmd.Flags().StringVar(&root, "root", ".", "speckeep project root")
 	return cmd
 }
 
@@ -254,7 +254,7 @@ func newInternalCheckInspectReadyCmd() *cobra.Command {
 			return renderCheckResult(cmd, result, err)
 		},
 	}
-	cmd.Flags().StringVar(&root, "root", ".", "SpecKeep project root")
+	cmd.Flags().StringVar(&root, "root", ".", "speckeep project root")
 	return cmd
 }
 
@@ -275,7 +275,7 @@ func newInternalCheckPlanReadyCmd() *cobra.Command {
 			return renderCheckResult(cmd, result, err)
 		},
 	}
-	cmd.Flags().StringVar(&root, "root", ".", "SpecKeep project root")
+	cmd.Flags().StringVar(&root, "root", ".", "speckeep project root")
 	return cmd
 }
 
@@ -296,7 +296,7 @@ func newInternalCheckTasksReadyCmd() *cobra.Command {
 			return renderCheckResult(cmd, result, err)
 		},
 	}
-	cmd.Flags().StringVar(&root, "root", ".", "SpecKeep project root")
+	cmd.Flags().StringVar(&root, "root", ".", "speckeep project root")
 	return cmd
 }
 
@@ -317,7 +317,7 @@ func newInternalCheckImplementReadyCmd() *cobra.Command {
 			return renderCheckResult(cmd, result, err)
 		},
 	}
-	cmd.Flags().StringVar(&root, "root", ".", "SpecKeep project root")
+	cmd.Flags().StringVar(&root, "root", ".", "speckeep project root")
 	return cmd
 }
 
@@ -338,7 +338,7 @@ func newInternalCheckVerifyReadyCmd() *cobra.Command {
 			return renderCheckResult(cmd, result, err)
 		},
 	}
-	cmd.Flags().StringVar(&root, "root", ".", "SpecKeep project root")
+	cmd.Flags().StringVar(&root, "root", ".", "speckeep project root")
 	return cmd
 }
 
@@ -363,7 +363,7 @@ func newInternalCheckArchiveReadyCmd() *cobra.Command {
 			return renderCheckResult(cmd, result, err)
 		},
 	}
-	cmd.Flags().StringVar(&root, "root", ".", "SpecKeep project root")
+	cmd.Flags().StringVar(&root, "root", ".", "speckeep project root")
 	return cmd
 }
 
@@ -388,7 +388,7 @@ func newInternalInspectSpecCmd() *cobra.Command {
 			return renderCheckResult(cmd, result, err)
 		},
 	}
-	cmd.Flags().StringVar(&root, "root", ".", "SpecKeep project root")
+	cmd.Flags().StringVar(&root, "root", ".", "speckeep project root")
 	return cmd
 }
 
@@ -409,7 +409,7 @@ func newInternalVerifyTaskStateCmd() *cobra.Command {
 			return renderCheckResult(cmd, result, err)
 		},
 	}
-	cmd.Flags().StringVar(&root, "root", ".", "SpecKeep project root")
+	cmd.Flags().StringVar(&root, "root", ".", "speckeep project root")
 	return cmd
 }
 

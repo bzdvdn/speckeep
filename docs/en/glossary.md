@@ -26,7 +26,7 @@ The group of files stored under `specs/active/<slug>/`, typically including `spe
 
 ## Tasks
 
-The executable breakdown of a feature's spec (and plan when present). In SpecKeep, `tasks.md` lives inside the feature artifact set, next to `plan.md` when that artifact exists.
+The executable breakdown of a feature's spec (and plan when present). In speckeep, `tasks.md` lives inside the feature artifact set, next to `plan.md` when that artifact exists.
 
 ## Implement
 
@@ -66,11 +66,11 @@ An optional bounded bug loop: reproduce → minimize → hypothesize → instrum
 
 ## Resume
 
-A thin in-session handoff: a short state packet (phase, tasks, next open task, blockers) that creates no artifact. Use handoff when the state must be shared with a person.
+The retired skill. `speckeep resume <slug> .` prints a read-only packet: phase, next open task, its `Touches:`, module context, checks, and blockers. It creates no artifact.
 
 ## Handoff
 
-A shareable summary of the current feature state so another session or teammate can continue without re-reading the artifact set.
+Retired command. Share a session with `speckeep resume`; share a closed feature with its archive `summary.md`.
 
 ## Hotfix
 
@@ -90,7 +90,7 @@ An optional plan artifact used only when uncertainty, external investigation, or
 
 ## Agent Target
 
-A supported agent ecosystem for which SpecKeep can generate project-local command or prompt files, such as `claude`, `codex`, `copilot`, `cursor`, `kilocode`, `opencode`, or `trae`.
+A supported agent ecosystem for which speckeep can generate project-local command or prompt files, such as `claude`, `codex`, `copilot`, `cursor`, `kilocode`, `opencode`, or `trae`.
 
 ## Orphaned Agent Artifact
 
@@ -118,7 +118,7 @@ A stable identifier for an acceptance criterion, such as `AC-001`. It helps keep
 
 ## Traceability
 
-The practice of linking implementation evidence (files and tests) back to tasks and acceptance criteria using stable IDs. In SpecKeep, this is achieved via `Proof:` entries recorded in `tasks.md` under each completed task — evidence lives there, not in source-code markers.
+The practice of linking implementation evidence (files and tests) back to tasks and acceptance criteria using stable IDs. In speckeep, this is achieved via `Proof:` entries recorded in `tasks.md` under each completed task — evidence lives there, not in source-code markers.
 
 ## Lazy Decomposition
 

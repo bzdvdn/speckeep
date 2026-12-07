@@ -14,7 +14,7 @@ func newRemoveAgentCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "remove-agent [path]",
-		Short: "Remove agent targets and their generated files from an existing SpecKeep project",
+		Short: "Remove agent targets and their generated files from an existing speckeep project",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := "."

@@ -27,9 +27,9 @@ func renderSpecgateBanner(cmd *cobra.Command) string {
 	color := useColor(out)
 
 	art := strings.TrimLeft(speckeepASCII, "\n") + "\n"
-	tagline := "SpecKeep — Spec-Driven Development Toolkit\n"
+	tagline := "speckeep — Spec-Driven Development Toolkit\n"
 	if cmd != nil && cmd.Root() != nil && cmd != cmd.Root() {
-		tagline = fmt.Sprintf("SpecKeep — %s\n", cmd.CommandPath())
+		tagline = fmt.Sprintf("speckeep — %s\n", cmd.CommandPath())
 	}
 
 	if !color {

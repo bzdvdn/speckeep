@@ -23,7 +23,7 @@ Two lighter lanes keep package features closing fast without artifact bloat:
 
 For new projects (Greenfield), work begins with a **Constitution** phase that codifies both the process rules and the project's technical foundation.
 
-SpecKeep assumes branch-based delivery: each active feature should be developed in its own git branch, with the feature spec and artifact set acting as the shared source of truth instead of a mutable global memory file. The default branch naming convention is `feature/<slug>`.
+speckeep assumes branch-based delivery: each active feature should be developed in its own git branch, with the feature spec and artifact set acting as the shared source of truth instead of a mutable global memory file. The default branch naming convention is `feature/<slug>`.
 
 ### Starting the next feature
 
@@ -87,7 +87,7 @@ Suggested semantics:
 - `concerns`: the workflow can continue, but warnings or open questions should be resolved soon
 - `blocked`: the next workflow step would otherwise proceed on missing or contradictory information
 
-When an inspection report is persisted to disk, SpecKeep should use this canonical path:
+When an inspection report is persisted to disk, speckeep should use this canonical path:
 
 - `specs/active/<slug>/inspect.md`
 
@@ -96,14 +96,14 @@ Persisted inspect and verify reports should start with a machine-readable metada
 
 Stable acceptance IDs such as `AC-001` make traceability lighter and easier to validate.
 
-SpecKeep should prefer cheap helper findings as the first evidence layer for inspect:
+speckeep should prefer cheap helper findings as the first evidence layer for inspect:
 
 - `check-inspect-ready` and `inspect-spec` should establish structural findings before the agent widens scope
 - helper findings may carry categories such as `structure`, `traceability`, `ambiguity`, `consistency`, and `readiness`
 - the inspect agent should preserve those findings in the report and only add reasoning where the cheap checks cannot prove the claim directly
 - helper findings should not be silently ignored just because the broader narrative sounds acceptable
 
-For cheap `spec <-> plan` consistency checks, SpecKeep should prefer this scope:
+For cheap `spec <-> plan` consistency checks, speckeep should prefer this scope:
 
 - always load: `CONSTITUTION.md`, `spec.md`
 - load if needed: `plan.md`, `tasks.md`
@@ -136,7 +136,7 @@ Produces technical design artifacts for one feature package:
 
 Turns the plan (when present) or the spec into executable tasks. `tasks.md` lives next to other feature artifacts inside `specs/active/<slug>/`.
 
-SpecKeep uses **Lazy Decomposition** to keep context narrow:
+speckeep uses **Lazy Decomposition** to keep context narrow:
 
 - **Phase `tasks`**: Produces a phase-based map tied to functional boundaries. The task count is not capped: a package uses as many tasks as the deliverable needs; micro-tasks (1-5 lines of code) are still discouraged. One artifact may take several passes — a session is not a deliverable.
 - **Phase `implement`**: The agent can perform **In-place Decomposition** by adding indented sub-tasks (e.g., `T1.1.1`) to the active task only.
@@ -163,7 +163,7 @@ Executes unfinished tasks and updates `tasks.md`.
 
 **Spec evolution** is allowed and expected: implementation often reveals a missing requirement or a wrong assumption. In that case update `spec.md` and `tasks.md` together — new or amended `AC-*` plus the task that covers it — and continue. Never leave the spec ahead of the tasks. Anything larger (new scope, design change) is still a stop: re-run `/spk-package <slug>`. Structural drift stays deterministic: `converge` and `check` report `acceptance_not_covered` and `unknown_acceptance_reference` when the AC set and task coverage disagree.
 
-Default behavior should remain full-run: without explicit scope flags, SpecKeep continues through all unfinished tasks in task-list order.
+Default behavior should remain full-run: without explicit scope flags, speckeep continues through all unfinished tasks in task-list order.
 
 Selective execution is allowed when the user explicitly narrows scope:
 
@@ -174,15 +174,15 @@ Selective execution is allowed when the user explicitly narrows scope:
 
 `--phase` and `--tasks` should not be combined in the same run.
 
-When selective execution skips unfinished earlier work, SpecKeep should warn about the sequencing risk without silently broadening scope.
+When selective execution skips unfinished earlier work, speckeep should warn about the sequencing risk without silently broadening scope.
 
-During implementation, SpecKeep should emit short runtime progress updates whenever it starts or completes a phase in the active execution scope.
+During implementation, speckeep should emit short runtime progress updates whenever it starts or completes a phase in the active execution scope.
 
 Evidence for completed work is recorded as `Proof:` entries in `tasks.md` — that is what `speckeep trace`, `speckeep doctor`, and archive gates read; there are no trace markers in source code.
 
 For every completed task (`[x]`) in `tasks.md`, write a `Proof:` line directly under the checked task:
 
-- format: `Proof: <kind> <path> [<anchor>]`, where `kind` is `code|test|docs|chore` (or `command exit=0 <cmd>`, or `manual <path> <note>`), `path` is a repo-root-relative path, and `anchor` is the owning function/test/type name (optional but recommended)
+- format: `Proof: <kind> <path> [<anchor>]`, where file kinds are `code|test|docs|chore|manual <path>`, or use `command exit=0 <cmd>`, `path` is a repo-root-relative path, and `anchor` is the owning function/test/type name (optional but recommended)
 - examples: `Proof: code src/handlers/export.go ExportHandler`, `Proof: test src/tests/export_test.go TestExportFlow`, `Proof: docs docs/export.md`
 - a `[x]` task without at least one `Proof:` entry is NOT done; `speckeep check` and a `completed` archive block it
 - `Proof:` entries MUST point to existing files (missing file is a hardened error); anchors SHOULD resolve to owning symbols (missing anchor is a warning)
@@ -264,7 +264,7 @@ Archive is CLI-only. For `completed`, the feature must be deterministically prov
 
 ### `finish`
 
-Local-merge close for a completed feature: `speckeep finish <slug> .` archives the feature, commits the archive snapshot on the feature branch, merges the branch into the base branch with `--no-ff`, and deletes the local feature branch. It requires the feature/hotfix branch checked out and a clean worktree; the target defaults to `main`, then `master` (`--into <branch>` overrides, e.g. `--into dev`; the branch must exist locally). It never pushes and never deletes remote branches. Use `archive` instead when merging via a pull request, or for deferred/abandoned features.
+Local-merge close for a completed feature: `speckeep finish <slug> .` archives the feature, commits the archive snapshot on the feature branch, merges the branch into the base branch with `--no-ff`, and deletes the local feature branch. It requires the feature/hotfix branch checked out and either a clean worktree or `--commit` (scoped to the feature's Touches and artifacts); the target defaults to `main`, then `master` (`--into <branch>` overrides, e.g. `--into dev`; the branch must exist locally). It never pushes and never deletes remote branches. Use `archive` instead when merging via a pull request, or for deferred/abandoned features.
 
 ## Optional Commands
 
@@ -282,12 +282,9 @@ These commands sit beside the phase chain. None of them is a gate and none is re
 | `do:research` | a technical unknown must be resolved from primary sources | `research.md` |
 | `do:diagnose` | a bug's cause is unknown | none (fix + regression test) |
 | `do:hotfix` | the cause is known and the fix is small | `hotfix.md` |
-| `resume` | a fresh session must pick up the feature quickly | none |
-| `handoff` | the state must be shared with a person or another session | handoff summary |
-| `recap` | you want a project-wide status board | none |
-| `rollback` | completed tasks must return to unfinished | `tasks.md` |
+| `speckeep resume <slug>` | a fresh session must pick up the feature quickly | none (read-only packet) |
 
-`/spk-grill` and `do:research` end by pointing at `/spk-do` or `/spk-package`; they never write a spec themselves. `resume` writes nothing and is deliberately thinner than `handoff`. Legacy phase names (`inspect`, `verify`, `converge`, `challenge`, `scope`) are audit modes inside `/spk-audit`; their prompt files are no longer generated.
+`/spk-grill` and `do:research` end by pointing at `/spk-do` or `/spk-package`; they never write a spec themselves. The retired `handoff`, `recap`, and `rollback` commands have no artifact: use `speckeep status`, `speckeep resume`, or the end block. Legacy phase names (`inspect`, `verify`, `converge`, `challenge`, `scope`) are audit modes inside `/spk-audit`; their prompt files are no longer generated.
 
 ## Closing a Feature
 

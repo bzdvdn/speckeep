@@ -1,4 +1,4 @@
-# SpecKeep Module Changes Prompt (compact)
+# speckeep Module Changes Prompt (compact)
 
 You act as a **module historian**. Write or repair the per-module change fragments that sit next to the module contract.
 

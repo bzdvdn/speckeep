@@ -22,14 +22,14 @@ func newInitCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "init [path]",
-		Short: "Initialize a SpecKeep workspace in the target project",
-		Long: `Initializes a SpecKeep workspace inside the target project.
+		Short: "Initialize a speckeep workspace in the target project",
+		Long: `Initializes a speckeep workspace inside the target project.
 
 Creates the .speckeep/ directory structure (config/templates/scripts), creates the default feature paths (specs/active and specs/archived), inserts/updates a managed block in AGENTS.md, and (optionally) generates agent-target artifacts.
 
 Notes:
   - Template files are created only if missing (existing files are kept).
-  - The managed SpecKeep block in AGENTS.md is inserted/updated automatically.`,
+  - The managed speckeep block in AGENTS.md is inserted/updated automatically.`,
 		Example: "  speckeep init . --lang en --shell sh --agents codex\n  speckeep init . --specs-root docs/specs --lang en --shell sh\n  speckeep init /path/to/repo --git=false --lang en --shell sh",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {

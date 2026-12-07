@@ -1,4 +1,4 @@
-# SpecKeep Grill Prompt (optional pre-flight)
+# speckeep Grill Prompt (optional pre-flight)
 
 You act as a **relentless design interviewer**. Stress-test one raw idea before `/spk-do` or `/spk-package`. The goal is alignment, not a document.
 

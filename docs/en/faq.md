@@ -65,11 +65,11 @@ Use `doctor` after either one if you want to verify workspace health.
 
 Use `speckeep refresh [path]`.
 
-`refresh` updates only SpecKeep-managed generated artifacts such as `.speckeep/templates/`, `.speckeep/scripts/`, `.speckeep/speckeep.yaml`, project-local agent files, and the managed SpecKeep block in `AGENTS.md`.
+`refresh` updates only speckeep-managed generated artifacts such as `.speckeep/templates/`, `.speckeep/scripts/`, `.speckeep/speckeep.yaml`, project-local agent files, and the managed speckeep block in `AGENTS.md`.
 
 It does not modify authored feature state contents such as `constitution.md`, `specs/active/`, or `specs/archived/`, but it can safely move the specs/archive directories via `--specs-dir` / `--archive-dir`.
 
-## Why does SpecKeep keep `Given / When / Then` in English even in Russian docs?
+## Why does speckeep keep `Given / When / Then` in English even in Russian docs?
 
 Those markers are intentionally canonical. They are easier for agents to recognize consistently and easier for validation rules to enforce.
 
@@ -98,11 +98,11 @@ Identifiers such as `AC-001` make traceability cheaper and clearer across specs,
 
 `/spk-audit evidence <slug>` is the optional confirmation after implementation: are the ACs actually evidenced, do the tasks hold up, is the diff safe to merge? With `workflow.verify: required` it becomes mandatory before archive; otherwise `speckeep check` plus `Proof:` is enough.
 
-## How much context does SpecKeep add?
+## How much context does speckeep add?
 
 Less than the code you read. Typical numbers in v2.0:
 
-- always-on guidance: `AGENTS.md` block ~1.3 KB EN / ~1.8 KB RU plus `constitution.summary.md` (~0.3–0.6 KB)
+- always-on guidance: `AGENTS.md` block ~1.9 KB EN / ~2.7 KB RU plus `constitution.summary.md` (~0.3–0.6 KB)
 - on demand: `.speckeep/rules.md` ~4.8 KB EN / ~6.5 KB RU, one lane prompt `/spk-do` ~3.8 KB EN / ~5.9 KB RU
 - a package lifecycle (spec → tasks → implement): ~15–20 KB EN / ~20–27 KB RU
 

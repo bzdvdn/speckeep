@@ -22,7 +22,7 @@ func newMigrateCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "migrate [path]",
-		Short: "Migrate safe legacy SpecKeep artifacts to canonical paths",
+		Short: "Migrate safe legacy speckeep artifacts to canonical paths",
 		Args:  cobra.MaximumNArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := "."

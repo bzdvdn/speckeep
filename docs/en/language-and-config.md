@@ -2,7 +2,7 @@
 
 ## Supported Languages
 
-SpecKeep currently supports:
+speckeep currently supports:
 
 - `en`
 - `ru`
@@ -42,7 +42,7 @@ Records the preferred language for new or edited code comments during `implement
 
 ## Canonical BDD Markers
 
-Even when `docs` is set to Russian, SpecKeep keeps `Given / When / Then` as canonical acceptance markers. The surrounding text should still follow the configured documentation language.
+Even when `docs` is set to Russian, speckeep keeps `Given / When / Then` as canonical acceptance markers. The surrounding text should still follow the configured documentation language.
 
 ## Config File
 

@@ -35,8 +35,8 @@ English · [Русский](README.ru.md) · [Docs](https://bzdvdn.github.io/spe
 
 ```bash
 # 0. Install — npm is the recommended path (or use npx without installing)
-npm install -g speckeep@1.4.1
-# npx speckeep@1.4.1 demo ./my-demo
+npm install -g speckeep@2.0.0
+# npx speckeep@2.0.0 demo ./my-demo
 
 # 1. Try it instantly — no project setup needed
 speckeep demo ./my-demo
@@ -71,7 +71,7 @@ speckeep solves this with **discipline per token** — minimal file-based struct
 - **Independent audit** (`/spk-audit`) — one skill for intent, evidence, diff, loop, and scope; optional report
 - **CI gate** (`speckeep guard`) — machine-verifiable "is every feature closeable now?"
 - **One-pass `/spk-do`** — an ordinary task closes with one `do.md` (Goal/AC/tasks/proof), no `spec`/`plan`/`tasks`
-- **Lean always-on** — `AGENTS.md` stays ~1.3 KB; full rules live in `.speckeep/rules.md` and load on demand (`speckeep context --project .` proves the footprint)
+- **Lean always-on** — `AGENTS.md` stays ~1.9 KB EN / ~2.7 KB RU; full rules live in `.speckeep/rules.md` and load on demand (`speckeep context --project .` proves the footprint)
 - **Package `/spk-package`** — escalation for multi-surface/risky work: `spec` + `tasks` (+ `data-model.md`/contracts when needed), then a checkpoint for your approval before any code; package is self-contained (no legacy phase prompts)
 - **Drop-in migration** (`speckeep import openspec|speckit`) — convert OpenSpec/Spec Kit feature packages into speckeep layout in seconds
 - **Local finish** (`speckeep finish`) — archive, merge `--no-ff`, and delete the local feature branch; `archive` remains for PR/manual merge
@@ -92,7 +92,7 @@ context → /spk-package (spec + tasks) → ...      # package escalation
 
 `/spk-do` is the default entry: one task, one `do.md`, `Proof:`, and `speckeep check`. `spec`/`plan`/`tasks` are created only on escalation: several modules, a public contract/API/schema/data change, security, or unclear intent. The constitution is mandatory: `speckeep check`, `guard`, and `archive` block if it is missing or empty; the next step is `/spk-constitution`. `verify` remains an optional audit; a `completed` archive requires `Proof:` for every `[x]`, while `deferred`/`abandoned` can archive incomplete work with a reason.
 
-Each phase loads only the minimum context. Optional skills: `/spk-grill` (pre-flight design tree), `/spk-audit` (independent audit), `/spk-repo-map`, `/spk-module-context`, `/spk-module-changes`, `/spk-glossary`. `research`, `diagnose`, and `hotfix` are `/spk-do` modes; `handoff`, `resume`, `recap`, and `rollback` are retired — `speckeep status` and the end block replace them.
+Each phase loads only the minimum context. Optional skills: `/spk-grill` (pre-flight design tree), `/spk-audit` (independent audit), `/spk-repo-map`, `/spk-module-context`, `/spk-module-changes`, `/spk-glossary`. `research`, `diagnose`, and `hotfix` are `/spk-do` modes; `handoff`, `recap`, and `rollback` are retired, and the `resume` skill is retired too — `speckeep resume` is a read-only packet, and `speckeep status` plus the end block replace the rest.
 
 ---
 
@@ -120,6 +120,8 @@ speckeep check <slug> [path] [--json]
 speckeep check [path] --all [--json]
 speckeep feature <slug> [path]
 speckeep features [path]
+speckeep context <slug> [path] [--project]
+speckeep baseline <slug> [path]
 speckeep list-specs [path]
 speckeep show-spec <name> [path]
 speckeep trace <slug> [path] [--tests|--files]
@@ -142,7 +144,7 @@ speckeep archive <slug> [path] [--compact]
 speckeep finish <slug> [path] [--into <branch>] [--commit] [--allow-unmapped] [--dry-run]
 speckeep list-archive [path] [--status <status>] [--since <YYYY-MM-DD>] [--json]
 speckeep self check | self upgrade
-speckeep migrate [path] [--archive-layout|--module-layout] [--dry-run]
+speckeep migrate [archive-layout|module-layout] [path] [--dry-run]
 speckeep add-agent | list-agents | remove-agent | cleanup-agents [path]
 ```
 
@@ -154,7 +156,7 @@ Agent support is **skills-first**: `speckeep init --agents opencode,claude` lays
 
 ## CI
 
-Use the bundled GitHub Action to keep every pull request green against the SpecKeep gate:
+Use the bundled GitHub Action to keep every pull request green against the speckeep gate:
 
 ```yaml
 - uses: bzdvdn/speckeep/.github/actions/speckeep@main
@@ -168,19 +170,19 @@ It installs speckeep, detects changed `specs/active/<slug>/` features, and runs 
 
 ## Install
 
-**Recommended — npm** (current release: **v1.4.1**). The npm launcher downloads the matching native binary for your OS/arch, so PATH usually just works:
+**Recommended — npm** (current release: **v2.0.0**). The npm launcher downloads the matching native binary for your OS/arch, so PATH usually just works:
 
 ```bash
-npm install -g speckeep@1.4.1
+npm install -g speckeep@2.0.0
 
 # or run without a global install
-npx speckeep@1.4.1 init my-project --lang en --agents claude
+npx speckeep@2.0.0 init my-project --lang en --agents claude
 ```
 
 **Native installer (Linux / macOS):**
 
 ```bash
-VERSION=v1.4.1
+VERSION=v2.0.0
 curl -fsSL "https://raw.githubusercontent.com/bzdvdn/speckeep/${VERSION}/scripts/install.sh" | bash -s -- --version "${VERSION}"
 # --add-to-path registers the install directory in PATH
 ```
@@ -188,10 +190,10 @@ curl -fsSL "https://raw.githubusercontent.com/bzdvdn/speckeep/${VERSION}/scripts
 **Windows (PowerShell):**
 
 ```powershell
-npm install -g speckeep@1.4.1
+npm install -g speckeep@2.0.0
 
 # Native alternative
-$version="v1.4.1"
+$version="v2.0.0"
 $env:SPECKEEP_VERSION=$version
 powershell -ExecutionPolicy Bypass -c "iwr -useb https://raw.githubusercontent.com/bzdvdn/speckeep/$version/scripts/install.ps1 | iex"
 ```
@@ -218,7 +220,7 @@ speckeep self upgrade   # download, sha256-verify, and replace in place
 **Build from source:**
 
 ```bash
-go build -ldflags "-X speckeep/src/internal/cli.Version=v1.4.1" -o bin/speckeep ./src/cmd/speckeep
+go build -ldflags "-X speckeep/src/internal/cli.Version=v2.0.0" -o bin/speckeep ./src/cmd/speckeep
 ```
 
 ---

@@ -1,4 +1,4 @@
-# Prompt grill SpecKeep (опциональный pre-flight)
+# Prompt grill speckeep (опциональный pre-flight)
 
 Ты — **настойчивый дизайн-интервьюер**. Прожарь одну сырую идею до `/spk-do` или `/spk-package`. Цель — согласованность, а не документ.
 

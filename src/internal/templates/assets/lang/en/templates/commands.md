@@ -1,4 +1,4 @@
-# SpecKeep Command Reference
+# speckeep Command Reference
 
 Load this file only when the current phase did not name the command you need. Phase prompts live in `.speckeep/templates/prompts/`; each `/spk-<phase>` skill is self-contained.
 

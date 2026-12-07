@@ -49,7 +49,7 @@ func newInternalListOpenTasksCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&root, "root", ".", "SpecKeep project root")
+	cmd.Flags().StringVar(&root, "root", ".", "speckeep project root")
 	return cmd
 }
 
@@ -92,7 +92,7 @@ func newInternalListSpecsCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&root, "root", ".", "SpecKeep project root")
+	cmd.Flags().StringVar(&root, "root", ".", "speckeep project root")
 	return cmd
 }
 
@@ -134,7 +134,7 @@ func newInternalShowSpecCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&root, "root", ".", "SpecKeep project root")
+	cmd.Flags().StringVar(&root, "root", ".", "speckeep project root")
 	return cmd
 }
 
@@ -176,8 +176,8 @@ func newInternalLinkAgentsCmd() *cobra.Command {
 				return err
 			}
 			content := string(contentBytes)
-			if strings.Contains(content, "## SpecKeep") {
-				fmt.Fprintf(cmd.OutOrStdout(), "SpecKeep block already present in %s\n", agentsFile)
+			if strings.Contains(content, "## speckeep") {
+				fmt.Fprintf(cmd.OutOrStdout(), "speckeep block already present in %s\n", agentsFile)
 				return nil
 			}
 
@@ -192,11 +192,11 @@ func newInternalLinkAgentsCmd() *cobra.Command {
 			if err := os.WriteFile(agentsPath, []byte(content), 0o644); err != nil {
 				return err
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "SpecKeep block added to %s\n", agentsFile)
+			fmt.Fprintf(cmd.OutOrStdout(), "speckeep block added to %s\n", agentsFile)
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&root, "root", ".", "SpecKeep project root")
+	cmd.Flags().StringVar(&root, "root", ".", "speckeep project root")
 	return cmd
 }
 

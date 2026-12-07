@@ -1,6 +1,6 @@
 # Обзор
 
-## Что такое SpecKeep
+## Что такое speckeep
 
 `speckeep` хранит намерение проекта, спецификации, feature artifacts и задачи в обычных файлах. Цель инструмента — дать людям и агентам один и тот же проектный контекст без жесткого процессного движка.
 
@@ -48,15 +48,16 @@ specs/
 AGENTS.md
 ```
 
-Карточка (`do.md`) — дефолтная единица; `spec.md` + `tasks.md` появляются только когда нужен package. `AGENTS.md` — навигатор на ~1.3 KB, `.speckeep/rules.md` держит полные правила и читается по требованию, а `.speckeep/constitution.summary.md` загружается первым в каждой сессии как policy-слой проекта.
+Карточка (`do.md`) — дефолтная единица; `spec.md` + `tasks.md` появляются только когда нужен package. `AGENTS.md` — навигатор на ~1.9 KB, `.speckeep/rules.md` держит полные правила и читается по требованию, а `.speckeep/constitution.summary.md` загружается первым в каждой сессии как policy-слой проекта. Модуль держит контракт в `module-context/context.md`, трёхстрочный `README.md` и append-only историю в `module-context/changelog/`; корневые изменения — в `.speckeep/changelog/`.
 
 ## Публичный CLI
 
 CLI намеренно операционный: управление воркспейсом, проверки готовности, трассируемость и закрытие. Ежедневная работа с карточкой/package остаётся agent-facing.
 
 - **Workspace**: `init`, `refresh`, `add-agent`, `list-agents`, `remove-agent`, `cleanup-agents`, `doctor`, `migrate`, `import`
-- **Фичи**: `list-specs`, `show-spec`, `features`, `feature`, `feature repair`, `status`, `check`, `risk`, `export`, `context`
+- **Фичи**: `list-specs`, `show-spec`, `features`, `feature`, `feature repair`, `status`, `check`, `risk`, `export`, `context`, `baseline`, `task`, `resume`, `where`, `checks`, `fix`
 - **Трассируемость**: `trace`, `trace init`, `trace --files`, `trace --file`, `trace rebuild`
+- **История**: `changes new`, `log`
 - **Закрытие**: `archive`, `finish`, `converge`, `guard`, `list-archive`
 - **Скаффолдинг**: `demo`, `explore`, `schema`
 - **Self**: `self check`, `self upgrade`

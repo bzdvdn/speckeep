@@ -10,7 +10,7 @@ import (
 func newListAgentsCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "list-agents [path]",
-		Short: "List enabled agent targets for an existing SpecKeep project",
+		Short: "List enabled agent targets for an existing speckeep project",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := "."

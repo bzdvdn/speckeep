@@ -243,9 +243,9 @@ func Initialize(root string, options InitOptions) (InitResult, error) {
 	}
 	result.AgentsSnippetChanged = changed
 	if changed {
-		messages = append(messages, "updated AGENTS.md with SpecKeep guidance")
+		messages = append(messages, "updated AGENTS.md with speckeep guidance")
 	} else {
-		messages = append(messages, "kept existing AGENTS.md SpecKeep guidance")
+		messages = append(messages, "kept existing AGENTS.md speckeep guidance")
 	}
 	result.AgentArtifactMessages = ensureAgentFiles(root, normalizedAgentTargets, languages.Agent, cfg.Runtime.Shell)
 	messages = append(messages, result.AgentArtifactMessages...)

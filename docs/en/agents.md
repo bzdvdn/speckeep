@@ -4,7 +4,7 @@
 
 ## Supported Agent Targets
 
-SpecKeep can generate project-local command or prompt files for:
+speckeep can generate project-local command or prompt files for:
 
 - `claude`
 - `codex`
@@ -94,7 +94,7 @@ There is no router skill: each `<target>/spk-*/SKILL.md` is its own top-level sk
 
 ## Always-on vs on-demand
 
-The managed `AGENTS.md` block is deliberately short (~1.3 KB EN): lanes, the read order, the non-negotiables, and a pointer. Everything else — verify-gate policy, close rules, scripts, trace, escalation, end-block details — lives in `.speckeep/rules.md` and is read only when the work needs it. `speckeep context --project .` reports both footprints in bytes and rough tokens.
+The managed `AGENTS.md` block is deliberately short (~1.9 KB EN): lanes, the read order, the non-negotiables, and a pointer. Everything else — verify-gate policy, close rules, scripts, trace, escalation, end-block details — lives in `.speckeep/rules.md` and is read only when the work needs it. `speckeep context --project .` reports both footprints in bytes and rough tokens.
 
 ## Agent Discipline
 
@@ -143,7 +143,7 @@ Generated skills include:
 
 After an audit `pass`, prefer the explicit CLI follow-up `speckeep archive <slug> .` so archiving stays outside the agent reasoning loop. Default archive status is `completed`; non-`completed` statuses require an explicit `--reason`. For `completed`, it is fine (and cheap) to reuse `verify-task-state.sh` before creating the snapshot.
 
-For local merge workflows, `speckeep finish <slug> .` wraps archive with a `--no-ff` merge into the base branch and deletes the local feature branch. It requires the feature/hotfix branch checked out and a clean worktree; it never pushes or deletes remote branches. Prompts offer `archive` as the primary close and `finish` as the explicit alt for a merge/close request.
+For local merge workflows, `speckeep finish <slug> .` wraps archive with a `--no-ff` merge into the base branch and deletes the local feature branch. It requires the feature/hotfix branch checked out and either a clean worktree or `--commit` for a scoped commit; it never pushes or deletes remote branches. Prompts offer `archive` as the primary close and `finish` as the explicit alt for a merge/close request.
 
 ## Maintenance Commands
 

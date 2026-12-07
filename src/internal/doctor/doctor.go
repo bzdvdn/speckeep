@@ -170,10 +170,10 @@ func Check(ctx context.Context, root string) (Result, error) {
 	if content, err := os.ReadFile(agentsPath); err == nil {
 		text := string(content)
 		if !strings.Contains(text, ".speckeep/rules.md") {
-			findings = append(findings, Finding{Level: "warning", Message: "AGENTS.md does not point at .speckeep/rules.md — run `speckeep refresh .` to sync the managed SpecKeep block"})
+			findings = append(findings, Finding{Level: "warning", Message: "AGENTS.md does not point at .speckeep/rules.md — run `speckeep refresh .` to sync the managed speckeep block"})
 		}
 		if !strings.Contains(text, "/spk-repo-map") {
-			message := "AGENTS.md is missing /spk-repo-map guidance — run `speckeep refresh .` to sync the managed SpecKeep block"
+			message := "AGENTS.md is missing /spk-repo-map guidance — run `speckeep refresh .` to sync the managed speckeep block"
 			if deprecatedSpkDotPattern.MatchString(text) {
 				message = "AGENTS.md still uses the deprecated /spk.* slash form — run `speckeep refresh .` to switch to /spk-*"
 			}

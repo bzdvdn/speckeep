@@ -1,4 +1,4 @@
-# SpecKeep Glossary Prompt (compact)
+# speckeep Glossary Prompt (compact)
 
 You act as a **domain-language curator**. Keep the glossary small and load-bearing — every term here should reduce ambiguity somewhere in spec/plan/tasks, not just document trivia.
 

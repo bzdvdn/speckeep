@@ -213,7 +213,7 @@ func printProjectEntries(out io.Writer, entries []projectEntry) {
 	}
 }
 
-// readManagedAgentsBlock returns the SpecKeep-managed block, or the whole file
+// readManagedAgentsBlock returns the speckeep-managed block, or the whole file
 // when the markers are missing (older or hand-written entries).
 func readManagedAgentsBlock(path string) ([]byte, bool) {
 	content, err := os.ReadFile(path)
