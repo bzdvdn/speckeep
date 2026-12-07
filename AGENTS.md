@@ -1,6 +1,6 @@
 # speckeep — Agent Guide
 
-Lightweight SDD kit for development agents. Module: `speckeep` (Go).
+Lightweight Proof Cards kit for development agents. Module: `speckeep` (Go).
 
 ## Map
 

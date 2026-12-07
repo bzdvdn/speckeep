@@ -71,7 +71,7 @@ const ruV1Sidebar = ruSidebar.map((group) => ({
 export default defineConfig({
   base: "/speckeep/",
   title: "speckeep",
-  description: "Strict, lightweight spec-driven development for coding agents",
+  description: "Proof Cards: task-first development for coding agents — one card, checked evidence, history beside the code",
   lastUpdated: true,
   sitemap: { hostname: "https://bzdvdn.github.io/speckeep/" },
   head: [["meta", { name: "theme-color", content: "#3c8772" }]],
