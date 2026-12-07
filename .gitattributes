@@ -1,0 +1,7 @@
+# Keep source text LF on every checkout so prompt budgets, demo assets and
+# golden files do not change on Windows. Generated project files are not
+# affected: speckeep writes them with LF as well.
+* text=auto
+*.md text eol=lf
+*.go text eol=lf
+*.sh text eol=lf

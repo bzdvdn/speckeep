@@ -167,7 +167,15 @@ func checkPattern(result *CheckResult, content, pattern, label string) {
 }
 
 func hasHeading(content, section string) bool {
+	content = normalizeMarkdown(content)
 	return strings.Contains(content, "\n## "+section+"\n") || strings.HasPrefix(content, "## "+section+"\n") || strings.HasSuffix(content, "\n## "+section)
+}
+
+// normalizeMarkdown removes CRLF and lone CR so headings and sections parse
+// the same on Windows checkouts and on files edited by Windows tools.
+func normalizeMarkdown(content string) string {
+	content = strings.ReplaceAll(content, "\r\n", "\n")
+	return strings.ReplaceAll(content, "\r", "\n")
 }
 
 func checkRequiredHeading(result *CheckResult, content, section string) {
@@ -187,7 +195,7 @@ func checkOptionalHeading(result *CheckResult, content, section string) {
 }
 
 func markdownSection(content, section string) string {
-	lines := strings.Split(content, "\n")
+	lines := strings.Split(normalizeMarkdown(content), "\n")
 	var captured []string
 	inSection := false
 	target := "## " + section

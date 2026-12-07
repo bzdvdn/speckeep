@@ -947,3 +947,17 @@ func TestCheckContextManifestWarnsWhenMissing(t *testing.T) {
 		t.Fatalf("Context header must satisfy the check: %+v", result.Findings)
 	}
 }
+
+func TestMarkdownHelpersHandleCRLF(t *testing.T) {
+	content := "## Goal\r\nx\r\n\r\n## Tasks\r\n- [ ] T1.1 y\r\n"
+	if !hasHeading(content, "Goal") || !hasHeading(content, "Tasks") {
+		t.Fatalf("CRLF headings not detected")
+	}
+	section := markdownSection(content, "Goal")
+	if strings.TrimSpace(section) != "x" {
+		t.Fatalf("unexpected Goal section: %q", section)
+	}
+	if strings.Contains(section, "\r") {
+		t.Fatalf("markdownSection must normalize CRLF: %q", section)
+	}
+}

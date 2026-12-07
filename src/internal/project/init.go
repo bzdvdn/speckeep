@@ -372,7 +372,7 @@ func loadInitializedProject(root string) (string, config.Config, error) {
 func rel(root, target string) string {
 	relative, err := filepath.Rel(root, target)
 	if err != nil {
-		return target
+		return filepath.ToSlash(target)
 	}
-	return relative
+	return filepath.ToSlash(relative)
 }
