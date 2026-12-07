@@ -1,6 +1,6 @@
 {
   "name": "speckeep",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "speckeep — Proof Cards: task-first development for coding agents (npm launcher for the native binary; downloads the matching speckeep release from GitHub on install)",
   "license": "MIT",
   "homepage": "https://github.com/bzdvdn/speckeep",

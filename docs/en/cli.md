@@ -5,27 +5,27 @@
 **npm is the recommended install path** — it ships the matching native binary for your OS/arch and avoids PATH surprises:
 
 ```bash
-# Global install (current release: v2.0.0)
-npm install -g speckeep@2.0.0
+# Global install (current release: v2.0.1)
+npm install -g speckeep@2.0.1
 
 # Or run without a global install
-npx speckeep@2.0.0 init my-project --lang en --agents claude
+npx speckeep@2.0.1 init my-project --lang en --agents claude
 ```
 
 Linux/macOS via the native installer:
 
 ```bash
-VERSION=v2.0.0
+VERSION=v2.0.1
 curl -fsSL "https://raw.githubusercontent.com/bzdvdn/speckeep/${VERSION}/scripts/install.sh" | bash -s -- --version "${VERSION}"
 ```
 
 Windows (PowerShell):
 
 ```powershell
-npm install -g speckeep@2.0.0
+npm install -g speckeep@2.0.1
 
 # Native alternative
-$version="v2.0.0"
+$version="v2.0.1"
 $env:SPECKEEP_VERSION=$version
 powershell -ExecutionPolicy Bypass -c "iwr -useb https://raw.githubusercontent.com/bzdvdn/speckeep/$version/scripts/install.ps1 | iex"
 ```
