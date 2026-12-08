@@ -5,27 +5,27 @@
 **Рекомендуемый способ — npm**: пакет скачивает подходящий нативный бинарник для твоей ОС/архитектуры и не требует ручной настройки `PATH`:
 
 ```bash
-# Глобальная установка (актуальный релиз: v2.0.1)
-npm install -g speckeep@2.0.1
+# Глобальная установка (актуальный релиз: v2.0.2)
+npm install -g speckeep@2.0.2
 
 # Или запуск без глобальной установки
-npx speckeep@2.0.1 init my-project --lang ru --agents claude
+npx speckeep@2.0.2 init my-project --lang ru --agents claude
 ```
 
 Linux/macOS через нативный установщик:
 
 ```bash
-VERSION=v2.0.1
+VERSION=v2.0.2
 curl -fsSL "https://raw.githubusercontent.com/bzdvdn/speckeep/${VERSION}/scripts/install.sh" | bash -s -- --version "${VERSION}"
 ```
 
 Windows (PowerShell):
 
 ```powershell
-npm install -g speckeep@2.0.1
+npm install -g speckeep@2.0.2
 
 # Нативная альтернатива
-$version="v2.0.1"
+$version="v2.0.2"
 $env:SPECKEEP_VERSION=$version
 powershell -ExecutionPolicy Bypass -c "iwr -useb https://raw.githubusercontent.com/bzdvdn/speckeep/$version/scripts/install.ps1 | iex"
 ```

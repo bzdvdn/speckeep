@@ -24,8 +24,8 @@ Built with **Go 1.26+**.
 ## Quick Start
 
 ```bash
-# npm is the recommended install path (current release: v2.0.1)
-npm install -g speckeep@2.0.1
+# npm is the recommended install path (current release: v2.0.2)
+npm install -g speckeep@2.0.2
 
 speckeep init my-project --lang en --agents claude --agents codex
 ```

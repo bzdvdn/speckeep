@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.2] - 2026-12-08
 
 ### Changed
 
@@ -723,6 +723,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [1.3.0]: https://github.com/bzdvdn/speckeep/releases/tag/v1.3.0
 [1.4.0]: https://github.com/bzdvdn/speckeep/releases/tag/v1.4.0
 [1.4.1]: https://github.com/bzdvdn/speckeep/releases/tag/v1.4.1
+[2.0.2]: https://github.com/bzdvdn/speckeep/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/bzdvdn/speckeep/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/bzdvdn/speckeep/compare/v1.4.1...v2.0.0
-[unreleased]: https://github.com/bzdvdn/speckeep/compare/v2.0.1...HEAD
+[unreleased]: https://github.com/bzdvdn/speckeep/compare/v2.0.2...HEAD

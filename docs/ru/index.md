@@ -24,8 +24,8 @@
 ## Быстрый старт
 
 ```bash
-# Рекомендуемый способ установки — npm (актуальный релиз: v2.0.1)
-npm install -g speckeep@2.0.1
+# Рекомендуемый способ установки — npm (актуальный релиз: v2.0.2)
+npm install -g speckeep@2.0.2
 
 speckeep init my-project --lang ru --agents claude --agents codex
 ```
