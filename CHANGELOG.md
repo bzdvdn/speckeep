@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Module history without root noise**: a change that touches a module writes fragments only for its modules; root/docs files touched alongside are bullets in the module fragment. `.speckeep/changelog/` is used only when the change has no module owner.
+- **`finish` commit shape**: with `--commit`, code and the archive snapshot now land in one feature commit instead of a separate `chore: archive` commit; the close is two commits including the merge. `--squash` collapses the whole feature into one commit on the target branch.
+
 ## [2.0.1] - 2026-12-08
 
 ### Fixed

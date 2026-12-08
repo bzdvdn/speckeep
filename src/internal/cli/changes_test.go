@@ -32,7 +32,7 @@ func writeChangeFeature(t *testing.T, root, slug string) {
 	}
 }
 
-func TestChangesNewCreatesModuleAndRootFragments(t *testing.T) {
+func TestChangesNewCreatesModuleFragmentOnly(t *testing.T) {
 	root := t.TempDir()
 	initTestProject(t, root)
 	writeChangeFeature(t, root, "export-report")
@@ -48,8 +48,8 @@ func TestChangesNewCreatesModuleAndRootFragments(t *testing.T) {
 	if err := json.Unmarshal([]byte(out), &result); err != nil {
 		t.Fatalf("decode changes: %v\n%s", err, out)
 	}
-	if len(result.Created) != 2 {
-		t.Fatalf("expected module and root fragments, got %+v", result.Created)
+	if len(result.Created) != 1 {
+		t.Fatalf("expected one module fragment, got %+v", result.Created)
 	}
 	for _, path := range result.Created {
 		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(path)))
@@ -63,8 +63,8 @@ func TestChangesNewCreatesModuleAndRootFragments(t *testing.T) {
 	if !strings.HasPrefix(result.Created[0], "server/export/module-context/changelog/") && !strings.HasPrefix(result.Created[1], "server/export/module-context/changelog/") {
 		t.Fatalf("module fragment missing: %+v", result.Created)
 	}
-	if !strings.HasPrefix(result.Created[0], ".speckeep/changelog/") && !strings.HasPrefix(result.Created[1], ".speckeep/changelog/") {
-		t.Fatalf("root fragment missing: %+v", result.Created)
+	if strings.Contains(result.Created[0], ".speckeep/changelog/") {
+		t.Fatalf("root/docs touched alongside a module must not create a root fragment: %+v", result.Created)
 	}
 
 	again, _, err := executeRoot(t, "changes", "new", "export-report", root, "--json")
@@ -78,7 +78,7 @@ func TestChangesNewCreatesModuleAndRootFragments(t *testing.T) {
 	if err := json.Unmarshal([]byte(again), &second); err != nil {
 		t.Fatal(err)
 	}
-	if len(second.Created) != 0 || len(second.Skipped) != 2 {
+	if len(second.Created) != 0 || len(second.Skipped) != 1 {
 		t.Fatalf("second run must only skip: %+v", second)
 	}
 }
@@ -115,5 +115,38 @@ func TestCheckWarnsAboutMissingModuleHistoryAtClose(t *testing.T) {
 	out, _, _ := executeRoot(t, "check", "export-report", root, "--json")
 	if !strings.Contains(out, "module_history_missing") {
 		t.Fatalf("check must nudge missing module history at close: %s", out)
+	}
+}
+
+func TestChangesNewRootOnlyWhenNoModule(t *testing.T) {
+	root := t.TempDir()
+	initTestProject(t, root)
+	specDir := filepath.Join(root, "specs", "active", "docs-only")
+	if err := os.MkdirAll(specDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	card := "# Docs only\n\n## Goal\nx\nOut: y.\n\n## Acceptance Criteria\n- AC-001 Given a When b Then c.\n\n## Scope\n- In: README.md, Makefile\n- Out: none.\n\n## Tasks\n- [ ] T1.1 Ship — Touches: README.md, Makefile\n\n## Acceptance Coverage\n- AC-001 -> T1.1\n"
+	if err := os.WriteFile(filepath.Join(specDir, "do.md"), []byte(card), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "README.md"), []byte("# readme\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "Makefile"), []byte("all:\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	out, _, err := executeRoot(t, "changes", "new", "docs-only", root, "--json")
+	if err != nil {
+		t.Fatalf("changes new returned error: %v", err)
+	}
+	var result struct {
+		Created []string `json:"created"`
+	}
+	if err := json.Unmarshal([]byte(out), &result); err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Created) != 1 || !strings.HasPrefix(result.Created[0], ".speckeep/changelog/") {
+		t.Fatalf("module-less change must use the root fallback: %+v", result.Created)
 	}
 }

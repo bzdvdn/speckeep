@@ -48,7 +48,7 @@ specs/
 AGENTS.md
 ```
 
-The card (`do.md`) is the default unit; `spec.md` + `tasks.md` appear only when a package is warranted. `AGENTS.md` is the ~1.9 KB navigator, `.speckeep/rules.md` holds the full rules and loads on demand, and `.speckeep/constitution.summary.md` is read first each session as the project policy layer. A module carries its contract in `module-context/context.md`, a three-line `README.md` and append-only history in `module-context/changelog/`; root-owned changes use `.speckeep/changelog/`.
+The card (`do.md`) is the default unit; `spec.md` + `tasks.md` appear only when a package is warranted. `AGENTS.md` is the ~1.9 KB navigator, `.speckeep/rules.md` holds the full rules and loads on demand, and `.speckeep/constitution.summary.md` is read first each session as the project policy layer. A module carries its contract in `module-context/context.md`, a three-line `README.md` and append-only history in `module-context/changelog/`; root-only changes use `.speckeep/changelog/`.
 
 ## Public CLI Surface
 

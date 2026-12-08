@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -474,5 +475,74 @@ func TestFinishAllowUnmappedRequiresCommit(t *testing.T) {
 	root, _ := setupFinishRepo(t, "demo", true)
 	if _, _, err := executeRoot(t, "finish", "demo", root, "--allow-unmapped"); err == nil {
 		t.Fatal("--allow-unmapped without --commit must fail")
+	}
+}
+
+func gitOutput(t *testing.T, root string, args ...string) string {
+	t.Helper()
+	cmd := exec.Command("git", args...)
+	cmd.Dir = root
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("git %v: %v\n%s", args, err, out)
+	}
+	return strings.TrimSpace(string(out))
+}
+
+func TestFinishCommitKeepsArchiveInFeatureCommit(t *testing.T) {
+	root, target := setupFinishRepo(t, "demo", true)
+	before := len(strings.Split(gitOutput(t, root, "rev-list", target), "\n"))
+	if err := os.WriteFile(filepath.Join(root, "src", "demo.go"), []byte("package main\n\nfunc Demo() {}\n\nfunc Extra() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, stderr, err := executeRoot(t, "finish", "demo", root, "--commit"); err != nil {
+		t.Fatalf("finish --commit returned error: %v\nstderr: %s", err, stderr)
+	}
+	log := gitOutput(t, root, "log", "--format=%s", target)
+	if strings.Contains(log, "chore: archive demo") {
+		t.Fatalf("archive must not be a separate commit:\n%s", log)
+	}
+	if !strings.Contains(log, "feat: demo") {
+		t.Fatalf("feature+archive commit missing:\n%s", log)
+	}
+	if before != 1 {
+		t.Fatalf("unexpected starting history: %d commits", before)
+	}
+	// The setup already created one feature commit; finish adds the commit that
+	// now carries code+archive, plus the merge commit.
+	after := len(strings.Split(gitOutput(t, root, "rev-list", target), "\n"))
+	if after-before != 3 {
+		t.Fatalf("expected the setup commit plus one code+archive commit and one merge, got %d", after-before)
+	}
+}
+
+func TestFinishSquashMakesOneCommit(t *testing.T) {
+	root, target := setupFinishRepo(t, "demo", true)
+	before := len(strings.Split(gitOutput(t, root, "rev-list", target), "\n"))
+
+	stdout, stderr, err := executeRoot(t, "finish", "demo", root, "--squash")
+	if err != nil {
+		t.Fatalf("finish --squash returned error: %v\nstderr: %s", err, stderr)
+	}
+	if !strings.Contains(stdout, "squashed into") {
+		t.Fatalf("unexpected output: %s", stdout)
+	}
+	after := len(strings.Split(gitOutput(t, root, "rev-list", target), "\n"))
+	if after-before != 1 {
+		t.Fatalf("squash must add exactly one commit, got %d", after-before)
+	}
+	log := gitOutput(t, root, "log", "--format=%s", "-1", target)
+	if !strings.Contains(log, "feat: demo") {
+		t.Fatalf("squash commit message missing: %s", log)
+	}
+	exists, _ := gitutil.BranchExists(context.Background(), root, "feature/demo")
+	if exists {
+		t.Fatal("feature branch must be deleted after squash")
+	}
+	cfg, _ := config.Load(context.Background(), root)
+	archiveDir, _ := cfg.ArchiveDir(root)
+	if snapshots, err := archivepath.FindSnapshots(archiveDir, "demo"); err != nil || len(snapshots) != 1 {
+		t.Fatalf("expected archive snapshot: %v %v", snapshots, err)
 	}
 }

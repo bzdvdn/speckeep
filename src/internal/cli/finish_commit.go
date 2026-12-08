@@ -25,23 +25,43 @@ type finishCommitPlan struct {
 var finishToolingPrefixes = []string{".opencode/", ".speckeep/", ".claude/", ".cursor/"}
 
 func planFinishCommit(ctx context.Context, cfg config.Config, root, slug string) (finishCommitPlan, error) {
-	specsDir, err := cfg.SpecsDir(root)
-	if err != nil {
-		return finishCommitPlan{}, err
-	}
 	scope, err := workflow.FeatureCodeScopeFor(ctx, cfg, root, slug)
 	if err != nil {
 		return finishCommitPlan{}, err
 	}
+	return buildFinishCommitPlan(ctx, cfg, root, slug, scope)
+}
+
+func buildFinishCommitPlan(ctx context.Context, cfg config.Config, root, slug string, scope workflow.FeatureCodeScope) (finishCommitPlan, error) {
+	specsDir, err := cfg.SpecsDir(root)
+	if err != nil {
+		return finishCommitPlan{}, err
+	}
+	archiveDir, err := cfg.ArchiveDir(root)
+	if err != nil {
+		return finishCommitPlan{}, err
+	}
+	archiveRel, relErr := filepath.Rel(root, archiveDir)
+	if relErr != nil {
+		archiveRel = archiveDir
+	}
+	archivePrefix := filepath.ToSlash(archiveRel)
 	dirty, err := gitutil.DirtyPaths(ctx, root)
 	if err != nil {
 		return finishCommitPlan{}, err
 	}
 
-	featureDir := filepath.ToSlash(filepath.Join(specsDir, slug))
+	specsRel, relErr := filepath.Rel(root, specsDir)
+	if relErr != nil {
+		specsRel = specsDir
+	}
+	featureDir := filepath.ToSlash(filepath.Join(specsRel, slug))
 	inScope := func(path string) bool {
 		path = filepath.ToSlash(path)
 		if path == featureDir || strings.HasPrefix(path, featureDir+"/") {
+			return true
+		}
+		if archivePrefix != "" && (path == archivePrefix || strings.HasPrefix(path, archivePrefix+"/")) {
 			return true
 		}
 		for _, prefix := range scope.Prefixes {

@@ -48,7 +48,7 @@ specs/
 AGENTS.md
 ```
 
-Карточка (`do.md`) — дефолтная единица; `spec.md` + `tasks.md` появляются только когда нужен package. `AGENTS.md` — навигатор на ~1.9 KB, `.speckeep/rules.md` держит полные правила и читается по требованию, а `.speckeep/constitution.summary.md` загружается первым в каждой сессии как policy-слой проекта. Модуль держит контракт в `module-context/context.md`, трёхстрочный `README.md` и append-only историю в `module-context/changelog/`; корневые изменения — в `.speckeep/changelog/`.
+Карточка (`do.md`) — дефолтная единица; `spec.md` + `tasks.md` появляются только когда нужен package. `AGENTS.md` — навигатор на ~1.9 KB, `.speckeep/rules.md` держит полные правила и читается по требованию, а `.speckeep/constitution.summary.md` загружается первым в каждой сессии как policy-слой проекта. Модуль держит контракт в `module-context/context.md`, трёхстрочный `README.md` и append-only историю в `module-context/changelog/`; только корневые изменения — в `.speckeep/changelog/`.
 
 ## Публичный CLI
 

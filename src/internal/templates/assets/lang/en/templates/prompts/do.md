@@ -54,7 +54,7 @@ For `card`, create/switch `feature/<slug>` first, then write the card. `direct` 
 - If the session ends: keep the card; continue with `speckeep resume <slug> .` (or `task next` for one task) — never re-read the whole card. A session is not a deliverable.
 - Scope or tasks change: fix the card in the same pass (`task edit`/`task drop --reason`); escalate only if the deliverable changes.
 - If structure or entrypoints change: update `REPOSITORY_MAP.md`; new module → `/spk-module-context <path>`.
-- Substantive change: add one fragment per owner (module, or `.speckeep/changelog/` for root files) (`YYYY-MM-DD-HHmmss-<slug>.md`, `### date — title`, 1–5 bullets, `Card: <slug>`); never edit old fragments.
+- Substantive change: add one fragment per module (root-only changes use `.speckeep/changelog/`) (`YYYY-MM-DD-HHmmss-<slug>.md`, `### date — title`, 1–5 bullets, `Card: <slug>`); never edit old fragments.
 
 ## Gate and output
 

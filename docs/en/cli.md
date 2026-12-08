@@ -521,7 +521,7 @@ speckeep baseline export-report . --json
 
 ### `speckeep changes new <slug> [path]`
 
-Reads the card or `tasks.md`, resolves each `Touches:` path to its owning module, and writes one scaffold fragment per owner that has no `Card: <slug>` entry yet. Root-owned paths use `.speckeep/changelog/`; legacy `.agent/` bundles keep their history there. The scaffold is a heading, a TODO bullet and the `Card:` link — fill the bullets with substance. Existing fragments are never touched.
+Reads the card or `tasks.md`, resolves each `Touches:` path to its owning module, and writes one scaffold fragment per owner that has no `Card: <slug>` entry yet. A change that touches no module uses `.speckeep/changelog/`; root/docs files touched alongside a module are bullets in that module's fragment. Legacy `.agent/` bundles keep their history there. The scaffold is a heading, a TODO bullet and the `Card:` link — fill the bullets with substance. Existing fragments are never touched.
 
 ```bash
 speckeep changes new export-report . --dry-run
@@ -639,7 +639,7 @@ speckeep archive export-report . --restore
 
 ### `speckeep finish <slug> [path]`
 
-Local-merge close: archives the completed feature, commits the archive snapshot on the feature branch, merges the branch into the base branch with `--no-ff`, and deletes the local feature branch.
+Local-merge close: archives the completed feature, commits the archive snapshot on the feature branch, merges the branch into the base branch with `--no-ff`, and deletes the local feature branch. With `--commit`, code and archive land in one feature commit (plus the merge commit); `--squash` turns the whole feature into one commit on the target branch.
 
 Preconditions: archive-ready (`Proof:` on every `[x]` task, verify policy met), the feature/hotfix branch checked out, a clean worktree (or `--commit`), and an existing **local** target branch (default: `main`, then `master`; override with `--into`, e.g. `--into dev`).
 
@@ -651,6 +651,7 @@ Flags:
 - `--stack` — merge into the nearest ancestor branch (stacked features) instead of `main`/`master`; suggests the parent's next `finish` command
 - `--commit` — commit the feature scope before archiving: expanded `Touches:`, the feature artifacts, and `module-context/` bundles. Every other change is refused, so an agent can close without a manual commit
 - `--allow-unmapped` — with `--commit`, also commit changes outside the scope (tooling files are labelled)
+- `--squash` — squash the feature into one commit on the target branch (no merge commit); the feature branch is deleted
 - `--dry-run` — validate and print the plan without changing anything
 - `--json` — machine-readable output
 

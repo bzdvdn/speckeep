@@ -10,7 +10,7 @@ It is not a document process and not a test-only loop. The card is the unit of w
 2. **No `[x]` without checked evidence**: `Proof:` points at an existing file and anchor, a manual artifact, or a `command exit=0`.
 3. **The card is the default**; `package` is an escalation for several modules, contracts/data/security, cross-service work, or unclear intent.
 4. **The agent edits through tools, not prose**: `task add`, `task close`, `task edit` and `task drop` write the card format; `check`, `guard` and `archive` decide. Nothing is closed because an agent says so.
-5. **History is distributed, not appended**: a substantive change leaves one fragment per owner in `<module>/module-context/changelog/` (root files use `.speckeep/changelog/`), and a close leaves a human `summary.md` in the archive. No shared changelog file, so parallel branches do not conflict; `speckeep log` reads the whole history.
+5. **History is distributed, not appended**: a substantive change leaves one fragment per owner in `<module>/module-context/changelog/` (root-only changes use `.speckeep/changelog/`; docs touched with a module are bullets in its fragment), and a close leaves a human `summary.md` in the archive. No shared changelog file, so parallel branches do not conflict; `speckeep log` reads the whole history.
 6. **Context is bounded by construction**: `speckeep resume` and `task next` replace re-reading the card, `--brief` keeps gate output to one line, and the always-on guidance has a byte budget.
 
 ## The loop

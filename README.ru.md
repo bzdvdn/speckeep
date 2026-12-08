@@ -141,7 +141,7 @@ speckeep guard [path] [--slug <slug>] [--json]
 speckeep import <openspec|speckit> [path] [--json]
 speckeep demo [path]
 speckeep archive <slug> [path] [--compact]
-speckeep finish <slug> [path] [--into <branch>] [--commit] [--allow-unmapped] [--dry-run]
+speckeep finish <slug> [path] [--into <branch>] [--commit] [--allow-unmapped] [--squash] [--dry-run]
 speckeep list-archive [path] [--status <status>] [--since <YYYY-MM-DD>] [--json]
 speckeep self check | self upgrade
 speckeep migrate [archive-layout|module-layout] [path] [--dry-run]

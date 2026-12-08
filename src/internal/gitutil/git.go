@@ -593,3 +593,24 @@ func CommitPaths(ctx context.Context, root, message string, paths []string) erro
 	_, _, err := run(ctx, root, "git", commitArgs...)
 	return err
 }
+
+// MergeSquash stages the combined changes of branch onto the current branch
+// without creating a merge commit; the caller commits the staged result.
+func MergeSquash(ctx context.Context, root, branch string) error {
+	_, _, err := run(ctx, root, "git", "merge", "--squash", branch)
+	return err
+}
+
+// CommitStaged commits what is already staged. It never adds files, so a
+// squash close cannot sweep unrelated work into the commit.
+func CommitStaged(ctx context.Context, root, message string) error {
+	_, _, err := run(ctx, root, "git", "commit", "-m", message)
+	return err
+}
+
+// DeleteBranchForce deletes a local branch even when a squash merge makes git
+// consider it unmerged.
+func DeleteBranchForce(ctx context.Context, root, branch string) error {
+	_, _, err := run(ctx, root, "git", "branch", "-D", branch)
+	return err
+}

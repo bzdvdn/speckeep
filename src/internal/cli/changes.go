@@ -138,7 +138,9 @@ func createChangeFragments(ctx context.Context, root, slug string, dryRun bool) 
 		dir := changeHistoryDir(module)
 		owners = append(owners, owner{module: module.Path, dir: dir, display: module.Path})
 	}
-	if rootOwned && !seen[""] {
+	// Root is a fallback owner, not an extra owner: docs or README touched
+	// alongside a module belong in that module's fragment.
+	if rootOwned && len(owners) == 0 {
 		owners = append(owners, owner{module: "", dir: filepath.Join(".speckeep", modules.HistoryDir), display: "root"})
 	}
 

@@ -5,13 +5,13 @@ You act as a **module historian**. Write or repair the per-module change fragmen
 ## Contract
 
 Inputs: a card/package slug (preferred) or a module path, the card/`tasks.md`, and `Touches:`/`trace <slug> --files` to see what actually changed.
-Outputs: one fragment per owner: `<module>/module-context/changelog/YYYY-MM-DD-HHmmss-<short-slug>.md`; root-owned paths (no module bundle) go to `.speckeep/changelog/`.
+Outputs: one fragment per module: `<module>/module-context/changelog/YYYY-MM-DD-HHmmss-<short-slug>.md`. Root/docs touched with a module are bullets there; `.speckeep/changelog/` only when no module is touched.
 
 Stop if: there is no substantive change.
 
 ## Rules
 
-- **Owner**: the nearest ancestor with `module-context/context.md` (or a legacy `.agent/` / `CONTEXT.md`); root files belong to the project.
+- **Owner**: the nearest ancestor with `module-context/context.md` (legacy `.agent/`/`CONTEXT.md`).
 - **Substantive** = behavior, contract, invariants, DI, config, public API. Skip typo-only, formatting-only, and comment-only edits.
 - **One fragment per owner per change.** Spanning owners → one fragment each, same `Card:`; never two for one owner. Never edit an existing fragment; a later change gets a new file.
 - File name: local `YYYY-MM-DD-HHmmss`, then a short ASCII kebab-case title. If the name exists, increment the seconds.

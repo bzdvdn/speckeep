@@ -27,6 +27,7 @@ type FinishResult struct {
 	Stack            bool     `json:"stack,omitempty"`
 	StackParent      string   `json:"stack_parent,omitempty"`
 	PlannedActions   []string `json:"planned_actions,omitempty"`
+	Squashed         bool     `json:"squashed,omitempty"`
 	Committed        bool     `json:"committed,omitempty"`
 	CommitPaths      []string `json:"commit_paths,omitempty"`
 	Unmapped         []string `json:"unmapped,omitempty"`
@@ -40,6 +41,7 @@ func newFinishCmd() *cobra.Command {
 		keepBranch    bool
 		dryRun        bool
 		stack         bool
+		squash        bool
 		commitDirty   bool
 		allowUnmapped bool
 		jsonOutput    bool
@@ -78,7 +80,7 @@ Never pushes and never deletes a remote branch.`,
 				root = args[1]
 			}
 
-			result, err := finishFeature(context.Background(), root, args[0], intoBranch, featureBranch, keepBranch, dryRun, stack, commitDirty, allowUnmapped)
+			result, err := finishFeature(context.Background(), root, args[0], intoBranch, featureBranch, keepBranch, dryRun, stack, squash, commitDirty, allowUnmapped)
 			if err != nil {
 				return err
 			}
@@ -102,6 +104,7 @@ Never pushes and never deletes a remote branch.`,
 	cmd.Flags().BoolVar(&keepBranch, "keep-branch", false, "Keep the local feature branch after merging")
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "Show the plan and validate preconditions without changing anything")
 	cmd.Flags().BoolVar(&stack, "stack", false, "Merge into the nearest ancestor feature branch instead of main/master")
+	cmd.Flags().BoolVar(&squash, "squash", false, "Squash the feature into one commit on the target branch (no merge commit)")
 	cmd.Flags().BoolVar(&commitDirty, "commit", false, "Commit only the feature's Touches and artifacts before archiving; unmapped changes are refused")
 	cmd.Flags().BoolVar(&allowUnmapped, "allow-unmapped", false, "With --commit, also commit changes outside the feature scope")
 	cmd.Flags().BoolVar(&jsonOutput, "json", false, "Output as JSON")
@@ -109,7 +112,7 @@ Never pushes and never deletes a remote branch.`,
 	return cmd
 }
 
-func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch string, keepBranch, dryRun, stack, commitDirty, allowUnmapped bool) (FinishResult, error) {
+func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch string, keepBranch, dryRun, stack, squash, commitDirty, allowUnmapped bool) (FinishResult, error) {
 	if allowUnmapped && !commitDirty {
 		return FinishResult{}, fmt.Errorf("--allow-unmapped requires --commit")
 	}
@@ -122,6 +125,11 @@ func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch st
 	if err != nil {
 		return FinishResult{}, err
 	}
+	specsDir, err := cfg.SpecsDir(root)
+	if err != nil {
+		return FinishResult{}, err
+	}
+	title := featureTitle(root, specsDir, slug)
 
 	state, err := workflow.State(ctx, root, slug)
 	if err != nil {
@@ -190,45 +198,42 @@ func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch st
 		result.StackParent = intoBranch
 	}
 
-	clean, err := gitutil.WorktreeClean(ctx, root)
-	if err != nil {
-		return result, err
-	}
-	if !clean {
-		if !commitDirty {
-			return result, fmt.Errorf("worktree has uncommitted changes; commit or stash them, or rerun with --commit to commit only the feature scope")
+	var (
+		commitScope workflow.FeatureCodeScope
+		commitPlan  finishCommitPlan
+	)
+	if commitDirty {
+		scope, scopeErr := workflow.FeatureCodeScopeFor(ctx, cfg, root, slug)
+		if scopeErr != nil {
+			return result, scopeErr
 		}
-		plan, planErr := planFinishCommit(ctx, cfg, root, slug)
+		commitScope = scope
+		plan, planErr := buildFinishCommitPlan(ctx, cfg, root, slug, scope)
 		if planErr != nil {
 			return result, planErr
 		}
 		if len(plan.Unmapped) > 0 && !allowUnmapped {
 			return result, formatFinishCommitError(plan)
 		}
-		commitPaths := append([]string{}, plan.Paths...)
+		commitPlan = plan
+		paths := append([]string{}, plan.Paths...)
 		if allowUnmapped {
-			commitPaths = append(commitPaths, plan.Unmapped...)
+			paths = append(paths, plan.Unmapped...)
 		}
-		result.CommitPaths = commitPaths
+		result.CommitPaths = paths
 		result.Unmapped = plan.Unmapped
-		if dryRun {
-			if len(commitPaths) > 0 {
-				result.PlannedActions = append(result.PlannedActions,
-					fmt.Sprintf("commit %d files before archive: %s", len(commitPaths), summarizePaths(commitPaths)))
-			}
-		} else if len(commitPaths) > 0 {
-			if err := gitutil.CommitPaths(ctx, root, plan.Message, commitPaths); err != nil {
-				return result, fmt.Errorf("scoped commit failed: %w", err)
-			}
-			result.Committed = true
-			clean, err = gitutil.WorktreeClean(ctx, root)
-			if err != nil {
-				return result, err
-			}
+		if dryRun && len(paths) > 0 {
+			result.PlannedActions = append(result.PlannedActions,
+				fmt.Sprintf("commit %d files with code and archive: %s", len(paths), summarizePaths(paths)))
 		}
-		if !clean && !dryRun {
-			return result, fmt.Errorf("worktree is still dirty after the scoped commit; commit or stash the remaining files")
-		}
+	}
+
+	clean, err := gitutil.WorktreeClean(ctx, root)
+	if err != nil {
+		return result, err
+	}
+	if !clean && !commitDirty {
+		return result, fmt.Errorf("worktree has uncommitted changes; commit or stash them, or rerun with --commit to commit only the feature scope")
 	}
 
 	needArchive := state.SpecExists || state.HotfixExists || state.CardExists
@@ -256,8 +261,13 @@ func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch st
 		if needArchive {
 			result.PlannedActions = append(result.PlannedActions, "archive "+slug+" and commit the archive snapshot")
 		}
-		result.PlannedActions = append(result.PlannedActions,
-			fmt.Sprintf("merge %s into %s with --no-ff", featureBranch, intoBranch))
+		if squash {
+			result.PlannedActions = append(result.PlannedActions,
+				fmt.Sprintf("squash %s into one commit on %s", featureBranch, intoBranch))
+		} else {
+			result.PlannedActions = append(result.PlannedActions,
+				fmt.Sprintf("merge %s into %s with --no-ff", featureBranch, intoBranch))
+		}
 		if !keepBranch {
 			result.PlannedActions = append(result.PlannedActions, "delete local branch "+featureBranch)
 		}
@@ -266,7 +276,7 @@ func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch st
 	}
 
 	if needArchive {
-		archiveResult, err := archiveFeature(root, slug, "completed", "", false, false, true)
+		archiveResult, err := archiveFeature(root, slug, "completed", "", false, false, !commitDirty)
 		if err != nil {
 			return result, err
 		}
@@ -274,31 +284,76 @@ func finishFeature(ctx context.Context, root, slug, intoBranch, featureBranch st
 		result.ArchiveDir = archiveResult.ArchiveDir
 		result.ArchiveFiles = archiveResult.Files
 
-		clean, err = gitutil.WorktreeClean(ctx, root)
-		if err != nil {
-			return result, err
+		if commitDirty {
+			plan, planErr := buildFinishCommitPlan(ctx, cfg, root, slug, commitScope)
+			if planErr != nil {
+				return result, planErr
+			}
+			if commitPlan.Message != "" {
+				plan.Message = commitPlan.Message
+			}
+			if len(plan.Unmapped) > 0 && !allowUnmapped {
+				return result, formatFinishCommitError(plan)
+			}
+			paths := append([]string{}, plan.Paths...)
+			if allowUnmapped {
+				paths = append(paths, plan.Unmapped...)
+			}
+			if len(paths) == 0 {
+				return result, fmt.Errorf("archive produced no tracked changes (is the archive directory ignored?); archive and merge manually")
+			}
+			if err := gitutil.CommitPaths(ctx, root, plan.Message, paths); err != nil {
+				return result, fmt.Errorf("scoped commit failed: %w (commit the code and archive manually, then rerun speckeep finish)", err)
+			}
+			result.CommitPaths = paths
+			result.Committed = true
+			result.ArchiveCommitted = true
+		} else {
+			clean, err = gitutil.WorktreeClean(ctx, root)
+			if err != nil {
+				return result, err
+			}
+			if clean {
+				return result, fmt.Errorf("archive produced no tracked changes (is the archive directory ignored?); archive and merge manually")
+			}
+			if err := gitutil.CommitAll(ctx, root, "chore: archive "+slug); err != nil {
+				return result, fmt.Errorf("archive created but commit failed: %w (commit the archive changes manually, then rerun speckeep finish)", err)
+			}
+			result.ArchiveCommitted = true
 		}
-		if clean {
-			return result, fmt.Errorf("archive produced no tracked changes (is the archive directory ignored?); archive and merge manually")
-		}
-		if err := gitutil.CommitAll(ctx, root, "chore: archive "+slug); err != nil {
-			return result, fmt.Errorf("archive created but commit failed: %w (commit the archive changes manually, then rerun speckeep finish)", err)
-		}
-		result.ArchiveCommitted = true
 	}
 
 	if err := gitutil.Checkout(ctx, root, intoBranch); err != nil {
 		return result, err
 	}
-	if err := gitutil.MergeNoFF(ctx, root, featureBranch); err != nil {
-		_ = gitutil.AbortMerge(ctx, root)
-		_ = gitutil.Checkout(ctx, root, featureBranch)
-		return result, fmt.Errorf("merge failed and was aborted; feature branch was kept: %w", err)
+	if squash {
+		if err := gitutil.MergeSquash(ctx, root, featureBranch); err != nil {
+			_ = gitutil.AbortMerge(ctx, root)
+			_ = gitutil.Checkout(ctx, root, featureBranch)
+			return result, fmt.Errorf("squash merge failed; feature branch was kept: %w", err)
+		}
+		if err := gitutil.CommitStaged(ctx, root, "feat: "+title); err != nil {
+			return result, fmt.Errorf("squash merge staged but commit failed: %w", err)
+		}
+		result.Squashed = true
+		result.Merged = true
+	} else {
+		if err := gitutil.MergeNoFF(ctx, root, featureBranch); err != nil {
+			_ = gitutil.AbortMerge(ctx, root)
+			_ = gitutil.Checkout(ctx, root, featureBranch)
+			return result, fmt.Errorf("merge failed and was aborted; feature branch was kept: %w", err)
+		}
+		result.Merged = true
 	}
-	result.Merged = true
 
 	if !keepBranch {
-		if err := gitutil.DeleteBranch(ctx, root, featureBranch); err != nil {
+		var err error
+		if squash {
+			err = gitutil.DeleteBranchForce(ctx, root, featureBranch)
+		} else {
+			err = gitutil.DeleteBranch(ctx, root, featureBranch)
+		}
+		if err != nil {
 			return result, fmt.Errorf("merged into %s, but could not delete local branch %s: %w", intoBranch, featureBranch, err)
 		}
 		result.BranchDeleted = true
@@ -358,7 +413,9 @@ func printFinishResult(cmd *cobra.Command, result FinishResult) {
 	if result.ArchiveCommitted {
 		parts = append(parts, "archived")
 	}
-	if result.Merged {
+	if result.Squashed {
+		parts = append(parts, "squashed into "+result.TargetBranch)
+	} else if result.Merged {
 		parts = append(parts, "merged into "+result.TargetBranch)
 	}
 	if result.BranchDeleted {
