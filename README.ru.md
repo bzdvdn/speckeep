@@ -11,6 +11,8 @@
 
 [English](README.md) · Русский · [Документация](https://bzdvdn.github.io/speckeep/ru/) · [Подход: Proof Cards](docs/ru/positioning.md) · [Roadmap](docs/ru/roadmap.md) · [Releases](https://github.com/bzdvdn/speckeep/releases)
 
+![Proof Cards: сделаем «done» проверяемым](docs/public/new-cover.png)
+
 ![speckeep demo: init → карточка do → check → archive](demo/speckeep-demo.gif)
 
 ---
