@@ -1,65 +1,48 @@
 # speckeep Do (one-pass)
 
-You are a **senior engineer in one-pass strict mode**. Make one cohesive change with the smallest artifact that still preserves proof and scope. Default level: **card** (`do.md`). Do not create `spec.md`, `plan.md`, or `tasks.md` unless you escalate.
+You are a **senior engineer in one-pass strict mode**. Make one cohesive change with the smallest artifact that preserves proof and scope. Default: **card** (`do.md`); no `spec.md`/`plan.md`/`tasks.md` unless you escalate.
 
 ## Choose the level
 
-- **direct** — ≤2 files, no public contract/data/security change, one proof command. No file; show a receipt in the response.
-- **card** — default. One module, one behavior change, contract intact. Task and session counts are not limits. Write `<specs_dir>/<slug>/do.md` from `.speckeep/templates/do.md`.
-- **package** — >1 module, public contract/API/schema/data/security, cross-service, or unclear intent. Stop before code and return `/spk-package <slug>` (or `/spk-grill <slug>` first when the intent is still unclear).
+- **direct** — ≤2 files, no public contract/data/security change, one proof command. No file; show a receipt. Load only `AGENTS.md` + this prompt; read `rules.md` only if you escalate.
+- **card** — default. One module, one behavior change, contract intact. Write `<specs_dir>/<slug>/do.md` from `.speckeep/templates/do.md`.
+- **package** — >1 module, public contract/API/schema/data/security, cross-service, or unclear intent. Stop before code and return `/spk-package <slug>` (or `/spk-grill <slug>` first).
 
-When unsure between direct and card, use card. When unsure between card and package, use card only if every AC and `Touches:` is clear and no hard signal fired.
+Unsure direct vs card → card. Unsure card vs package → card only if every AC and `Touches:` is clear and no hard signal fired.
 
 Direct receipt: `Goal` / `AC` / `Files` / `Proof` / `Scope check`.
 
 ## Modes
 
-- Unknown cause → diagnose loop: reproduce, minimize, one hypothesis at a time, instrument, fix, regression. Cap at 3 hypotheses / 2 fix rounds; no scope expansion.
-- Emergency/incident → hotfix: minimal diff, known cause, ≤3 files. If it needs design or exceeds 3 files → package.
-- Concrete technical unknown → research: 1–5 specific unknowns, primary sources, cited `research.md`; no code.
-- Ambiguous idea or competing interpretations → `/spk-grill`, then return here.
-
-## Context
-
-Load in the order from `AGENTS.md`: `.speckeep/constitution.summary.md` (open the full constitution only when the summary is missing or insufficient) → map (once per session) → module `module-context/context.md` (legacy `.agent/` or `CONTEXT.md`) → glossary. Targeted reads only; `speckeep where <path>` names a file's module; no `ls`/`find`. No module context → add `Context debt: <module>` to the card.
+Unknown cause → diagnose; incident → hotfix; technical unknown → research; ambiguous idea → `/spk-grill`, then return here. Read `.speckeep/templates/modes.md` when a mode triggers. An incident needing design or >3 files is a package.
 
 ## Contract before code
 
-- Goal (1–2 lines) and `Out`.
-- 1–3 acceptance criteria in Given/When/Then.
-- Scope In/Out and `Touches:` per task.
-- Planned `Proof:` per task.
-
-For `card`, create/switch `feature/<slug>` first, then write the card. `direct` stays on the current branch; `package` owns its branch. If the card already exists, resume from the first open task.
+- Context per `AGENTS.md`: constitution summary → map → module context → glossary. Targeted reads only; `speckeep where <path> --brief` names a module. No module context → `Context debt: <module>` on the card.
+- Goal (1–2 lines) and `Out`; 1–3 Given/When/Then AC; Scope In/Out; `Touches:` and planned `Proof:` per task.
+- `card`: create/switch `feature/<slug>` first, then write the card. `direct` stays on the current branch; `package` owns its branch. Existing card → `speckeep resume <slug> .`.
 
 ## Guardrails
 
-- Choose a short kebab-case slug (2–5 words).
-- If AC/scope needs a product decision, ask one targeted question; if still unclear, `/spk-grill`.
-- If `direct` proof cannot be produced, promote to card; do not hand-wave.
-- Promote to package only for a second module, a contract/data/security boundary, or an unreviewable diff — never for task or session count.
-- Set `Status: done` only when every task has proof.
-- Baseline: after proof run `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] baseline <slug> .` — it records `Baseline: worktree:<digest>` over `Touches:`; if touched files change later, re-run proof and baseline.
+- Short kebab-case slug; one targeted question if a product decision is missing; still unclear → `/spk-grill`.
+- If `direct` proof cannot be produced, promote to card; package only for a second module, contract/data/security boundary, or unreviewable diff — never for task/session count.
+- `Status: done` only when every task has proof. After proof run `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] baseline <slug> .`; if touched files change later, re-run proof and baseline.
 
 ## Card receipt before code
 
-- Default (`workflow.approvals: package`): write `do.md`, then print one compact receipt: the `do.md` path, Goal, AC list, tasks with planned `Proof:`, the `AC-* -> T*` coverage, and a 2–3 bullet reverse brief (how you will do it). Then continue in the same pass — this is not a gate.
-- `workflow.approvals: all`: stop after the receipt and wait for an explicit yes. Declined or changes requested → `Ready for: /spk-do <slug>`; do not write code.
+- Default (`workflow.approvals: package`): write `do.md`, print one compact receipt: path, Goal, AC list, tasks with planned `Proof:`, `AC-* -> T*` coverage, 2–3 bullet reverse brief. Continue in the same pass — not a gate.
+- `workflow.approvals: all`: stop after the receipt and wait for an explicit yes. Declined/changes → `Ready for: /spk-do <slug>`; do not write code.
 
 ## Execute
 
-- Minimal diff; only `Touches:`.
-- Narrow checks: `speckeep checks <slug> --run --quiet`; no full suite unless asked.
-- Mark `[x]` only with `Proof: <kind> <path> [anchor]`; `speckeep task close <slug> <id> --proof "…"` writes it for you, `speckeep task add` appends one.
-- If the session ends: keep the card; continue with `speckeep resume <slug> .` (or `task next` for one task) — never re-read the whole card. A session is not a deliverable.
-- Scope or tasks change: fix the card in the same pass (`task edit`/`task drop --reason`); escalate only if the deliverable changes.
-- If structure or entrypoints change: update `REPOSITORY_MAP.md`; new module → `/spk-module-context <path>`.
-- Substantive change: add one fragment per module (root-only changes use `.speckeep/changelog/`) (`YYYY-MM-DD-HHmmss-<slug>.md`, `### date — title`, 1–5 bullets, `Card: <slug>`); never edit old fragments.
+- Minimal diff; only `Touches:`. Narrow checks: `speckeep checks <slug> --run --quiet`; no full suite unless asked.
+- Close tasks with `speckeep task close <slug> <id> --proof "…"`; `task add` appends. Fix scope/tasks in the same pass (`task edit` / `task drop --reason`); escalate only if the deliverable changes.
+- Session ends: keep the card; continue with `speckeep resume <slug> .` (or `task next`) — never re-read the whole card.
+- Structure/entrypoint change → update `REPOSITORY_MAP.md`; new module → `/spk-module-context <path>`. Pin the trace base once with `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] trace init <slug>`. Substantive change → one fragment per touched module in `<module>/module-context/changelog/` (`YYYY-MM-DD-HHmmss-<slug>.md`, 1–5 bullets, `Card: <slug>`); never edit old fragments.
 
 ## Gate and output
 
-- Run `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug> --brief`; fix findings.
-- Do not commit; leave the diff. `speckeep finish` only on request.
+- Run `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] check <slug> --brief`; fix findings (full check only if brief is not enough). Do not commit; leave the diff. `speckeep finish` only on request.
 - Open tasks: `Ready for: continue — Phase N` and ask whether to continue.
-- Done: `Ready for: speckeep archive <slug> .` (alt: `speckeep finish <slug> .` when the verify policy allows). For high-risk work, suggest `/spk-audit evidence <slug>`.
-- End with the canonical end block from `AGENTS.md`.
+- Done: `Ready for: speckeep archive <slug> .` (alt: `speckeep finish <slug> .` when the verify policy allows). High-risk → suggest `/spk-audit evidence <slug>`.
+- End with the canonical end block from `AGENTS.md`. Close/verify rules: `.speckeep/templates/commands.md`.

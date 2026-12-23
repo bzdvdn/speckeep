@@ -28,10 +28,15 @@ type resumePacket struct {
 	BranchWrong bool        `json:"branch_mismatch,omitempty"`
 	Open        int         `json:"open"`
 	Total       int         `json:"total"`
+	Goal        string      `json:"goal,omitempty"`
+	Out         string      `json:"out,omitempty"`
+	Acceptance  []string    `json:"acceptance,omitempty"`
 	Next        *resumeTask `json:"next,omitempty"`
 	Module      string      `json:"module,omitempty"`
 	Context     string      `json:"context,omitempty"`
+	Contexts    []string    `json:"contexts,omitempty"`
 	History     string      `json:"history,omitempty"`
+	Histories   []string    `json:"histories,omitempty"`
 	Checks      []string    `json:"checks,omitempty"`
 	Blockers    []string    `json:"blockers,omitempty"`
 }
@@ -144,15 +149,30 @@ func buildResumePacket(ctx context.Context, root, slug string, historyLimit int)
 		resolved = modulesForTouches(root, allTouches)
 	}
 	if len(resolved) > 0 {
-		owner := resolved[0]
-		packet.Module = owner.Path
-		packet.Context = owner.ContextPath
-		if historyLimit > 0 && owner.HistoryDir != "" {
-			packet.History = latestModuleFragment(root, owner.Path)
+		packet.Module = resolved[0].Path
+		for _, owner := range resolved {
+			if owner.ContextPath != "" {
+				packet.Contexts = appendUniqueStrings(packet.Contexts, owner.ContextPath)
+			}
+			if historyLimit > 0 && owner.HistoryDir != "" {
+				if fragment := latestModuleFragment(root, owner.Path); fragment != "" {
+					packet.Histories = appendUniqueStrings(packet.Histories, fragment)
+				}
+			}
+			packet.Checks = append(packet.Checks, modules.VerifyCommands(root, owner.ContextPath)...)
+		}
+		if len(packet.Contexts) > 0 {
+			packet.Context = packet.Contexts[0]
+		}
+		if len(packet.Histories) > 0 {
+			packet.History = packet.Histories[0]
 		}
 	}
-	for _, module := range resolved {
-		packet.Checks = append(packet.Checks, modules.VerifyCommands(root, module.ContextPath)...)
+	if packet.Next != nil {
+		brief := workflow.NextTaskBrief(cfg, root, slug, packet.Next.ID)
+		packet.Goal = brief.Goal
+		packet.Out = brief.Out
+		packet.Acceptance = brief.Acceptance
 	}
 	packet.Checks = append(packet.Checks, cfg.Workflow.Checks...)
 	packet.Checks = dedupeCommands(packet.Checks)
@@ -211,6 +231,15 @@ func dedupeCommands(values []string) []string {
 	return out
 }
 
+func appendUniqueStrings(values []string, value string) []string {
+	for _, existing := range values {
+		if existing == value {
+			return values
+		}
+	}
+	return append(values, value)
+}
+
 // latestModuleFragment returns the newest changelog fragment of a module.
 func latestModuleFragment(root, modulePath string) string {
 	entries, err := collectModuleFragments(root)
@@ -239,15 +268,31 @@ func printResume(cmd *cobra.Command, packet resumePacket) {
 		branch += " (mismatch)"
 	}
 	fmt.Fprintf(w, "slug: %s\tphase: %s\tbranch: %s\n", packet.Slug, packet.Phase, branch)
+	if packet.Goal != "" {
+		fmt.Fprintf(w, "goal: %s\n", packet.Goal)
+	}
+	if packet.Out != "" {
+		fmt.Fprintf(w, "out: %s\n", packet.Out)
+	}
 	fmt.Fprintf(w, "next: %s\n", next)
 	fmt.Fprintf(w, "open: %d/%d\n", packet.Open, packet.Total)
+	if len(packet.Acceptance) > 0 {
+		fmt.Fprintf(w, "acceptance: %s\n", strings.Join(packet.Acceptance, " | "))
+	}
 	if packet.Next != nil && len(packet.Next.Touches) > 0 {
 		fmt.Fprintf(w, "touches: %s\n", strings.Join(packet.Next.Touches, ", "))
 	}
-	if packet.Context != "" {
+	if packet.Next != nil && packet.Next.Proof != "" {
+		fmt.Fprintf(w, "proof-plan: %s\n", packet.Next.Proof)
+	}
+	if len(packet.Contexts) > 0 {
+		fmt.Fprintf(w, "context: %s\n", strings.Join(packet.Contexts, ", "))
+	} else if packet.Context != "" {
 		fmt.Fprintf(w, "context: %s\n", packet.Context)
 	}
-	if packet.History != "" {
+	if len(packet.Histories) > 0 {
+		fmt.Fprintf(w, "history: %s\n", strings.Join(packet.Histories, ", "))
+	} else if packet.History != "" {
 		fmt.Fprintf(w, "history: %s\n", packet.History)
 	}
 	if len(packet.Checks) > 0 {

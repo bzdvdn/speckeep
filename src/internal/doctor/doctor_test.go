@@ -1082,7 +1082,7 @@ func TestCheckAcceptsLargeMapWithoutBundles(t *testing.T) {
 	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh", AgentTargets: []string{"claude"}}); err != nil {
 		t.Fatalf("Initialize returned error: %v", err)
 	}
-	writeMap(t, root, 120)
+	writeMap(t, root, 100)
 
 	result, err := Check(context.Background(), root)
 	if err != nil {
@@ -1090,6 +1090,66 @@ func TestCheckAcceptsLargeMapWithoutBundles(t *testing.T) {
 	}
 	if hasFinding(result, "warning", "REPOSITORY_MAP.md has") {
 		t.Fatalf("a repo without bundles may need a larger map: %+v", result.Findings)
+	}
+}
+
+func TestCheckWarnsAboutOversizedMapWithoutBundles(t *testing.T) {
+	root := t.TempDir()
+	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh", AgentTargets: []string{"claude"}}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	writeMap(t, root, 140)
+
+	result, err := Check(context.Background(), root)
+	if err != nil {
+		t.Fatalf("Check returned error: %v", err)
+	}
+	if !hasFinding(result, "warning", "keep topology (≤120)") {
+		t.Fatalf("missing map footprint warning without bundles: %+v", result.Findings)
+	}
+}
+
+func TestCheckWarnsAboutOversizedArtifacts(t *testing.T) {
+	root := t.TempDir()
+	if _, err := project.Initialize(root, project.InitOptions{InitGit: false, DefaultLang: "en", Shell: "sh", AgentTargets: []string{"claude"}}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "server", "export", "module-context"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	longLines := func(prefix string, n int) []byte {
+		return []byte(strings.Repeat(prefix+"\n", n))
+	}
+	if err := os.WriteFile(filepath.Join(root, "server", "export", "module-context", "context.md"), longLines("context line", 75), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, ".speckeep", "glossary.md"), longLines("- term", 125), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	slugDir := filepath.Join(root, "specs", "active", "demo")
+	if err := os.MkdirAll(slugDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(slugDir, "do.md"), longLines("card line", 125), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(slugDir, "spec.md"), longLines("spec line", 85), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := Check(context.Background(), root)
+	if err != nil {
+		t.Fatalf("Check returned error: %v", err)
+	}
+	for _, want := range []string{
+		"glossary.md has",
+		"module context server/export/module-context/context.md has",
+		"task card specs/active/demo/do.md is",
+		"spec specs/active/demo/spec.md has",
+	} {
+		if !hasFinding(result, "warning", want) {
+			t.Errorf("missing artifact size warning %q: %+v", want, result.Findings)
+		}
 	}
 }
 

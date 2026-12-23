@@ -74,6 +74,11 @@ func InspectCard(ctx context.Context, cfg config.Config, root, cardPath string) 
 		return CheckResult{}, fmt.Errorf("read task card %s: %w", cardDisplay, err)
 	}
 	text := string(content)
+	if lines := nonEmptyLineCount(text); lines > 120 || len(text) > 6*1024 {
+		result.AddStructuredWarn("card_oversized", CategoryReadiness, cardDisplay,
+			fmt.Sprintf("task card is %d non-empty lines / %.1f KB — target ≤120 lines / 6 KB; split the deliverable or trim the card",
+				lines, float64(len(text))/1024))
+	}
 	goal, acceptance, scope, tasks, coverage := cardSections(cfg.Language.Docs)
 	checkConstitutionReference(&result, cfg, root, cardDisplay, text)
 	checkContextFileRefs(&result, root, cardDisplay, text)

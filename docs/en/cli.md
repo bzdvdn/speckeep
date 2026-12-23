@@ -5,27 +5,27 @@
 **npm is the recommended install path** — it ships the matching native binary for your OS/arch and avoids PATH surprises:
 
 ```bash
-# Global install (current release: v2.0.2)
-npm install -g speckeep@2.0.2
+# Global install (current release: v2.1.0)
+npm install -g speckeep@2.1.0
 
 # Or run without a global install
-npx speckeep@2.0.2 init my-project --lang en --agents claude
+npx speckeep@2.1.0 init my-project --lang en --agents claude
 ```
 
 Linux/macOS via the native installer:
 
 ```bash
-VERSION=v2.0.2
+VERSION=v2.1.0
 curl -fsSL "https://raw.githubusercontent.com/bzdvdn/speckeep/${VERSION}/scripts/install.sh" | bash -s -- --version "${VERSION}"
 ```
 
 Windows (PowerShell):
 
 ```powershell
-npm install -g speckeep@2.0.2
+npm install -g speckeep@2.1.0
 
 # Native alternative
-$version="v2.0.2"
+$version="v2.1.0"
 $env:SPECKEEP_VERSION=$version
 powershell -ExecutionPolicy Bypass -c "iwr -useb https://raw.githubusercontent.com/bzdvdn/speckeep/$version/scripts/install.ps1 | iex"
 ```
@@ -329,16 +329,20 @@ speckeep check my-project --all --json
 
 ### `speckeep context <slug> [path]`
 
-Shows the estimated context budget for one feature: how many tokens each artifact contributes (constitution summary, spec, card, inspect, plan, tasks, data model, verify), the total, and a warning above 50k tokens. A card feature reports its tasks once, through the card row. Use it to catch an oversized spec or an over-detailed plan before it costs tokens in every session.
+Shows the estimated context budget for one feature: how many tokens each artifact contributes (constitution summary, spec, card, inspect, plan, tasks, data model, verify), the total, and a warning above the 16000-token budget. A card feature reports its tasks once, through the card row. Use it to catch an oversized spec or an over-detailed plan before it costs tokens in every session.
+
+`--session` estimates what one agent session loads: the always-on `AGENTS.md` block, `constitution.summary.md`, `rules.md` reference, the lane prompt, `REPOSITORY_MAP.md`, glossary, touched module contexts and newest history fragments, and the feature card/spec. `--check` exits 1 when the estimate exceeds `--max-tokens` (default 16000), so CI can enforce a token budget.
 
 ```bash
 speckeep context export-report
+speckeep context export-report --session
+speckeep context export-report --session --check
 speckeep context export-report --json
-speckeep context --project .            # always-on block + prompt footprint
+speckeep context --project .            # always-on block + startup pack + prompt footprint
 speckeep context --project . --json
 ```
 
-`--project` is the comparison view: it reports the managed `AGENTS.md` block, `constitution.summary.md`, `.speckeep/rules.md`, `commands.md`, and every prompt, in bytes and rough tokens. Use it to prove the workspace footprint before and after a change.
+`--project` is the comparison view: it reports the managed `AGENTS.md` block, `constitution.summary.md`, the startup pack per lane (always-on + lane prompt; rules load on demand), `.speckeep/rules.md`, `commands.md`, and every prompt, in bytes and rough tokens. Use it to prove the workspace footprint before and after a change.
 
 ### `speckeep trace [slug] [path]`
 

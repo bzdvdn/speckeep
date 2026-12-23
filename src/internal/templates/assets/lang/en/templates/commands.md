@@ -41,6 +41,8 @@ Run `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>` before a gated 
 - `Proof: command exit=0` is only for reproducible local checks. A command that needs a cluster, daemon or env is evidence of a run, not a proof: save it with `speckeep checks --run --log .specs/active/<slug>/proof` and reference the log as `Proof: manual <path>`.
 - `speckeep changes new <slug> .` — create a stub fragment per touched owner that has none for this card.
 - `speckeep log .` — module change fragments and archive closes, newest first; there is no shared changelog file.
+- `speckeep context <slug> --session` — estimated session context (always-on, reference rules, lane prompt, module contexts, card/spec); `--check` exits 1 over `--max-tokens`.
+- Rare `/spk-do` modes (diagnose, research, hotfix): `.speckeep/templates/modes.md`.
 
 ## Close (CLI-only)
 

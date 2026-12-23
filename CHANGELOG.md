@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-23
+
+### Added
+
+- **Session context budget**: `speckeep context <slug> --session` estimates what one agent session loads — always-on `AGENTS.md` block, `constitution.summary.md`, `rules.md` reference, lane prompt, `REPOSITORY_MAP.md`, glossary, touched module contexts and newest history fragments, and the card/spec (+ plan/data-model when present). `--check` exits 1 when the total exceeds `--max-tokens` (default 16000), giving CI a concrete budget. `context --project` now also prints the startup pack per lane (always-on + lane prompt; rules load on demand).
+- **`resume` is enough to start the next task without the card**: the packet now carries `goal`, `out`, the acceptance criteria mapped to the next task by `Acceptance Coverage` (for packages the AC text is read from `spec.md`), the planned `proof-plan`, and **all** touched module contexts, newest history fragments and checks instead of only the first module. JSON keeps `context`/`history` for the first module and adds `contexts`/`histories`.
+- **On-demand modes file**: rare `/spk-do` modes (`diagnose`, `research`, `hotfix`) moved to `.speckeep/templates/modes.md` (EN/RU). `do.md` keeps the triggers and the caps live there; `rules.md` and `commands.md` point at it. `doctor` regenerates it via `refresh`.
+- **Artifact size warnings for live files**: `doctor` warns when `spec.md` exceeds 80 non-empty lines, `module-context/context.md` 70, `glossary.md` 120, or a `do.md` card 120 lines / 6 KB; it also warns for `REPOSITORY_MAP.md` over 60 lines with module bundles and over 120 without them. `check` warns on oversized cards and specs as well, so budgets apply to authored artifacts and not only templates.
+- **Budget tests**: `TestStartupPackBudgets` caps the always-on block plus each lane prompt per language; session-context, multi-module resume, package AC extraction, skill-gate and artifact-size tests cover the new behavior.
+
+### Changed
+
+- **The full rules are truly on demand**: normal card and package execution now runs from the always-on block + the lane prompt; `.speckeep/rules.md` is loaded for edge cases, trace and close/verify. The startup pack (core + summary + lane prompt) shrank from 12.8 / 12.3 / 11.0 KB to **6.5 / 6.2 / 5.6 KB** EN and from 18.4 / 17.3 / 15.5 KB to **9.6 / 8.6 / 7.9 KB** RU for card / package / audit. Even with `rules.md` loaded it is smaller than before (10.2 / 9.9 / 9.3 KB EN; 14.8 / 13.8 / 13.1 KB RU).
+- **Prompts and rules compressed without dropping safety anchors**: `rules.md` EN 5.5 → 3.7 KB, RU 7.6 → 5.2 KB; `do.md` 4.9 → 4.1 KB EN (7.5 → 6.4 RU), `package.md` 4.4 → 3.8 (6.5 → 5.4 RU); `agents-core.md` keeps the non-negotiables plus proof, scope, no-commit, don't-invent/never-weaken-test, approvals, end block and history. Proof validation, scope, verify gate, close policy and end block remain in the CLI and tests.
+- **`direct` skips `rules.md`**: a direct task loads only `AGENTS.md` + the `do` prompt; rules are read only if it escalates to a card or package.
+- **Cheaper gates everywhere**: `package.md`, `audit.md` and generated phase skills call `check <slug> --brief`; package and audit use `checks <slug> --run --quiet`; the `do` prompt tells agents to run the full check only when brief is not enough. Generated skill/command files no longer emit a bare `Source:` pointer that invites a second read; they mark the prompt as inlined and say `do not re-read`.
+- **`speckeep context <slug>` artifact warning** now uses the 16000-token session budget instead of 50000 and points at `--session`; the per-artifact report still lists each artifact.
+- **Docs and branding**: README.md / README.ru.md lead with the Proof Cards cover (`docs/public/new-cover.png`); `docs/public/proof-cards-cover.png` and `proof-cards-diagram.png` were added for the launch article. `docs/{en,ru}/cli.md` and `positioning.md` describe the session budget, startup pack and on-demand rules; install references and the npm launcher moved to **2.1.0**.
+- **Upgrade**: existing 2.0 workspaces should run `speckeep refresh .` — it adds `.speckeep/templates/modes.md` and updates the managed prompts/rules/skills to the leaner surface; `doctor` reports a missing `modes.md` until then.
+
+### Fixed
+
+- **Map budget drift**: `doctor` used an 80-line threshold while the message promised ≤60; it now warns above 60 with module bundles and above 120 without bundles (previously a large map without bundles was never flagged).
+- **Oversized artifacts are no longer invisible**: `check`/`doctor` warn on bloated cards/specs, and `doctor` covers module contexts and glossary; `TestContextFootprintBudgets` and the always-on budget were tightened alongside the new startup-pack cap.
+- **Multi-module `resume` no longer hides contracts**: `context`/`history`/`checks` now include every module the next task touches, not just `resolved[0]`.
+- **Skill files stop inviting double reads**: the inlined prompt is marked as already loaded; the source path remains only as a canonical reference for maintainers.
+
 ## [2.0.2] - 2026-12-08
 
 ### Changed
@@ -723,7 +750,8 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [1.3.0]: https://github.com/bzdvdn/speckeep/releases/tag/v1.3.0
 [1.4.0]: https://github.com/bzdvdn/speckeep/releases/tag/v1.4.0
 [1.4.1]: https://github.com/bzdvdn/speckeep/releases/tag/v1.4.1
+[2.1.0]: https://github.com/bzdvdn/speckeep/compare/v2.0.2...v2.1.0
 [2.0.2]: https://github.com/bzdvdn/speckeep/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/bzdvdn/speckeep/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/bzdvdn/speckeep/compare/v1.4.1...v2.0.0
-[unreleased]: https://github.com/bzdvdn/speckeep/compare/v2.0.2...HEAD
+[unreleased]: https://github.com/bzdvdn/speckeep/compare/v2.1.0...HEAD

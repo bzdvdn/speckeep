@@ -146,6 +146,7 @@ func Check(ctx context.Context, root string) (Result, error) {
 		filepath.Join(templatesDir, "prompts", "constitution.md"),
 		filepath.Join(templatesDir, "prompts", "glossary.md"),
 		filepath.Join(templatesDir, "commands.md"),
+		filepath.Join(templatesDir, "modes.md"),
 		filepath.Join(templatesDir, "agents-core.md"),
 		filepath.Join(templatesDir, "constitution-summary.md"),
 		filepath.Join(draftspecDir, "rules.md"),
@@ -255,6 +256,7 @@ func Check(ctx context.Context, root string) (Result, error) {
 	}
 	findings = append(findings, moduleBundleFindings(root)...)
 	findings = append(findings, mapFindings(root)...)
+	findings = append(findings, sizeFindings(root, draftspecDir, specsDir)...)
 	findings = append(findings, archiveFindings(cfg, root)...)
 	findings = append(findings, legacyNestedPlanFindings(specsDir)...)
 

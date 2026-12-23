@@ -111,6 +111,7 @@ func TestFilesBuildForSupportedLanguages(t *testing.T) {
 				"templates/agents-core.md",
 				"rules.md",
 				"templates/prompts/do.md",
+				"templates/modes.md",
 				"templates/prompts/package.md",
 				"templates/prompts/audit.md",
 				"templates/prompts/grill.md",
@@ -846,18 +847,18 @@ func TestContextFootprintBudgets(t *testing.T) {
 	// trade-off, not to make a test pass.
 	perPrompt := map[string]map[string]int{
 		"en": {
-			"do": 4900, "package": 4400, "audit": 3150, "grill": 2900,
+			"do": 4250, "package": 3950, "audit": 3250, "grill": 2900,
 			"repo-map": 3100, "module-context": 3900, "module-changes": 2100, "constitution": 3700, "glossary": 2400,
 		},
 		"ru": {
-			"do": 7600, "package": 6500, "audit": 4700, "grill": 4350,
+			"do": 6600, "package": 5600, "audit": 4800, "grill": 4350,
 			"repo-map": 5000, "module-context": 6000, "module-changes": 3300, "constitution": 5600, "glossary": 3900,
 		},
 	}
 	// Backstop on the whole surface, so broad growth is caught even when every
 	// prompt stays under its own ceiling.
-	totalBudget := map[string]int{"en": 31000, "ru": 47500}
-	rulesBudget := map[string]int{"en": 5500, "ru": 7600}
+	totalBudget := map[string]int{"en": 29000, "ru": 44000}
+	rulesBudget := map[string]int{"en": 3900, "ru": 5400}
 
 	for lang, prompts := range perPrompt {
 		total := 0
@@ -885,10 +886,41 @@ func TestContextFootprintBudgets(t *testing.T) {
 	}
 }
 
+// TestStartupPackBudgets caps what an agent loads before the first edit: the
+// always-on block plus the lane prompt. rules.md is an on-demand reference, so
+// it is intentionally not part of this budget.
+func TestStartupPackBudgets(t *testing.T) {
+	budgets := map[string]map[string]int{
+		"en": {"do": 6800, "package": 6500, "audit": 5900},
+		"ru": {"do": 10000, "package": 9000, "audit": 8300},
+	}
+	summary, err := os.ReadFile(filepath.Join("assets", "demo", "constitution.summary.md"))
+	if err != nil {
+		t.Fatalf("read demo summary: %v", err)
+	}
+	for lang, lanes := range budgets {
+		core, err := localizedFileContent(lang, "templates/agents-core.md")
+		if err != nil {
+			t.Fatalf("%s agents-core: %v", lang, err)
+		}
+		alwaysOn := len(core) + len(summary) + len("<!-- speckeep:start -->\n<!-- speckeep:end -->\n") + 2
+		for lane, max := range lanes {
+			prompt, err := localizedFileContent(lang, "templates/prompts/"+lane+".md")
+			if err != nil {
+				t.Fatalf("%s prompt %s: %v", lang, lane, err)
+			}
+			size := alwaysOn + len(prompt)
+			if size > max {
+				t.Errorf("%s startup pack (%s) is %d bytes, over budget %d — keep always-on + lane prompt lean", lang, lane, size, max)
+			}
+		}
+	}
+}
+
 // TestAlwaysOnFootprintBudget caps the two files every session pays for: the
 // managed AGENTS.md block and the constitution summary.
 func TestAlwaysOnFootprintBudget(t *testing.T) {
-	budgets := map[string]int{"en": 2600, "ru": 3400}
+	budgets := map[string]int{"en": 2550, "ru": 3400}
 	summary, err := os.ReadFile(filepath.Join("assets", "demo", "constitution.summary.md"))
 	if err != nil {
 		t.Fatalf("read demo summary: %v", err)
@@ -1106,7 +1138,7 @@ func TestRulesKeepSafetyAnchors(t *testing.T) {
 // TestAgentsCoreStaysLean guards the split: AGENTS.md is a navigator, the full
 // rules live in .speckeep/rules.md and are loaded on demand.
 func TestAgentsCoreStaysLean(t *testing.T) {
-	budgets := map[string]int{"en": 1900, "ru": 2750}
+	budgets := map[string]int{"en": 1850, "ru": 2700}
 	for lang, max := range budgets {
 		content, err := localizedFileContent(lang, "templates/agents-core.md")
 		if err != nil {

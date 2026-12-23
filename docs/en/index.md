@@ -1,6 +1,6 @@
 # speckeep Docs
 
-> **Current docs: speckeep 2.0.** Looking for [1.x documentation](/v1/en/)?
+> **Current docs: speckeep 2.1.** Looking for [1.x documentation](/v1/en/)?
 
 `speckeep` is a lightweight project context kit for development agents and humans.
 
@@ -24,8 +24,8 @@ Built with **Go 1.26+**.
 ## Quick Start
 
 ```bash
-# npm is the recommended install path (current release: v2.0.2)
-npm install -g speckeep@2.0.2
+# npm is the recommended install path (current release: v2.1.0)
+npm install -g speckeep@2.1.0
 
 speckeep init my-project --lang en --agents claude --agents codex
 ```

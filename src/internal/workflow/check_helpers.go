@@ -194,6 +194,16 @@ func checkOptionalHeading(result *CheckResult, content, section string) {
 	}
 }
 
+func nonEmptyLineCount(text string) int {
+	lines := 0
+	for _, line := range strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n") {
+		if strings.TrimSpace(line) != "" {
+			lines++
+		}
+	}
+	return lines
+}
+
 func markdownSection(content, section string) string {
 	lines := strings.Split(normalizeMarkdown(content), "\n")
 	var captured []string

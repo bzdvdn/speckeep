@@ -5,27 +5,27 @@
 **Рекомендуемый способ — npm**: пакет скачивает подходящий нативный бинарник для твоей ОС/архитектуры и не требует ручной настройки `PATH`:
 
 ```bash
-# Глобальная установка (актуальный релиз: v2.0.2)
-npm install -g speckeep@2.0.2
+# Глобальная установка (актуальный релиз: v2.1.0)
+npm install -g speckeep@2.1.0
 
 # Или запуск без глобальной установки
-npx speckeep@2.0.2 init my-project --lang ru --agents claude
+npx speckeep@2.1.0 init my-project --lang ru --agents claude
 ```
 
 Linux/macOS через нативный установщик:
 
 ```bash
-VERSION=v2.0.2
+VERSION=v2.1.0
 curl -fsSL "https://raw.githubusercontent.com/bzdvdn/speckeep/${VERSION}/scripts/install.sh" | bash -s -- --version "${VERSION}"
 ```
 
 Windows (PowerShell):
 
 ```powershell
-npm install -g speckeep@2.0.2
+npm install -g speckeep@2.1.0
 
 # Нативная альтернатива
-$version="v2.0.2"
+$version="v2.1.0"
 $env:SPECKEEP_VERSION=$version
 powershell -ExecutionPolicy Bypass -c "iwr -useb https://raw.githubusercontent.com/bzdvdn/speckeep/$version/scripts/install.ps1 | iex"
 ```
@@ -330,16 +330,20 @@ speckeep check my-project --all --json
 
 ### `speckeep context <slug> [path]`
 
-Показывает оценку контекстного бюджета фичи: сколько токенов даёт каждый артефакт (constitution summary, spec, карточка, inspect, plan, tasks, data model, verify), итог и предупреждение выше 50k токенов. У фичи-карточки задачи показываются один раз — строкой карточки. Помогает заметить раздутый spec или слишком подробный plan до того, как они начнут стоить токенов в каждой сессии.
+Показывает оценку контекстного бюджета фичи: сколько токенов даёт каждый артефакт (constitution summary, spec, карточка, inspect, plan, tasks, data model, verify), итог и предупреждение выше бюджета 16000 токенов. У фичи-карточки задачи показываются один раз — строкой карточки. Помогает заметить раздутый spec или слишком подробный plan до того, как они начнут стоить токенов в каждой сессии.
+
+`--session` оценивает, что загружает одна сессия агента: always-on блок `AGENTS.md`, `constitution.summary.md`, справочник `rules.md`, промпт полосы, `REPOSITORY_MAP.md`, glossary, контексты затронутых модулей и свежие фрагменты истории, а также карточку/spec фичи. `--check` завершается с кодом 1, когда оценка превышает `--max-tokens` (по умолчанию 16000), так что CI может проверять бюджет токенов.
 
 ```bash
 speckeep context export-report
+speckeep context export-report --session
+speckeep context export-report --session --check
 speckeep context export-report --json
-speckeep context --project .            # always-on блок + размеры промтов
+speckeep context --project .            # always-on блок + стартовый пакет + размеры промтов
 speckeep context --project . --json
 ```
 
-`--project` — режим сравнения: показывает managed-блок `AGENTS.md`, `constitution.summary.md`, `.speckeep/rules.md`, `commands.md` и все промты в байтах и примерных токенах. Удобно, чтобы замерить footprint до и после изменения.
+`--project` — режим сравнения: показывает managed-блок `AGENTS.md`, `constitution.summary.md`, стартовый пакет по полосам (always-on + промпт полосы; rules читается по требованию), `.speckeep/rules.md`, `commands.md` и все промты в байтах и примерных токенах. Удобно, чтобы замерить footprint до и после изменения.
 
 ### `speckeep trace [slug] [path]`
 

@@ -1,35 +1,24 @@
 ## speckeep
 
-Primary context: `.speckeep/`. Languages: docs=[DOCS_LANGUAGE], agent=[AGENT_LANGUAGE], comments=[COMMENTS_LANGUAGE]
-
-Lanes: `/spk-do` is the default entry — one `do.md` (Goal/AC/tasks/`Proof:`), no spec/plan/tasks. `/spk-package` — `spec.md` + `tasks.md` (+ opt-in `plan.md`) for several features or modules, contract/data/security, cross-service, or unclear work. `/spk-audit` runs on demand. `workflow.verify: required` gates archive.
+Lanes: `/spk-do` is the default entry — one `do.md`; `/spk-package` — `spec.md` + `tasks.md` (+ opt-in `plan.md`) for several features/modules, contract/data/security, cross-service, unclear work; `/spk-audit` on demand. `workflow.verify: required` gates archive.
 
 Core rules:
-- ⚠️ **Repository map first**: do not use `ls`/`find`/glob for primary navigation — read `REPOSITORY_MAP.md` first (complete map, saves tokens). Read once per session; re-read only after you updated it.
-- Paths/config: read `.speckeep/speckeep.yaml` once per session; it defines `<specs_dir>`, `<archive_dir>`, and `project.constitution_file`. Missing config → `specs/active`, `specs/archived`, `CONSTITUTION.md`.
-- Constitution: load `.speckeep/constitution.summary.md` when present, else `project.constitution_file`. Missing or empty → stop and run `/spk-constitution`; `check`, `guard`, `archive` block without it.
-- Domain language: read `.speckeep/glossary.md` once per session if present; reuse its terms, never add synonyms. Only `/spk-glossary` creates it.
-- Branching: `/spk-do` and `/spk-package` may switch/create `feature/<slug>` (or `--branch`). Other phases must already be on the correct branch.
-- Scripts: run `./.speckeep/scripts/check-ready[SCRIPT_EXT] <phase> <slug>` only for `do` and `package`; auxiliary commands have no gate. Trust the exit code; never read `.speckeep/scripts/*` source.
-- Skills: `spk-do` (default), `spk-package`, `spk-audit`, `spk-grill`, `spk-repo-map`, `spk-module-context`, `spk-module-changes`, `spk-constitution`, `spk-glossary`. Load only the one you need.
-- Scope/load: current slug only; no broad scans or other slugs' artifacts; prefer `Touches:` surfaces. For shapes/examples use `.speckeep/templates/*`, never other slugs.
-- Git safety: never run `git commit`, `git push`, or `git tag`, and never open a PR — the human commits. Only `speckeep finish`, on an explicit local merge/close request, commits.
-- History: a substantive change (behavior, contract, invariants, config, public API) writes one fragment per touched module under `<module>/module-context/changelog/` — `YYYY-MM-DD-HHmmss-<slug>.md`, `### date — title`, 1–5 bullets, `Card: <slug>`. Skip typo/format-only; never edit an existing fragment. `module-context/context.md` is the contract, history is separate.
-- Dropped work is recorded with a reason; never `[x]` with an unrelated `Proof:`.
-- Done: never mark a task done without observable proof (file path, test output, or command result). Every artifact must be reviewable by a peer without extra explanation.
-- Proof: `[x]` needs `Proof: <kind> <path> [<anchor>]` (`code|test|docs|chore|manual <path>`) or `Proof: command exit=0 <cmd>` under it; `task close` validates it. External infra (cluster, daemon, env) → save a log, use `manual <path>`. `trace`, doctor and archive read these lines.
-- Trace: after `feature/<slug>`, run `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] trace init <slug>`. `Touches:` is the plan; `trace <slug> --files` shows actual changes (`Unmapped` = drift); `trace --file <path>` finds who changed a file.
-- Token discipline: same phase → continue in-session; do not re-invoke the same skill (full prompt reload). A phase transition loads the next prompt once.
-- End block (single source; prompts reference it): `Slug / Status / Artifacts / Blockers / Ready for`; when blocked use `Return to: /spk-<phase> <slug>`. `Ready for` may carry `(alt: ...)` — the first command wins.
-- Approvals: `workflow.approvals: all` stops the card after `do.md` for an explicit yes; the default `package` asks only in `/spk-package`.
-- Verify gate policy (single source; prompts reference by name):
-  - `required` → verify is mandatory before archive: after implementation `Ready for` = `/spk-audit evidence <slug>`; archive requires `verify.md` status `pass`.
-  - `optional`/absent → on-demand audit; archive allowed when all `[x]` have `Proof:`. A `verify.md` ≠ `pass` still vetoes archive.
-- Discovery: do not run `speckeep ... --help` for discovery; use prompt files and readiness scripts instead.
-- CLI: `run-speckeep[SCRIPT_EXT]` only for real commands (`doctor`, `check`, `trace`, `export`, `refresh`); phases are slash commands, never `run-speckeep <phase>`.
-- Close: `archive` by default (PR/manual merge, parked work); `finish` only on an explicit local merge/close request (`--into <branch>`, must exist locally). A reply of `archive`/`finish` maps to the CLI. Never push or delete remote branches; `deferred`/`abandoned` never bypass `Proof:`.
-- Output: no large diffs/full files/logs; concise summary + touched files, small snippets only on request.
-- Don't invent: do not introduce requirements, dependencies, scope, or passing criteria absent from current phase inputs. Never weaken a failing test or an acceptance criterion to go green; fix the cause or stop.
-- Escalation: if a phase cannot be completed honestly (missing artifact, ambiguous intent, unsafe change, blocked gate), STOP and report `Return to: /spk-<phase> <slug>` or ask one targeted question. Never invent a pass, hide a gap, or guess.
+- **Repository map first**: read `REPOSITORY_MAP.md` once per session; re-read only after `/spk-repo-map`. No `ls`/`find`/glob for navigation.
+- Config: `.speckeep/speckeep.yaml` once (`<specs_dir>`, `<archive_dir>`, `project.constitution_file`); missing → `specs/active`, `specs/archived`, `CONSTITUTION.md`.
+- Constitution: summary, else `project.constitution_file`; missing/empty → stop and run `/spk-constitution` (`check`, `guard`, `archive` block).
+- Branching: `/spk-do` and `/spk-package` create/switch `feature/<slug>`; other phases must already be on it.
+- Scope: current slug only; prefer `Touches:`; shapes from `.speckeep/templates/*`. Load only the skill you need.
+- Git safety: never `git commit`, `git push`, `git tag`, or open a PR — the human commits. Only `speckeep finish`, on an explicit local merge/close request, commits; pass `--into <branch>` when the user names one. Never push or delete remote branches.
+- History: one fragment per touched module under `<module>/module-context/changelog/` — `YYYY-MM-DD-HHmmss-<slug>.md`, `### date — title`, 1–5 bullets, `Card: <slug>`; skip typo/format-only; never edit old fragments. `module-context/context.md` is the contract.
+- Dropped work is recorded with a reason; never `[x]` with an unrelated `Proof:`. Done needs observable proof: file path, test output, or command result.
+- Proof: `[x]` needs `Proof: <kind> <path> [<anchor>]` (`code|test|docs|chore|manual <path>`) or `Proof: command exit=0 <cmd>`; `task close` validates it. External infra → save a log, use `manual <path>`; `trace`, doctor and archive read these lines.
+- Trace: after `feature/<slug>`, pin the base once with `./.speckeep/scripts/run-speckeep[SCRIPT_EXT] trace init <slug>`; `trace <slug> --files` shows changes (`Unmapped` = drift), `--file <path>` finds an owner.
+- Token discipline: load rules and context once per session; same phase → continue in-session, never re-invoke a skill for the same prompt. Prefer `--brief`/`--quiet`, targeted reads and small snippets; no full files, diffs or logs in output.
+- End block (single source): `Slug / Status / Artifacts / Blockers / Ready for`; blocked → `Return to: /spk-<phase> <slug>`. `(alt: ...)` allowed — first command wins.
+- Approvals: `workflow.approvals: all` stops the card after `do.md` for an explicit yes; `package` asks only in `/spk-package`.
+- Verify gate policy: `workflow.verify: required` → after implementation `Ready for` = `/spk-audit evidence <slug>`; archive needs `verify.md` status `pass`. Otherwise on-demand audit; a `verify.md` ≠ `pass` still vetoes archive.
+- Close: `archive` by default; `finish` only on explicit local merge/close (`--into <branch>` must exist); `deferred`/`abandoned` never bypass `Proof:`. Full rules: `.speckeep/templates/commands.md`.
+- Don't invent: no requirements, dependencies, scope, or passing criteria beyond inputs. Never weaken a failing test or an acceptance criterion; fix the cause or stop.
+- Escalation: if a phase cannot be completed honestly (missing artifact, ambiguity, unsafe change, blocked gate), STOP with `Return to: /spk-<phase> <slug>` or one targeted question; never invent a pass, hide a gap, or guess.
 
-Command reference: `.speckeep/templates/commands.md` when the phase did not name the command; `/spk-repo-map` triggers: `.speckeep/templates/prompts/repo-map.md`.
+Reference: `.speckeep/templates/commands.md` when a command is not named; rare `/spk-do` modes: `.speckeep/templates/modes.md`; `/spk-repo-map` triggers: `.speckeep/templates/prompts/repo-map.md`.

@@ -82,6 +82,7 @@ func Files(settings LanguageSettings) ([]File, error) {
 		{RelativePath: "templates/agents-core.md", TargetPath: "templates/agents-core.md", Mode: 0o644, Language: settings.Agent},
 		{RelativePath: "templates/agents-snippet.md", TargetPath: "rules.md", Mode: 0o644, Language: settings.Agent},
 		{RelativePath: "templates/commands.md", TargetPath: "templates/commands.md", Mode: 0o644, Language: settings.Agent},
+		{RelativePath: "templates/modes.md", TargetPath: "templates/modes.md", Mode: 0o644, Language: settings.Agent},
 		{RelativePath: "templates/prompts/constitution.md", TargetPath: "templates/prompts/constitution.md", Mode: 0o644, Language: settings.Agent},
 		{RelativePath: "templates/prompts/do.md", TargetPath: "templates/prompts/do.md", Mode: 0o644, Language: settings.Agent},
 		{RelativePath: "templates/prompts/package.md", TargetPath: "templates/prompts/package.md", Mode: 0o644, Language: settings.Agent},

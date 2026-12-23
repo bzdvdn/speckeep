@@ -57,6 +57,10 @@ func InspectSpec(ctx context.Context, cfg config.Config, root, specPath, tasksPa
 	}
 	sections := docsSections(cfg.Language.Docs)
 	text := string(content)
+	if lines := nonEmptyLineCount(text); lines > 80 {
+		result.AddStructuredWarn("spec_oversized", CategoryReadiness, specDisplay,
+			fmt.Sprintf("spec has %d non-empty lines — keep specs ≤80 lines; move detail to tasks or plan", lines))
+	}
 	checkContextManifest(&result, specDisplay, text)
 	checkContextFileRefs(&result, root, specDisplay, text)
 	checkRequiredHeading(&result, text, sections.Goal)

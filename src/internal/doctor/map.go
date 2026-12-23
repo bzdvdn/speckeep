@@ -10,13 +10,15 @@ import (
 	"speckeep/src/internal/modules"
 )
 
-// mapLineBudget is the soft ceiling for REPOSITORY_MAP.md when the project
-// uses module bundles. It is a signal, not a gate: a large map costs tokens on
-// every session while the details already belong to a module contract.
-const mapLineBudget = 80
+// Keep the topology map small: with module bundles the contract belongs in
+// module-context/context.md (≤60 lines); a repo without bundles may need up
+// to 120 lines before it is worth splitting into modules.
+const (
+	mapLineBudgetWithBundles    = 60
+	mapLineBudgetWithoutBundles = 120
+)
 
-// mapFindings warns when REPOSITORY_MAP.md grew into a file inventory while
-// module contexts exist to hold those details.
+// mapFindings warns when REPOSITORY_MAP.md grew into a file inventory.
 func mapFindings(root string) []Finding {
 	path := filepath.Join(root, "REPOSITORY_MAP.md")
 	content, err := os.ReadFile(path)
@@ -29,15 +31,22 @@ func mapFindings(root string) []Finding {
 			lines++
 		}
 	}
-	if lines <= mapLineBudget {
-		return nil
+	if hasModuleBundle(root) {
+		if lines <= mapLineBudgetWithBundles {
+			return nil
+		}
+		return []Finding{{
+			Level: "warning",
+			Message: fmt.Sprintf("REPOSITORY_MAP.md has %d non-empty lines with module bundles present — keep topology (≤60) and move per-file details into module-context/context.md",
+				lines),
+		}}
 	}
-	if !hasModuleBundle(root) {
+	if lines <= mapLineBudgetWithoutBundles {
 		return nil
 	}
 	return []Finding{{
 		Level: "warning",
-		Message: fmt.Sprintf("REPOSITORY_MAP.md has %d non-empty lines with module bundles present — keep topology (≤60) and move per-file details into module-context/context.md",
+		Message: fmt.Sprintf("REPOSITORY_MAP.md has %d non-empty lines — keep topology (≤120) without module bundles, or split into modules with module-context/context.md",
 			lines),
 	}}
 }

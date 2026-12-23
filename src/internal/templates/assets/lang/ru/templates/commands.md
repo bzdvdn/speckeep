@@ -43,6 +43,8 @@
 - `Proof: command exit=0` — только для воспроизводимых локальных проверок. Команда, которой нужен cluster, daemon или env, — свидетельство запуска, а не proof: сохрани её через `speckeep checks --run --log .specs/active/<slug>/proof` и сошлись на лог как `Proof: manual <path>`.
 - `speckeep changes new <slug> .` — создать заготовку фрагмента на владельца, у которого её ещё нет.
 - `speckeep log .` — фрагменты изменений модулей и закрытия архива, новые сверху; общего файла changelog нет.
+- `speckeep context <slug> --session` — оценка контекста сессии (always-on, справочник rules, промпт полосы, контексты модулей, карточка/spec); `--check` завершается с кодом 1 выше `--max-tokens`.
+- Редкие режимы `/spk-do` (diagnose, research, hotfix): `.speckeep/templates/modes.md`.
 
 ## Закрытие (только CLI)
 
