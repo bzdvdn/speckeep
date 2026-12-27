@@ -129,15 +129,16 @@ var targetFlatCommandDirs = map[string]flatCommandTarget{
 // For targets in targetFlatCommandDirs, Skills alone are not enough — they
 // are not slash-invocable there at all — so a flat command file per skill is
 // generated too, in that tool's real slash-command directory.
-func skillPackFiles(target, language, shell string, commands []CommandDefinition) ([]File, error) {
-	lang := normalizeLanguage(language)
+func skillPackFiles(target, _, shell string, commands []CommandDefinition) ([]File, error) {
+	// Agent skills are English-only; the configured agent language controls
+	// reply language, not generated instructions.
 	base := targetSkillDirs[target]
 	if base == "" {
 		return nil, nil
 	}
 	files := make([]File, 0, len(commands))
 	for _, command := range commands {
-		content, err := renderPhaseSkill(command, lang, shell)
+		content, err := renderPhaseSkill(command, shell)
 		if err != nil {
 			return nil, err
 		}
@@ -149,7 +150,7 @@ func skillPackFiles(target, language, shell string, commands []CommandDefinition
 	}
 	if flat, ok := targetFlatCommandDirs[target]; ok {
 		for _, command := range commands {
-			content, err := renderFlatCommand(command, lang, flat.invokePrefix, shell)
+			content, err := renderFlatCommand(command, flat.invokePrefix, shell)
 			if err != nil {
 				return nil, err
 			}
@@ -164,7 +165,7 @@ func skillPackFiles(target, language, shell string, commands []CommandDefinition
 	// real custom-command mechanism is TOML files, not markdown.
 	if target == "gemini" {
 		for _, command := range commands {
-			content, err := renderGeminiCommand(command, lang, shell)
+			content, err := renderGeminiCommand(command, shell)
 			if err != nil {
 				return nil, err
 			}
@@ -328,14 +329,11 @@ func checkReadyScript(shell string) string {
 
 // readinessLine returns the readiness reminder bullet (with trailing newline)
 // for a phase, or "" when the phase has no readiness check.
-func readinessLine(phase, lang, shell string) string {
+func readinessLine(phase, shell string) string {
 	if !hasReadyCheck(phase) {
 		return ""
 	}
 	checkReady := checkReadyScript(shell) + " " + phase + " [<slug>]"
-	if lang == "ru" {
-		return "- readiness: " + checkReady + " (запусти, доверяй exit-коду).\n"
-	}
 	return "- readiness: " + checkReady + " (run it, trust the exit code).\n"
 }
 
@@ -344,11 +342,11 @@ func readinessLine(phase, lang, shell string) string {
 // single read instead of following a pointer to .speckeep/templates/prompts/.
 // The prompt text stays the single authored source (embedded at build time);
 // this only changes where its content is delivered from at runtime.
-func renderPhaseSkill(command CommandDefinition, lang, shell string) (string, error) {
+func renderPhaseSkill(command CommandDefinition, shell string) (string, error) {
 	promptPath := ".speckeep/templates/prompts/" + command.Name + ".md"
-	checkReady := readinessLine(command.Name, lang, shell)
+	checkReady := readinessLine(command.Name, shell)
 
-	body, err := templates.PromptContent(lang, command.Name, shell)
+	body, err := templates.PromptContent("en", command.Name, shell)
 	if err != nil {
 		return "", fmt.Errorf("render phase skill %q: %w", command.Name, err)
 	}
@@ -357,30 +355,9 @@ func renderPhaseSkill(command CommandDefinition, lang, shell string) (string, er
 	// Auxiliary commands have no readiness gate and often define their own
 	// output shape (recap/scope/resume explicitly forbid the end block), so
 	// the generic gate/end-block reminder would contradict them.
-	followEN := "Follow AGENTS.md; gate: speckeep check <slug> --brief → fix findings or report a blocker. End with the canonical end block and keep the prompt's exact final line."
-	followRU := "Следуй AGENTS.md; гейт: speckeep check <slug> --brief → исправь находки или сообщи blocker. Заверши каноническим end block'ом и сохрани точную финальную строку промпта."
+	follow := "Follow AGENTS.md; gate: speckeep check <slug> --brief → fix findings or report a blocker. End with the canonical end block and keep the prompt's exact final line."
 	if !hasReadyCheck(command.Name) {
-		followEN = "Follow AGENTS.md. No readiness gate. Keep the prompt's exact final line and output format."
-		followRU = "Следуй AGENTS.md. Гейта готовности нет. Сохрани точную финальную строку и формат вывода промпта."
-	}
-
-	if lang == "ru" {
-		return fmt.Sprintf(`---
-name: spk-%s
-description: speckeep-фаза «%s» — %s.
----
-
-# /spk-%s
-
-%s
-
----
-
-%s
-
-%s
-
-Канонический промпт (уже встроен выше; не перечитывай): %s`, command.Name, command.Name, command.Description, command.Name, body, followRU, checkReady, promptPath), nil
+		follow = "Follow AGENTS.md. No readiness gate. Keep the prompt's exact final line and output format."
 	}
 
 	return fmt.Sprintf(`---
@@ -398,7 +375,7 @@ description: speckeep phase "%s" — %s.
 
 %s
 
-Canonical prompt (inlined above; do not re-read): %s`, command.Name, command.Name, command.Description, command.Name, body, followEN, checkReady, promptPath), nil
+Canonical prompt (inlined above; do not re-read): %s`, command.Name, command.Name, command.Description, command.Name, body, follow, checkReady, promptPath), nil
 }
 
 // renderFlatCommand renders a plain, frontmatter-free markdown command file
@@ -406,35 +383,20 @@ Canonical prompt (inlined above; do not re-read): %s`, command.Name, command.Nam
 // targetFlatCommandDirs) — the tool treats the file itself as the command
 // body, keyed by filename. invokePrefix is "/" (Windsurf Workflows, Cline
 // Workflows) or "@" (Amazon Q Prompts).
-func renderFlatCommand(command CommandDefinition, lang, invokePrefix, shell string) (string, error) {
+func renderFlatCommand(command CommandDefinition, invokePrefix, shell string) (string, error) {
 	promptPath := ".speckeep/templates/prompts/" + command.Name + ".md"
-	checkReady := readinessLine(command.Name, lang, shell)
+	checkReady := readinessLine(command.Name, shell)
 	invoke := invokePrefix + "spk-" + command.Name
 
-	body, err := templates.PromptContent(lang, command.Name, shell)
+	body, err := templates.PromptContent("en", command.Name, shell)
 	if err != nil {
 		return "", fmt.Errorf("render flat command %q: %w", command.Name, err)
 	}
 	body = strings.TrimSpace(dropLeadingHeading(body))
 
-	followEN := "Follow AGENTS.md; gate: speckeep check <slug> --brief. End with the canonical end block."
-	followRU := "Следуй AGENTS.md; гейт: speckeep check <slug> --brief. Заверши каноническим end block'ом."
+	follow := "Follow AGENTS.md; gate: speckeep check <slug> --brief. End with the canonical end block."
 	if !hasReadyCheck(command.Name) {
-		followEN = "Follow AGENTS.md. No readiness gate; keep the prompt's output format."
-		followRU = "Следуй AGENTS.md. Гейта готовности нет; сохрани формат вывода промпта."
-	}
-
-	if lang == "ru" {
-		return fmt.Sprintf(`# %s
-
-%s
-
-%s
-
-%s%s
-
-Канонический промпт (уже встроен выше; не перечитывай): %s
-`, invoke, command.Description, body, checkReady, followRU, promptPath), nil
+		follow = "Follow AGENTS.md. No readiness gate; keep the prompt's output format."
 	}
 
 	return fmt.Sprintf(`# %s
@@ -446,14 +408,14 @@ func renderFlatCommand(command CommandDefinition, lang, invokePrefix, shell stri
 %s%s
 
 Canonical prompt (inlined above; do not re-read): %s
-`, invoke, command.Description, body, checkReady, followEN, promptPath), nil
+`, invoke, command.Description, body, checkReady, follow, promptPath), nil
 }
 
 // renderGeminiCommand renders a Gemini CLI custom-command TOML file
 // (.gemini/commands/<name>.toml) — Gemini's real invocable-command format,
 // distinct from its (non-slash-invocable) Skills mechanism.
-func renderGeminiCommand(command CommandDefinition, lang, shell string) (string, error) {
-	body, err := templates.PromptContent(lang, command.Name, shell)
+func renderGeminiCommand(command CommandDefinition, shell string) (string, error) {
+	body, err := templates.PromptContent("en", command.Name, shell)
 	if err != nil {
 		return "", fmt.Errorf("render gemini command %q: %w", command.Name, err)
 	}
@@ -471,20 +433,6 @@ func renderGeminiCommand(command CommandDefinition, lang, shell string) (string,
 		reminders = "Reminders: write/patch only the named artifacts; " +
 			"do not expand scope or commit without being asked; no readiness gate; " +
 			"keep the prompt's output format; canonical prompt (inlined; do not re-read): " + promptPath
-	}
-	if lang == "ru" {
-		runFirst = ""
-		if hasReadyCheck(command.Name) {
-			runFirst = "сначала запусти " + checkReadyScript(shell) + " " + command.Name + " [<slug>]; "
-		}
-		reminders = "Напоминания: " + runFirst + "создавай/правь только названные артефакты; " +
-			"не расширяй scope и не коммить без просьбы; заверши end block'ом; " +
-			"гейт speckeep check <slug> --brief; канонический промпт (уже встроен; не перечитывай): " + promptPath
-		if !hasReadyCheck(command.Name) {
-			reminders = "Напоминания: создавай/правь только названные артефакты; " +
-				"не расширяй scope и не коммить без просьбы; гейта готовности нет; " +
-				"сохрани формат вывода промпта; канонический промпт (уже встроен; не перечитывай): " + promptPath
-		}
 	}
 
 	description := strings.ReplaceAll(command.Description, `"`, `'`)

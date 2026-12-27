@@ -1,20 +1,20 @@
 # Сводка архива
 
-## Спецификация
+## Spec
 
 - snapshot: однострочное резюме того, что архивировано
 - slug: <slug>
 - archived_at: <YYYY-MM-DD>
 - status: completed
 
-## Причина
+## Reason
 
 Опишите, почему этот feature package был архивирован.
 
-## Результат
+## Outcome
 
 - Результат 1
 
-## Продолжение
+## Follow-up
 
 - none

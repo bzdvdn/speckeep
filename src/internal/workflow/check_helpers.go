@@ -166,9 +166,82 @@ func checkPattern(result *CheckResult, content, pattern, label string) {
 	result.AddStructuredError("pattern_missing", CategoryStructure, "", label)
 }
 
-func hasHeading(content, section string) bool {
+func checkHeading(result *CheckResult, content, section, label string) {
+	if hasHeading(content, section) {
+		result.AddStructuredOK("pattern_present", CategoryStructure, "", label)
+		return
+	}
+	result.AddStructuredError("pattern_missing", CategoryStructure, "", label)
+}
+
+// legacySectionAliases maps canonical English headings to the old localized
+// headings kept in pre-2.2 Russian artifacts. New files always use the
+// canonical English heading; the aliases only keep existing cards/specs
+// readable during `check`.
+var legacySectionAliases = map[string][]string{
+	"Goal":                    {"Цель"},
+	"Acceptance Criteria":     {"Критерии приемки"},
+	"Scope":                   {"Границы"},
+	"Tasks":                   {"Задачи"},
+	"Acceptance Coverage":     {"Покрытие критериев приемки"},
+	"Context":                 {"Контекст"},
+	"Requirements":            {"Требования"},
+	"Assumptions":             {"Допущения"},
+	"Open Questions":          {"Открытые вопросы"},
+	"Non-Goals":               {"Вне scope"},
+	"Purpose":                 {"Назначение"},
+	"Core Principles":         {"Ключевые принципы"},
+	"Non-Negotiable Rules":    {"Непересматриваемые правила"},
+	"Constraints":             {"Ограничения"},
+	"Tech Stack":              {"Технологический стек"},
+	"Core Architecture":       {"Основная архитектура"},
+	"Language Policy":         {"Языковая политика"},
+	"Development Workflow":    {"Процесс разработки"},
+	"Repository Map Policy":   {"Политика Repository Map"},
+	"Governance":              {"Управление"},
+	"Constitution Metadata":   {"Метаданные конституции"},
+	"Last Updated":            {"Последнее обновление"},
+	"Implementation Surfaces": {"Реализационные поверхности", "Поверхности реализации"},
+	"Research Questions":      {"Вопросы исследования (Research Questions)"},
+	"Primary User Flow":       {"Основной сценарий"},
+	"Dependencies":            {"Зависимости"},
+	"Success Criteria":        {"Критерии успеха"},
+	"Edge Cases":              {"Краевые случаи"},
+	"Preconditions":           {"Предусловия"},
+	"Steps":                   {"Шаги"},
+	"Expected Results":        {"Ожидаемые результаты"},
+	"Failure Signals":         {"Сигналы сбоя"},
+	"Entities":                {"Сущности"},
+	"Relationships":           {"Связи"},
+	"Derived Rules":           {"Производные правила"},
+	"State Transitions":       {"Переходы состояний"},
+	"Out of Scope":            {"Вне scope"},
+	"Spec":                    {"Спецификация"},
+	"Reason":                  {"Причина"},
+	"Outcome":                 {"Результат"},
+	"Follow-up":               {"Продолжение"},
+	"Recommendations":         {"Рекомендации"},
+	"Next Steps":              {"Следующие шаги"},
+	"Data and Contracts":      {"Данные и контракты"},
+	"Constitution Compliance": {"Соответствие конституции"},
+	"Implementation Context":  {"Контекст реализации"},
+}
+
+func hasExactHeading(content, section string) bool {
 	content = normalizeMarkdown(content)
 	return strings.Contains(content, "\n## "+section+"\n") || strings.HasPrefix(content, "## "+section+"\n") || strings.HasSuffix(content, "\n## "+section)
+}
+
+func hasHeading(content, section string) bool {
+	if hasExactHeading(content, section) {
+		return true
+	}
+	for _, alias := range legacySectionAliases[section] {
+		if hasExactHeading(content, alias) {
+			return true
+		}
+	}
+	return false
 }
 
 // normalizeMarkdown removes CRLF and lone CR so headings and sections parse
@@ -205,13 +278,27 @@ func nonEmptyLineCount(text string) int {
 }
 
 func markdownSection(content, section string) string {
+	if body, ok := markdownSectionExact(content, section); ok {
+		return body
+	}
+	for _, alias := range legacySectionAliases[section] {
+		if body, ok := markdownSectionExact(content, alias); ok {
+			return body
+		}
+	}
+	return ""
+}
+
+func markdownSectionExact(content, section string) (string, bool) {
 	lines := strings.Split(normalizeMarkdown(content), "\n")
 	var captured []string
 	inSection := false
+	found := false
 	target := "## " + section
 	for _, line := range lines {
 		if line == target {
 			inSection = true
+			found = true
 			continue
 		}
 		if inSection && strings.HasPrefix(line, "## ") {
@@ -221,7 +308,7 @@ func markdownSection(content, section string) string {
 			captured = append(captured, line)
 		}
 	}
-	return strings.Join(captured, "\n")
+	return strings.Join(captured, "\n"), found
 }
 
 func uniqueStrings(values []string) []string {

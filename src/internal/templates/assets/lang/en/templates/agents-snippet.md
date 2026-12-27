@@ -3,6 +3,7 @@
 Lanes: `/spk-do` is the default entry — one `do.md`; `/spk-package` — `spec.md` + `tasks.md` (+ opt-in `plan.md`) for several features/modules, contract/data/security, cross-service, unclear work; `/spk-audit` on demand. `workflow.verify: required` gates archive.
 
 Core rules:
+- Language: reply to the user in the reply language; write project artifacts (card, spec, tasks, module context) in the docs language using the headings from `.speckeep/templates/*`; keep code comments in the comments language.
 - **Repository map first**: read `REPOSITORY_MAP.md` once per session; re-read only after `/spk-repo-map`. No `ls`/`find`/glob for navigation.
 - Config: `.speckeep/speckeep.yaml` once (`<specs_dir>`, `<archive_dir>`, `project.constitution_file`); missing → `specs/active`, `specs/archived`, `CONSTITUTION.md`.
 - Constitution: summary, else `project.constitution_file`; missing/empty → stop and run `/spk-constitution` (`check`, `guard`, `archive` block).

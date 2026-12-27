@@ -66,7 +66,7 @@ Notes:
 	cmd.Flags().BoolVar(&initGit, "git", true, "initialize a git repository when one does not exist")
 	cmd.Flags().StringVar(&defaultLang, "lang", "en", "base language for generated docs and prompts: en or ru")
 	cmd.Flags().StringVar(&docsLang, "docs-lang", "", "language for generated project documentation: en or ru")
-	cmd.Flags().StringVar(&agentLang, "agent-lang", "", "language for generated agent prompts and AGENTS guidance: en or ru")
+	cmd.Flags().StringVar(&agentLang, "agent-lang", "", "language for agent replies: en or ru (agent prompts/rules are always English)")
 	cmd.Flags().StringVar(&commentsLang, "comments-lang", "", "preferred language for code comments: en or ru")
 	cmd.Flags().StringVar(&shell, "shell", "", "shell for generated workflow scripts: sh or powershell")
 	cmd.Flags().StringVar(&specsRoot, "specs-root", "", "override the specs root: use <root>/active and <root>/archived (recommended for custom layouts)")

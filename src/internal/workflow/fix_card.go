@@ -297,7 +297,7 @@ func hasFragmentCard(historyDir, slug string) bool {
 }
 
 func missingCardSections(cfg config.Config, text string) []string {
-	goal, acceptance, scope, tasksHeading, _ := cardSections(cfg.Language.Docs)
+	goal, acceptance, scope, tasksHeading, _ := cardSections()
 	var missing []string
 	for _, section := range []string{goal, acceptance, scope, tasksHeading} {
 		if !hasHeading(text, section) || strings.TrimSpace(markdownSection(text, section)) == "" {

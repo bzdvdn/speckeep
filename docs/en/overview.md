@@ -9,7 +9,7 @@
 - The constitution is the highest-priority project document.
 - An ordinary task starts as a card (`do.md`); a package (`spec.md` + `tasks.md`) is an escalation.
 - Each feature should be developed in its own git branch so teams can collaborate without shared-memory merge churn.
-- Generated docs and prompts can use English or Russian.
+- Generated docs and project artifacts can use English or Russian; agent prompts, rules and skills are English-only.
 - Agent workflows should load only the minimum context needed.
 - Readiness checks belong in scripts whenever possible.
 

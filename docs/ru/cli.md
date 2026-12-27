@@ -5,27 +5,27 @@
 **Рекомендуемый способ — npm**: пакет скачивает подходящий нативный бинарник для твоей ОС/архитектуры и не требует ручной настройки `PATH`:
 
 ```bash
-# Глобальная установка (актуальный релиз: v2.1.0)
-npm install -g speckeep@2.1.0
+# Глобальная установка (актуальный релиз: v2.2.0)
+npm install -g speckeep@2.2.0
 
 # Или запуск без глобальной установки
-npx speckeep@2.1.0 init my-project --lang ru --agents claude
+npx speckeep@2.2.0 init my-project --lang ru --agents claude
 ```
 
 Linux/macOS через нативный установщик:
 
 ```bash
-VERSION=v2.1.0
+VERSION=v2.2.0
 curl -fsSL "https://raw.githubusercontent.com/bzdvdn/speckeep/${VERSION}/scripts/install.sh" | bash -s -- --version "${VERSION}"
 ```
 
 Windows (PowerShell):
 
 ```powershell
-npm install -g speckeep@2.1.0
+npm install -g speckeep@2.2.0
 
 # Нативная альтернатива
-$version="v2.1.0"
+$version="v2.2.0"
 $env:SPECKEEP_VERSION=$version
 powershell -ExecutionPolicy Bypass -c "iwr -useb https://raw.githubusercontent.com/bzdvdn/speckeep/$version/scripts/install.ps1 | iex"
 ```
@@ -107,7 +107,7 @@ speckeep init my-project --docs-lang ru --agent-lang en --comments-lang en --she
 - `--archive-dir` переопределяет **точную** директорию архива (advanced)
 - `--constitution-file` переопределяет путь к конституции проекта (advanced)
 - `--docs-lang` задает язык генерируемой документации
-- `--agent-lang` задает язык генерируемых промтов и guidance для агентов
+- `--agent-lang` задает язык ответов агента (промпты, правила и сгенерированные skills всегда на английском)
 - `--comments-lang` фиксирует предпочитаемый язык комментариев в коде
 - `--agents` генерирует project-local agent files
 

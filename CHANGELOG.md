@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-27
+
+### Changed
+
+- **Agent instructions are English-only**: removed the localized `lang/ru` copies of `agents-core.md`, `rules.md` (`agents-snippet.md`), `commands.md`, `modes.md` and all nine phase prompts. Russian remains for generated project artifacts (constitution, `do.md` / `spec.md` / `plan.md` / `tasks.md` templates, contracts, archive summary, etc.) and for the Russian docs site/READMEs. Agent skills, rules and prompts are now the same lean English surface for every project: the startup pack is ~6.5 KB and `rules.md` ~3.7 KB even with `--lang ru`, instead of 9.6 KB / 5.2 KB before; 13 RU agent files (~42 KB) are gone and prompt maintenance is single-source.
+- **`language.agent` is now the reply language**: it controls the agent's replies and user-facing output, not the generated instruction language. The always-on block says `Reply in [AGENT_LANGUAGE]. Write project artifacts in [DOCS_LANGUAGE] using the headings from .speckeep/templates/*; code comments in [COMMENTS_LANGUAGE].`; `rules.md` repeats the rule near the top. `--agent-lang` remains accepted (and now persists on `add-agent`), while `--lang ru` still generates Russian artifacts. The constitution template's "Agent interaction language" line and the docs/glossary descriptions now describe reply language.
+- **Canonical English headings for all artifacts**: every generated template — EN and RU alike — now uses the same English section headings (`## Goal`, `## Acceptance Criteria`, `## Scope`, `## Tasks`, `## Acceptance Coverage`, `## Verify`, `## Purpose`, `## Phase 1: Foundation`, …). Russian artifact templates keep Russian prose and instructions under those headings. `cardSections`, `docsSections` and `constitutionSections` no longer switch headings by `docs` language; old Russian headings (`## Цель`, `## Критерии приемки`, `## Покрытие критериев приемки`, …) are accepted only as a centralized legacy fallback so existing cards/specs keep passing `check`. `docs` still controls template prose and language-policy checks; `--lang ru` now produces English structure with Russian text.
+- **Refresh migration**: `speckeep refresh .` rewrites existing Russian `.speckeep/rules.md`, `.speckeep/templates/prompts/*`, `commands.md`, `modes.md`, `agents-core.md` and generated agent skills to English while leaving Russian artifact templates untouched. Existing workspaces keep their old Russian agent files until refreshed.
+- **Tests and docs updated**: language-asset parity now asserts RU artifact templates only and rejects RU agent instructions; prompt/budget contract tests run on English; new tests cover `--lang ru` producing English agent instructions and Russian artifact prose, English `AGENTS.md` reply/artifact language guidance, identical skills for ru/en settings, heading parity between EN/RU templates, and legacy Russian heading parsing. `docs/{en,ru}/language-and-config.md`, `cli.md`, `agents.md`, `overview.md`, `glossary.md`, `workflow.md` updated; install references and npm launcher moved to **2.2.0**.
+
 ## [2.1.0] - 2026-12-23
 
 ### Added
@@ -750,8 +760,9 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [1.3.0]: https://github.com/bzdvdn/speckeep/releases/tag/v1.3.0
 [1.4.0]: https://github.com/bzdvdn/speckeep/releases/tag/v1.4.0
 [1.4.1]: https://github.com/bzdvdn/speckeep/releases/tag/v1.4.1
+[2.2.0]: https://github.com/bzdvdn/speckeep/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/bzdvdn/speckeep/compare/v2.0.2...v2.1.0
 [2.0.2]: https://github.com/bzdvdn/speckeep/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/bzdvdn/speckeep/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/bzdvdn/speckeep/compare/v1.4.1...v2.0.0
-[unreleased]: https://github.com/bzdvdn/speckeep/compare/v2.1.0...HEAD
+[unreleased]: https://github.com/bzdvdn/speckeep/compare/v2.2.0...HEAD

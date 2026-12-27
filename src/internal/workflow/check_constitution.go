@@ -10,18 +10,7 @@ import (
 	"speckeep/src/internal/config"
 )
 
-func docsSections(language string) docSections {
-	if strings.EqualFold(strings.TrimSpace(language), "ru") {
-		return docSections{
-			Goal:         "Цель",
-			Context:      "Контекст",
-			Requirements: "Требования",
-			Acceptance:   "Критерии приемки",
-			Questions:    "Открытые вопросы",
-			Coverage:     "Покрытие критериев приемки",
-			Assumptions:  "Допущения",
-		}
-	}
+func docsSections() docSections {
 	return docSections{
 		Goal:         "Goal",
 		Context:      "Context",
@@ -33,18 +22,7 @@ func docsSections(language string) docSections {
 	}
 }
 
-func constitutionSections(language string) []string {
-	if strings.EqualFold(strings.TrimSpace(language), "ru") {
-		return []string{
-			"Назначение",
-			"Ключевые принципы",
-			"Ограничения",
-			"Языковая политика",
-			"Процесс разработки",
-			"Управление",
-			"Последнее обновление",
-		}
-	}
+func constitutionSections() []string {
 	return []string{
 		"Purpose",
 		"Core Principles",
@@ -76,7 +54,7 @@ func CheckConstitution(ctx context.Context, cfg config.Config, root, constitutio
 	if err != nil {
 		return CheckResult{}, fmt.Errorf("read constitution %s: %w", displayPath, err)
 	}
-	sections := constitutionSections(cfg.Language.Docs)
+	sections := constitutionSections()
 	for _, section := range sections {
 		if hasHeading(string(content), section) {
 			result.AddOK(section)

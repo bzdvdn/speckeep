@@ -183,14 +183,6 @@ func LegacyCommandWrapperPaths(commands []CommandDefinition) []string {
 	return paths
 }
 
-func normalizeLanguage(language string) string {
-	lang := strings.ToLower(strings.TrimSpace(language))
-	if lang == "ru" {
-		return "ru"
-	}
-	return "en"
-}
-
 func normalizeShell(shell string) string {
 	if strings.EqualFold(strings.TrimSpace(shell), "powershell") {
 		return "powershell"

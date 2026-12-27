@@ -31,7 +31,7 @@ func CheckSpecReadyForSlug(ctx context.Context, cfg config.Config, root, slug st
 		if err != nil {
 			return CheckResult{}, fmt.Errorf("read spec template %s: %w", templateDisplay, err)
 		}
-		checkPattern(&result, string(content), `(?m)^## (Требования|Requirements)$`, "spec template has requirements section")
+		checkHeading(&result, string(content), "Requirements", "spec template has requirements section")
 		checkPattern(&result, string(content), requirementIDPattern.String(), "spec template includes requirement IDs")
 		checkPattern(&result, string(content), acceptanceIDPattern.String(), "spec template includes acceptance IDs")
 		checkPattern(&result, string(content), `Given`, "spec template includes Given marker")

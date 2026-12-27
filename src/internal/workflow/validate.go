@@ -141,13 +141,13 @@ func validateSpec(slug, path string) []Finding {
 
 	text := string(content)
 	var findings []Finding
-	if !ContainsAny(text, "## Goal", "## Цель") {
+	if !hasHeading(text, "Goal") {
 		findings = append(findings, Finding{Level: "error", Message: fmt.Sprintf("spec is missing Goal section for slug %s", slug)})
 	}
-	if !ContainsAny(text, "## Requirements", "## Требования") {
+	if !hasHeading(text, "Requirements") {
 		findings = append(findings, Finding{Level: "error", Message: fmt.Sprintf("spec is missing Requirements section for slug %s", slug)})
 	}
-	if !ContainsAny(text, "## Acceptance Criteria", "## Критерии приемки") {
+	if !hasHeading(text, "Acceptance Criteria") {
 		findings = append(findings, Finding{Level: "error", Message: fmt.Sprintf("spec is missing Acceptance Criteria section for slug %s", slug)})
 	}
 	if !ContainsAny(text, "Given") || !ContainsAny(text, "When") || !ContainsAny(text, "Then") {
@@ -302,7 +302,7 @@ func validatePlan(slug, specPath, path string) []Finding {
 	if !ContainsAny(text, "## Acceptance Approach") {
 		findings = append(findings, Finding{Level: "warning", Message: fmt.Sprintf("plan is missing Acceptance Approach section for slug %s", slug)})
 	}
-	if !ContainsAny(text, "## Constitution Compliance", "## Соответствие конституции") {
+	if !hasHeading(text, "Constitution Compliance") {
 		findings = append(findings, Finding{Level: "warning", Message: fmt.Sprintf("plan is missing Constitution Compliance section for slug %s", slug)})
 	}
 	if !ContainsAny(text, "## Acceptance Approach") {
@@ -360,7 +360,7 @@ func validateTasks(slug, specPath, tasksPath string) []Finding {
 	}
 
 	tasksText := string(tasksContent)
-	if !ContainsAny(tasksText, "## Acceptance Coverage", "## Покрытие критериев приемки") {
+	if !hasHeading(tasksText, "Acceptance Coverage") {
 		return []Finding{{Level: "error", Message: fmt.Sprintf("tasks are missing Acceptance Coverage section for slug %s", slug)}}
 	}
 
@@ -508,10 +508,7 @@ func extractTaskDefinitionIDs(content string) []string {
 }
 
 func acceptanceCoverageSection(tasksText string) string {
-	if ContainsAny(tasksText, "## Acceptance Coverage") {
-		return markdownSection(tasksText, "Acceptance Coverage")
-	}
-	return markdownSection(tasksText, "Покрытие критериев приемки")
+	return markdownSection(tasksText, "Acceptance Coverage")
 }
 
 func validateCrossSpecIDs(states []FeatureState, specsDir string) []Finding {

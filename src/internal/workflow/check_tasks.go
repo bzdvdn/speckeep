@@ -130,12 +130,6 @@ func checkPlanTaskSurfaceConsistency(result *CheckResult, planDisplay, planConte
 
 func extractPlanSurfaceRefs(planContent string) []string {
 	section := markdownSection(planContent, "Implementation Surfaces")
-	if strings.TrimSpace(section) == "" {
-		section = markdownSection(planContent, "Реализационные поверхности")
-	}
-	if strings.TrimSpace(section) == "" {
-		section = markdownSection(planContent, "Поверхности реализации")
-	}
 	return extractSurfaceRefs(section)
 }
 

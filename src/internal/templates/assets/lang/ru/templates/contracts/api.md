@@ -7,7 +7,7 @@
 - Связанные `AC-*`: `AC-001`
 - Связанные `DEC-*`: `DEC-001`
 
-## API-001 Граница 1
+## API-001 Boundary 1
 
 - Назначение:
 - Trigger:
@@ -20,8 +20,8 @@
 - Notes:
 - Связанные `AC-*`:
 
-## API-002 Граница 2 — та же структура (Назначение / Trigger / Inputs / Outputs / Ошибки / Idempotency / Notes / Связанные AC)
+## API-002 Boundary 2 — same structure (Purpose / Trigger / Inputs / Outputs / Errors / Idempotency / Notes / Related AC)
 
-## Заметки
+## Notes
 
 - Фиксируйте только те границы API, которые существенно влияют на реализацию

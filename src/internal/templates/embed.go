@@ -79,19 +79,19 @@ func Files(settings LanguageSettings) ([]File, error) {
 		{RelativePath: "templates/archive/summary.md", TargetPath: "templates/archive/summary.md", Mode: 0o644, Language: settings.Docs},
 		{RelativePath: "templates/inspect.md", TargetPath: "templates/inspect.md", Mode: 0o644, Language: settings.Docs},
 		{RelativePath: "templates/verify.md", TargetPath: "templates/verify.md", Mode: 0o644, Language: settings.Docs},
-		{RelativePath: "templates/agents-core.md", TargetPath: "templates/agents-core.md", Mode: 0o644, Language: settings.Agent},
-		{RelativePath: "templates/agents-snippet.md", TargetPath: "rules.md", Mode: 0o644, Language: settings.Agent},
-		{RelativePath: "templates/commands.md", TargetPath: "templates/commands.md", Mode: 0o644, Language: settings.Agent},
-		{RelativePath: "templates/modes.md", TargetPath: "templates/modes.md", Mode: 0o644, Language: settings.Agent},
-		{RelativePath: "templates/prompts/constitution.md", TargetPath: "templates/prompts/constitution.md", Mode: 0o644, Language: settings.Agent},
-		{RelativePath: "templates/prompts/do.md", TargetPath: "templates/prompts/do.md", Mode: 0o644, Language: settings.Agent},
-		{RelativePath: "templates/prompts/package.md", TargetPath: "templates/prompts/package.md", Mode: 0o644, Language: settings.Agent},
-		{RelativePath: "templates/prompts/audit.md", TargetPath: "templates/prompts/audit.md", Mode: 0o644, Language: settings.Agent},
-		{RelativePath: "templates/prompts/grill.md", TargetPath: "templates/prompts/grill.md", Mode: 0o644, Language: settings.Agent},
-		{RelativePath: "templates/prompts/repo-map.md", TargetPath: "templates/prompts/repo-map.md", Mode: 0o644, Language: settings.Agent},
-		{RelativePath: "templates/prompts/module-context.md", TargetPath: "templates/prompts/module-context.md", Mode: 0o644, Language: settings.Agent},
-		{RelativePath: "templates/prompts/module-changes.md", TargetPath: "templates/prompts/module-changes.md", Mode: 0o644, Language: settings.Agent},
-		{RelativePath: "templates/prompts/glossary.md", TargetPath: "templates/prompts/glossary.md", Mode: 0o644, Language: settings.Agent},
+		{RelativePath: "templates/agents-core.md", TargetPath: "templates/agents-core.md", Mode: 0o644, Language: "en"},
+		{RelativePath: "templates/agents-snippet.md", TargetPath: "rules.md", Mode: 0o644, Language: "en"},
+		{RelativePath: "templates/commands.md", TargetPath: "templates/commands.md", Mode: 0o644, Language: "en"},
+		{RelativePath: "templates/modes.md", TargetPath: "templates/modes.md", Mode: 0o644, Language: "en"},
+		{RelativePath: "templates/prompts/constitution.md", TargetPath: "templates/prompts/constitution.md", Mode: 0o644, Language: "en"},
+		{RelativePath: "templates/prompts/do.md", TargetPath: "templates/prompts/do.md", Mode: 0o644, Language: "en"},
+		{RelativePath: "templates/prompts/package.md", TargetPath: "templates/prompts/package.md", Mode: 0o644, Language: "en"},
+		{RelativePath: "templates/prompts/audit.md", TargetPath: "templates/prompts/audit.md", Mode: 0o644, Language: "en"},
+		{RelativePath: "templates/prompts/grill.md", TargetPath: "templates/prompts/grill.md", Mode: 0o644, Language: "en"},
+		{RelativePath: "templates/prompts/repo-map.md", TargetPath: "templates/prompts/repo-map.md", Mode: 0o644, Language: "en"},
+		{RelativePath: "templates/prompts/module-context.md", TargetPath: "templates/prompts/module-context.md", Mode: 0o644, Language: "en"},
+		{RelativePath: "templates/prompts/module-changes.md", TargetPath: "templates/prompts/module-changes.md", Mode: 0o644, Language: "en"},
+		{RelativePath: "templates/prompts/glossary.md", TargetPath: "templates/prompts/glossary.md", Mode: 0o644, Language: "en"},
 	}
 	files := make([]File, 0, len(definitions)+9)
 	configContent, err := generateConfig(settings)
@@ -171,14 +171,15 @@ func shellScriptDefinitions(shell string) []struct {
 	return definitions
 }
 
-// PromptContent returns the canonical phase-prompt body for the given
-// language, command name (e.g. "spec", "implement"), and shell. It is the
-// single source of truth for phase instructions — callers that inline it
-// (such as generated agent skill files) should not duplicate its content
-// elsewhere. Shell substitution is applied here so inlined prompts point at
-// the wrapper scripts that were actually generated for the project.
-func PromptContent(language, commandName, shell string) (string, error) {
-	content, err := localizedFileContent(language, "templates/prompts/"+commandName+".md")
+// PromptContent returns the canonical phase-prompt body for the command and
+// shell. Agent prompts are authored in English only; the language argument is
+// kept for API compatibility and ignored. The prompt is the single source of
+// truth for phase instructions — callers that inline it (such as generated
+// agent skill files) should not duplicate its content elsewhere. Shell
+// substitution is applied here so inlined prompts point at the wrapper scripts
+// that were actually generated for the project.
+func PromptContent(_ string, commandName, shell string) (string, error) {
+	content, err := localizedFileContent("en", "templates/prompts/"+commandName+".md")
 	if err != nil {
 		return "", err
 	}

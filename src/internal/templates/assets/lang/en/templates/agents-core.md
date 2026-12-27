@@ -1,6 +1,6 @@
 ## speckeep
 
-Primary context: `.speckeep/`. Languages: docs=[DOCS_LANGUAGE], agent=[AGENT_LANGUAGE], comments=[COMMENTS_LANGUAGE]
+Primary context: `.speckeep/`. Reply in [AGENT_LANGUAGE]. Write project artifacts in [DOCS_LANGUAGE] using the headings from `.speckeep/templates/*`; code comments in [COMMENTS_LANGUAGE].
 
 Default lane: `/spk-do` — one `do.md` (Goal/AC/tasks/`Proof:`), then `check --brief` and archive. `/spk-package` only for several modules, contract/data/security, cross-service, or unclear work (approval after `spec.md` + `tasks.md`). `/spk-audit` on demand.
 

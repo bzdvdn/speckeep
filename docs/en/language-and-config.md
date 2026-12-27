@@ -25,16 +25,16 @@ Base language used when the more specific values are not overridden.
 
 ### `docs`
 
-Controls generated project documentation such as:
-
-- `constitution.md`
-- spec templates
-- plan templates
-- tasks templates
+Controls the prose language of generated project templates and documentation — `constitution.md`, spec, plan, tasks, card templates, archive summaries, and language-policy checks. Template section headings are always canonical English (`## Goal`, `## Acceptance Criteria`, `## Scope`, `## Tasks`, `## Acceptance Coverage`, `## Verify`, …), regardless of the `docs` language, so parsers stay language-independent. Artifact bodies may be written in the `docs` language; legacy Russian headings (`## Цель`, `## Критерии приемки`) remain readable for existing artifacts.
 
 ### `agent`
 
-Controls generated prompts and `AGENTS.md` guidance.
+Controls the language of the agent's replies and user-facing output. Agent
+instructions themselves — `.speckeep/rules.md`, `templates/prompts/`, generated
+skills and the `AGENTS.md` block — are always English, so Russian projects pay
+the same instruction footprint as English ones and prompt maintenance stays
+single-source. The block still tells the agent to reply in this language and to
+write project artifacts in the `docs` language using the template headings.
 
 ### `comments`
 
@@ -87,7 +87,7 @@ Key settings:
 | `paths.templates_dir` | `.speckeep/templates` | generated templates |
 | `paths.scripts_dir` | `.speckeep/scripts` | generated helper scripts |
 | `runtime.shell` | `sh` | generated script family (`sh` or `powershell`) |
-| `language.*` | `en` | docs / agent / code-comment languages |
+| `language.*` | `en` | docs language / agent reply language / code-comment language |
 | `agents.targets` | `[]` | generated agent targets; manage with `add-agent` / `remove-agent` |
 | `agents.update_agents_md` | `true` | maintain the managed block in `AGENTS.md` |
 | `workflow.verify` | `optional` | `required` makes `/spk-audit evidence` a hard pre-archive gate (`verify.md` must be `pass`) |

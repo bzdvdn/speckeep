@@ -98,7 +98,7 @@ Synchronizes:
 
 	cmd.Flags().StringVar(&defaultLang, "lang", "", "override the base language for generated docs and prompts: en or ru")
 	cmd.Flags().StringVar(&docsLang, "docs-lang", "", "override the generated documentation language: en or ru")
-	cmd.Flags().StringVar(&agentLang, "agent-lang", "", "override the generated prompt and AGENTS guidance language: en or ru")
+	cmd.Flags().StringVar(&agentLang, "agent-lang", "", "override the agent reply language: en or ru (prompts/rules stay English)")
 	cmd.Flags().StringVar(&commentsLang, "comments-lang", "", "override the preferred code comment language: en or ru")
 	cmd.Flags().StringVar(&shell, "shell", "", "override the generated workflow script family: sh or powershell")
 	cmd.Flags().StringVar(&constitutionFile, "constitution-file", "", "override the constitution file path and (safely) move the existing file when possible")

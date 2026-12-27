@@ -7,7 +7,7 @@
 - Связанные `AC-*`: `AC-001`
 - Связанные `DEC-*`: `DEC-001`
 
-## EVT-001 Событие 1
+## EVT-001 Event 1
 
 - Продюсер:
 - Консьюмер:
@@ -20,8 +20,8 @@
 - Обработка ошибок:
 - Связанные `AC-*`:
 
-## EVT-002 Событие 2 — та же структура (Продюсер / Консьюмер / Назначение / Trigger / Payload / Delivery / Ordering / Обработка ошибок / Связанные AC)
+## EVT-002 Event 2 — same structure (Producer / Consumer / Purpose / Trigger / Payload / Delivery / Ordering / Failure handling / Related AC)
 
-## Заметки
+## Notes
 
 - Фиксируйте только те границы событий, которые существенно влияют на реализацию

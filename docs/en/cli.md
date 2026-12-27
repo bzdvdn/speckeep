@@ -5,27 +5,27 @@
 **npm is the recommended install path** — it ships the matching native binary for your OS/arch and avoids PATH surprises:
 
 ```bash
-# Global install (current release: v2.1.0)
-npm install -g speckeep@2.1.0
+# Global install (current release: v2.2.0)
+npm install -g speckeep@2.2.0
 
 # Or run without a global install
-npx speckeep@2.1.0 init my-project --lang en --agents claude
+npx speckeep@2.2.0 init my-project --lang en --agents claude
 ```
 
 Linux/macOS via the native installer:
 
 ```bash
-VERSION=v2.1.0
+VERSION=v2.2.0
 curl -fsSL "https://raw.githubusercontent.com/bzdvdn/speckeep/${VERSION}/scripts/install.sh" | bash -s -- --version "${VERSION}"
 ```
 
 Windows (PowerShell):
 
 ```powershell
-npm install -g speckeep@2.1.0
+npm install -g speckeep@2.2.0
 
 # Native alternative
-$version="v2.1.0"
+$version="v2.2.0"
 $env:SPECKEEP_VERSION=$version
 powershell -ExecutionPolicy Bypass -c "iwr -useb https://raw.githubusercontent.com/bzdvdn/speckeep/$version/scripts/install.ps1 | iex"
 ```
@@ -107,7 +107,7 @@ Important flags:
 - `--archive-dir` overrides the **exact** archive directory (advanced)
 - `--constitution-file` overrides the constitution file path (advanced)
 - `--docs-lang` sets the generated documentation language
-- `--agent-lang` sets the generated prompt and agent guidance language
+- `--agent-lang` sets the agent reply language (prompts, rules and generated skills stay English)
 - `--comments-lang` records the preferred code comment language
 - `--agents` generates project-local agent command files
 

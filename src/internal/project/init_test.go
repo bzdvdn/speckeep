@@ -1050,6 +1050,52 @@ func TestInitSplitsAgentsCoreAndRules(t *testing.T) {
 	}
 }
 
+func TestInitWithRussianDocsUsesEnglishAgentInstructions(t *testing.T) {
+	root := t.TempDir()
+
+	if _, err := Initialize(root, InitOptions{InitGit: false, DefaultLang: "ru", Shell: "sh", AgentTargets: []string{"claude"}}); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+
+	rules, err := os.ReadFile(filepath.Join(root, ".speckeep", "rules.md"))
+	if err != nil {
+		t.Fatalf("read rules.md: %v", err)
+	}
+	if !strings.Contains(string(rules), "default entry") || strings.Contains(string(rules), "дефолтный вход") {
+		t.Fatalf("rules.md must be English for ru docs:\n%s", rules)
+	}
+	prompt, err := os.ReadFile(filepath.Join(root, ".speckeep", "templates", "prompts", "do.md"))
+	if err != nil {
+		t.Fatalf("read do prompt: %v", err)
+	}
+	if !strings.Contains(string(prompt), "Choose the level") {
+		t.Fatalf("do prompt must be English for ru docs:\n%s", prompt)
+	}
+	cardTemplate, err := os.ReadFile(filepath.Join(root, ".speckeep", "templates", "do.md"))
+	if err != nil {
+		t.Fatalf("read do template: %v", err)
+	}
+	if !strings.Contains(string(cardTemplate), "## Goal") || !strings.Contains(string(cardTemplate), "1–2 строки") {
+		t.Fatalf("do template must keep Russian prose under English headings for ru docs:\n%s", cardTemplate)
+	}
+	agents, err := os.ReadFile(filepath.Join(root, "AGENTS.md"))
+	if err != nil {
+		t.Fatalf("read AGENTS.md: %v", err)
+	}
+	for _, want := range []string{"Reply in Russian.", "Write project artifacts in Russian"} {
+		if !strings.Contains(string(agents), want) {
+			t.Fatalf("AGENTS.md missing %q:\n%s", want, agents)
+		}
+	}
+	skill, err := os.ReadFile(filepath.Join(root, ".claude", "skills", "spk-do", "SKILL.md"))
+	if err != nil {
+		t.Fatalf("read skill: %v", err)
+	}
+	if !strings.Contains(string(skill), "speckeep check <slug> --brief") {
+		t.Fatalf("ru project skill must use the English brief gate:\n%s", skill)
+	}
+}
+
 func TestRefreshRemovesLegacyAgentsSnippet(t *testing.T) {
 	root := t.TempDir()
 

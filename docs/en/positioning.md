@@ -1,6 +1,6 @@
 # Proof Cards
 
-**Proof Cards** is the approach behind speckeep 2.1: one card per deliverable, every closed task carries checked evidence, and history lives beside the code.
+**Proof Cards** is the approach behind speckeep 2.2: one card per deliverable, every closed task carries checked evidence, and history lives beside the code.
 
 It is not a document process and not a test-only loop. The card is the unit of work, a proof is the gate, and the CLI is the enforcement — an agent writes the content, the tooling owns the format and the verdict.
 
@@ -66,9 +66,9 @@ It is not a document process and not a test-only loop. The card is the unit of w
 
 ## Where the rules live
 
-- `AGENTS.md` managed block — the navigator and non-negotiables (~1.8 KB EN / ~2.6 KB RU).
-- `.speckeep/rules.md` — the full cross-phase rules, loaded on demand; normal card execution runs from the always-on block + the lane prompt.
-- `.speckeep/templates/prompts/` — one self-contained prompt per lane.
+- `AGENTS.md` managed block — the navigator and non-negotiables (~1.9 KB, always English; it carries the reply and artifact-language rule).
+- `.speckeep/rules.md` — the full cross-phase rules, English-only and loaded on demand; normal card execution runs from the always-on block + the lane prompt.
+- `.speckeep/templates/prompts/` — one self-contained English prompt per lane; Russian stays for project artifacts and docs.
 - `.speckeep/templates/modes.md` — rare `/spk-do` modes (diagnose, research, hotfix), loaded only when a mode triggers.
 - The CLI — `check`, `guard`, `task` and `archive` are the enforcement; a skill never replaces their verdict.
 

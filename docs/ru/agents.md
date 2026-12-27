@@ -116,7 +116,7 @@ Managed-блок `AGENTS.md` намеренно короткий (~1.9 KB EN): �
 
 - читать только минимально нужный контекст
 - останавливаться при отсутствии prerequisites
-- уважать configured documentation language и agent language
+- уважать configured reply language и documentation language: отвечать на языке `agent`, а проектные артефакты писать на языке `docs` с заголовками из шаблонов
 - считать конституцию документом с наивысшим приоритетом
 
 Сгенерированные skills включают:

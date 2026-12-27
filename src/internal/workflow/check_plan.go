@@ -27,7 +27,7 @@ func CheckPlanReady(ctx context.Context, cfg config.Config, root, slug string) (
 		if err != nil {
 			return CheckResult{}, fmt.Errorf("read spec %s: %w", specDisplay, err)
 		}
-		checkPattern(&result, string(content), `(?m)^## (Критерии приемки|Acceptance Criteria)$`, "spec has acceptance criteria section")
+		checkHeading(&result, string(content), "Acceptance Criteria", "spec has acceptance criteria section")
 		checkPattern(&result, string(content), acceptanceIDPattern.String(), "spec has stable acceptance IDs")
 	}
 	inspectDisplayPath := inspectDisplay
@@ -71,19 +71,19 @@ func checkPlanContent(result *CheckResult, slug, specAbs, planDisplay, planConte
 		result.AddStructuredWarn("plan_no_decision_ids", CategoryTraceability, planDisplay,
 			fmt.Sprintf("plan has no stable decision IDs (DEC-*) for slug %s", slug))
 	}
-	if !ContainsAny(planContent, "## Implementation Surfaces", "## Поверхности реализации", "## Реализационные поверхности") {
+	if !hasHeading(planContent, "Implementation Surfaces") {
 		result.AddStructuredWarn("plan_missing_implementation_surfaces", CategoryStructure, planDisplay,
 			fmt.Sprintf("plan is missing Implementation Surfaces section for slug %s", slug))
 	}
-	if !ContainsAny(planContent, "## Data and Contracts", "## Данные и контракты") {
+	if !hasHeading(planContent, "Data and Contracts") {
 		result.AddStructuredWarn("plan_missing_data_contracts", CategoryStructure, planDisplay,
 			fmt.Sprintf("plan is missing Data and Contracts section for slug %s", slug))
 	}
-	if !ContainsAny(planContent, "## Acceptance Approach") {
+	if !hasHeading(planContent, "Acceptance Approach") {
 		result.AddStructuredWarn("plan_missing_acceptance_approach", CategoryStructure, planDisplay,
 			fmt.Sprintf("plan is missing Acceptance Approach section for slug %s", slug))
 	}
-	if !ContainsAny(planContent, "## Constitution Compliance", "## Соответствие конституции") {
+	if !hasHeading(planContent, "Constitution Compliance") {
 		result.AddStructuredWarn("plan_missing_constitution_compliance", CategoryStructure, planDisplay,
 			fmt.Sprintf("plan is missing Constitution Compliance section for slug %s", slug))
 	}

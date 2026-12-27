@@ -50,10 +50,7 @@ func checkTouchesWithinScope(result *CheckResult, display, scope, text string) {
 	}
 }
 
-func cardSections(language string) (goal, acceptance, scope, tasks, coverage string) {
-	if strings.EqualFold(strings.TrimSpace(language), "ru") {
-		return "Цель", "Критерии приемки", "Границы", "Задачи", "Покрытие критериев приемки"
-	}
+func cardSections() (goal, acceptance, scope, tasks, coverage string) {
 	return "Goal", "Acceptance Criteria", "Scope", "Tasks", "Acceptance Coverage"
 }
 
@@ -79,7 +76,7 @@ func InspectCard(ctx context.Context, cfg config.Config, root, cardPath string) 
 			fmt.Sprintf("task card is %d non-empty lines / %.1f KB — target ≤120 lines / 6 KB; split the deliverable or trim the card",
 				lines, float64(len(text))/1024))
 	}
-	goal, acceptance, scope, tasks, coverage := cardSections(cfg.Language.Docs)
+	goal, acceptance, scope, tasks, coverage := cardSections()
 	checkConstitutionReference(&result, cfg, root, cardDisplay, text)
 	checkContextFileRefs(&result, root, cardDisplay, text)
 

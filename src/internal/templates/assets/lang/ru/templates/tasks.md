@@ -24,14 +24,14 @@ Stop if: задачи получаются расплывчатыми или cov
 - Proof signals: <что считаем доказательством завершения>
 - Вне scope: <что осознанно не делаем>
 
-## Фаза 1: Основа
+## Phase 1: Foundation
 
 Цель: подготовить минимальную структуру, contracts или data prerequisites, чтобы дальнейшая работа была предсказуемой.
 
 - [ ] T1.1 Создать или выровнять базовый каркас фичи — implementation entrypoint существует и соответствует запланированной поверхности. Touches: src/models/feature.ts
 - [ ] T1.2 Добавить базовые model, contract, migration или flag-изменения, если без них зависят последующие фазы. Touches: src/models/feature.ts, src/db/migrations/
 
-## Фаза 2: MVP Slice
+## Phase 2: MVP Slice
 
 Цель: поставить минимальную независимо демонстрируемую продуктовую ценность до расширения scope.
 
@@ -40,26 +40,26 @@ Stop if: задачи получаются расплывчатыми или cov
       Proof: test src/tests/feature.test.ts testFeatureMvpPath
 - [ ] T2.3 … (открытая задача: без `[x]` Proof не требуется)
 
-## Фаза 3: Основная реализация
+## Phase 3: Core Implementation
 
 Цель: реализовать основное поведение фичи и важные edge или failure paths.
 
 - [ ] T3.1 Реализовать основной acceptance path сверх MVP — оставшееся ключевое поведение работает на нужной поверхности. Touches: src/handlers/feature.ts, src/models/feature.ts
 - [ ] T3.2 Реализовать edge, failure, permission или conflicting-state поведение, если оно меняет наблюдаемый результат. Touches: src/handlers/feature.ts
 
-## Фаза 4: Проверка
+## Phase 4: Validation
 
 Цель: доказать, что фича работает, и оставить пакет в reviewable состоянии.
 
 - [ ] T4.1 Добавить или обновить automated coverage — tests или checks подтверждают поведение и страхуют от регрессий. Touches: src/tests/feature.test.ts
 - [ ] T4.2 Выполнить verify, cleanup или documentation updates, нужные для review или verify
 
-## Покрытие критериев приемки
+## Acceptance Coverage
 
 - AC-001 -> T1.2, T2.1, T4.1
 - AC-002 -> T3.2, T4.1, T4.2
 
-## Заметки
+## Notes
 
 - Число задач не ограничено: задач столько, сколько нужно deliverable, при группировке по фазам; у каждой задачи есть `Touches:` и наблюдаемый outcome.
 

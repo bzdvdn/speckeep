@@ -38,8 +38,8 @@ func CheckImplementReady(ctx context.Context, cfg config.Config, root, slug stri
 		if err != nil {
 			return CheckResult{}, fmt.Errorf("read tasks %s: %w", tasksDisplay, err)
 		}
-		checkPattern(&result, string(content), `(?m)^## (Покрытие критериев приемки|Acceptance Coverage)$`, "tasks include acceptance coverage section")
-		checkPattern(&result, string(content), `(?m)^## (Implementation Context|Контекст реализации)$`, "tasks include implementation context section")
+		checkHeading(&result, string(content), "Acceptance Coverage", "tasks include acceptance coverage section")
+		checkHeading(&result, string(content), "Implementation Context", "tasks include implementation context section")
 		checkPattern(&result, string(content), taskIDPattern.String(), "tasks include phase-scoped task IDs")
 		checkPattern(&result, string(content), coverageLinePattern.String(), "tasks include AC-to-task coverage lines")
 		proofResult, err := CheckProofs(ctx, cfg, root, slug)

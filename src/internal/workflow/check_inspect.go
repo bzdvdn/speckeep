@@ -55,7 +55,7 @@ func InspectSpec(ctx context.Context, cfg config.Config, root, specPath, tasksPa
 	if err != nil {
 		return CheckResult{}, fmt.Errorf("read spec %s: %w", specDisplay, err)
 	}
-	sections := docsSections(cfg.Language.Docs)
+	sections := docsSections()
 	text := string(content)
 	if lines := nonEmptyLineCount(text); lines > 80 {
 		result.AddStructuredWarn("spec_oversized", CategoryReadiness, specDisplay,

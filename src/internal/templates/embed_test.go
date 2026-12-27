@@ -11,6 +11,24 @@ import (
 	"testing"
 )
 
+// agentOnlyAssets are agent instructions authored in English only. Everything
+// else under lang/ru is a project artifact template and keeps a RU counterpart.
+var agentOnlyAssets = []string{
+	"templates/agents-core.md",
+	"templates/agents-snippet.md",
+	"templates/commands.md",
+	"templates/modes.md",
+	"templates/prompts/audit.md",
+	"templates/prompts/constitution.md",
+	"templates/prompts/do.md",
+	"templates/prompts/glossary.md",
+	"templates/prompts/grill.md",
+	"templates/prompts/module-changes.md",
+	"templates/prompts/module-context.md",
+	"templates/prompts/package.md",
+	"templates/prompts/repo-map.md",
+}
+
 func TestLanguageAssetSetsMatch(t *testing.T) {
 	enFiles := languageAssetSet(t, "en")
 	ruFiles := languageAssetSet(t, "ru")
@@ -22,9 +40,33 @@ func TestLanguageAssetSetsMatch(t *testing.T) {
 		t.Fatal("expected Russian language assets to be non-empty")
 	}
 
-	if !reflect.DeepEqual(enFiles, ruFiles) {
-		t.Fatalf("language asset sets differ\n\nen: %v\n\nru: %v", enFiles, ruFiles)
+	agentOnly := make(map[string]bool, len(agentOnlyAssets))
+	for _, file := range agentOnlyAssets {
+		agentOnly[file] = true
 	}
+	var expectedRU []string
+	for _, file := range enFiles {
+		if agentOnly[file] {
+			if !containsString(ruFiles, file) {
+				continue
+			}
+			t.Errorf("agent instruction asset %s must not be localized under lang/ru", file)
+			continue
+		}
+		expectedRU = append(expectedRU, file)
+	}
+	if !reflect.DeepEqual(expectedRU, ruFiles) {
+		t.Fatalf("language artifact asset sets differ\n\nexpected ru: %v\n\nactual ru: %v", expectedRU, ruFiles)
+	}
+}
+
+func containsString(values []string, want string) bool {
+	for _, value := range values {
+		if value == want {
+			return true
+		}
+	}
+	return false
 }
 
 func TestFilesBuildForSupportedLanguages(t *testing.T) {
@@ -218,27 +260,26 @@ func TestInspectSpecScriptResolvesSlugViaConfig(t *testing.T) {
 }
 
 func TestLanguageTemplatesUseShellPlaceholder(t *testing.T) {
-	for _, language := range []string{"en", "ru"} {
-		for _, target := range []string{
-			"templates/agents-snippet.md",
-			"templates/commands.md",
-			"templates/prompts/do.md",
-			"templates/prompts/package.md",
-			"templates/prompts/audit.md",
-			"templates/prompts/grill.md",
-			"templates/prompts/repo-map.md",
-			"templates/prompts/module-context.md",
-			"templates/prompts/constitution.md",
-			"templates/prompts/glossary.md",
-		} {
-			content, err := localizedFileContent(language, target)
-			if err != nil {
-				t.Fatalf("%s/%s: %v", language, target, err)
-			}
-			for _, ext := range []string{".sh", ".ps1"} {
-				if strings.Contains(content, ext) {
-					t.Fatalf("%s/%s hardcodes %s; use [SCRIPT_EXT] instead", language, target, ext)
-				}
+	for _, target := range []string{
+		"templates/agents-snippet.md",
+		"templates/commands.md",
+		"templates/modes.md",
+		"templates/prompts/do.md",
+		"templates/prompts/package.md",
+		"templates/prompts/audit.md",
+		"templates/prompts/grill.md",
+		"templates/prompts/repo-map.md",
+		"templates/prompts/module-context.md",
+		"templates/prompts/constitution.md",
+		"templates/prompts/glossary.md",
+	} {
+		content, err := localizedFileContent("en", target)
+		if err != nil {
+			t.Fatalf("en/%s: %v", target, err)
+		}
+		for _, ext := range []string{".sh", ".ps1"} {
+			if strings.Contains(content, ext) {
+				t.Fatalf("en/%s hardcodes %s; use [SCRIPT_EXT] instead", target, ext)
 			}
 		}
 	}
@@ -259,7 +300,7 @@ func TestPromptScriptRefsResolveToGeneratedWrappers(t *testing.T) {
 		"templates/prompts/glossary.md",
 	}
 
-	for _, language := range []string{"en", "ru"} {
+	for _, language := range []string{"en"} {
 		for _, target := range targets {
 			content, err := localizedFileContent(language, target)
 			if err != nil {
@@ -837,6 +878,72 @@ func languageAssetSet(t *testing.T, language string) []string {
 	return files
 }
 
+// TestAgentInstructionsEnglishOnly guards the split: project artifacts follow
+// docs language, while agent instructions stay English and carry the reply and
+// artifact-language rule.
+func TestAgentInstructionsEnglishOnly(t *testing.T) {
+	enFiles, err := Files(LanguageSettings{Default: "en", Docs: "en", Agent: "en", Comments: "en", Shell: "sh"})
+	if err != nil {
+		t.Fatalf("en Files: %v", err)
+	}
+	ruFiles, err := Files(LanguageSettings{Default: "ru", Docs: "ru", Agent: "ru", Comments: "ru", Shell: "sh"})
+	if err != nil {
+		t.Fatalf("ru Files: %v", err)
+	}
+	for _, target := range []string{"rules.md", "templates/commands.md", "templates/modes.md", "templates/prompts/do.md", "templates/prompts/package.md"} {
+		if got, want := fileContentByTarget(t, ruFiles, target), fileContentByTarget(t, enFiles, target); got != want {
+			t.Errorf("ru settings must generate English agent instruction %s", target)
+		}
+	}
+
+	core := fileContentByTarget(t, ruFiles, "templates/agents-core.md")
+	for _, want := range []string{"Reply in Russian.", "Write project artifacts in Russian", "code comments in Russian"} {
+		if !strings.Contains(core, want) {
+			t.Errorf("ru core missing %q:\n%s", want, core)
+		}
+	}
+	cardTemplate := fileContentByTarget(t, ruFiles, "templates/do.md")
+	if !strings.Contains(cardTemplate, "## Goal") || !strings.Contains(cardTemplate, "1–2 строки") {
+		t.Errorf("ru settings must keep Russian artifact prose under canonical English headings:\n%s", cardTemplate)
+	}
+}
+
+// TestArtifactHeadingsMatchAcrossLanguages keeps section headings canonical:
+// RU templates translate prose only, never the heading structure.
+func TestArtifactHeadingsMatchAcrossLanguages(t *testing.T) {
+	for _, rel := range []string{
+		"constitution.md",
+		"templates/do.md", "templates/spec.md", "templates/tasks.md", "templates/plan.md",
+		"templates/constitution.md", "templates/research.md", "templates/data-model.md",
+		"templates/inspect.md", "templates/verify.md", "templates/quickstart.md",
+		"templates/archive/summary.md", "templates/contracts/api.md", "templates/contracts/events.md",
+	} {
+		en, err := localizedFileContent("en", rel)
+		if err != nil {
+			t.Fatalf("en/%s: %v", rel, err)
+		}
+		ru, err := localizedFileContent("ru", rel)
+		if err != nil {
+			t.Fatalf("ru/%s: %v", rel, err)
+		}
+		enHeadings := markdownHeadings(en)
+		ruHeadings := markdownHeadings(ru)
+		if !reflect.DeepEqual(enHeadings, ruHeadings) {
+			t.Errorf("%s headings differ:\nen: %v\nru: %v", rel, enHeadings, ruHeadings)
+		}
+	}
+}
+
+func markdownHeadings(text string) []string {
+	var out []string
+	for _, line := range strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n") {
+		if strings.HasPrefix(line, "## ") || strings.HasPrefix(line, "### ") {
+			out = append(out, line)
+		}
+	}
+	return out
+}
+
 // TestContextFootprintBudgets guards the always-on and per-phase prompt
 // footprint. AGENTS.md (agents-snippet) is loaded every session, and the core
 // phase prompts are loaded once per phase; silent growth here is the main
@@ -850,15 +957,11 @@ func TestContextFootprintBudgets(t *testing.T) {
 			"do": 4250, "package": 3950, "audit": 3250, "grill": 2900,
 			"repo-map": 3100, "module-context": 3900, "module-changes": 2100, "constitution": 3700, "glossary": 2400,
 		},
-		"ru": {
-			"do": 6600, "package": 5600, "audit": 4800, "grill": 4350,
-			"repo-map": 5000, "module-context": 6000, "module-changes": 3300, "constitution": 5600, "glossary": 3900,
-		},
 	}
 	// Backstop on the whole surface, so broad growth is caught even when every
 	// prompt stays under its own ceiling.
-	totalBudget := map[string]int{"en": 29000, "ru": 44000}
-	rulesBudget := map[string]int{"en": 3900, "ru": 5400}
+	totalBudget := map[string]int{"en": 29000}
+	rulesBudget := map[string]int{"en": 4000}
 
 	for lang, prompts := range perPrompt {
 		total := 0
@@ -892,7 +995,6 @@ func TestContextFootprintBudgets(t *testing.T) {
 func TestStartupPackBudgets(t *testing.T) {
 	budgets := map[string]map[string]int{
 		"en": {"do": 6800, "package": 6500, "audit": 5900},
-		"ru": {"do": 10000, "package": 9000, "audit": 8300},
 	}
 	summary, err := os.ReadFile(filepath.Join("assets", "demo", "constitution.summary.md"))
 	if err != nil {
@@ -920,7 +1022,7 @@ func TestStartupPackBudgets(t *testing.T) {
 // TestAlwaysOnFootprintBudget caps the two files every session pays for: the
 // managed AGENTS.md block and the constitution summary.
 func TestAlwaysOnFootprintBudget(t *testing.T) {
-	budgets := map[string]int{"en": 2550, "ru": 3400}
+	budgets := map[string]int{"en": 2600}
 	summary, err := os.ReadFile(filepath.Join("assets", "demo", "constitution.summary.md"))
 	if err != nil {
 		t.Fatalf("read demo summary: %v", err)
@@ -958,31 +1060,23 @@ func TestDemoSummaryStaysTight(t *testing.T) {
 // TestAgentsSnippetRoutesTasksToDo guards the default entry point: an
 // ordinary task request must route to the one-pass card, not to a package.
 func TestAgentsSnippetRoutesTasksToDo(t *testing.T) {
-	wantByLang := map[string]string{
-		"en": "default entry",
-		"ru": "дефолтный вход",
-	}
+	want := "default entry"
 	// Package work must still route to /spk-package on hard signals, and plan
 	// remains opt-in rather than the default.
-	designByLang := map[string][]string{
-		"en": {"several features", "opt-in"},
-		"ru": {"нескольких фич", "opt-in"},
+	designNeeds := []string{"several features", "opt-in"}
+	content, err := localizedFileContent("en", "templates/agents-snippet.md")
+	if err != nil {
+		t.Fatalf("agents-snippet: %v", err)
 	}
-	for lang, want := range wantByLang {
-		content, err := localizedFileContent(lang, "templates/agents-snippet.md")
-		if err != nil {
-			t.Fatalf("%s agents-snippet: %v", lang, err)
-		}
-		if !strings.Contains(content, "/spk-do") {
-			t.Errorf("%s agents-snippet must route tasks to /spk-do", lang)
-		}
-		if !strings.Contains(content, want) {
-			t.Errorf("%s agents-snippet must call /spk-do the %q", lang, want)
-		}
-		for _, needle := range designByLang[lang] {
-			if !strings.Contains(content, needle) {
-				t.Errorf("%s agents-snippet must route design-heavy ideas to /spk-package (%q missing)", lang, needle)
-			}
+	if !strings.Contains(content, "/spk-do") {
+		t.Error("agents-snippet must route tasks to /spk-do")
+	}
+	if !strings.Contains(content, want) {
+		t.Errorf("agents-snippet must call /spk-do the %q", want)
+	}
+	for _, needle := range designNeeds {
+		if !strings.Contains(content, needle) {
+			t.Errorf("agents-snippet must route design-heavy ideas to /spk-package (%q missing)", needle)
 		}
 	}
 }
@@ -992,16 +1086,14 @@ func TestAgentsSnippetRoutesTasksToDo(t *testing.T) {
 // the explicit alt for local merge.
 func TestArchiveReadyPromptsOfferFinishAlt(t *testing.T) {
 	prompts := []string{"do", "package", "audit"}
-	for _, lang := range []string{"en", "ru"} {
-		for _, name := range prompts {
-			content, err := localizedFileContent(lang, "templates/prompts/"+name+".md")
-			if err != nil {
-				t.Fatalf("%s prompt %s: %v", lang, name, err)
-			}
-			for _, want := range []string{"speckeep archive <slug>", "speckeep finish <slug>"} {
-				if !strings.Contains(content, want) {
-					t.Errorf("%s %s.md missing %q", lang, name, want)
-				}
+	for _, name := range prompts {
+		content, err := localizedFileContent("en", "templates/prompts/"+name+".md")
+		if err != nil {
+			t.Fatalf("prompt %s: %v", name, err)
+		}
+		for _, want := range []string{"speckeep archive <slug>", "speckeep finish <slug>"} {
+			if !strings.Contains(content, want) {
+				t.Errorf("%s.md missing %q", name, want)
 			}
 		}
 	}
@@ -1010,15 +1102,13 @@ func TestArchiveReadyPromptsOfferFinishAlt(t *testing.T) {
 // TestCloseGuidanceMentionsFinishTargetBranch keeps the agent guidance explicit
 // about merging into a user-named branch (e.g. --into dev).
 func TestCloseGuidanceMentionsFinishTargetBranch(t *testing.T) {
-	for _, lang := range []string{"en", "ru"} {
-		for _, target := range []string{"templates/agents-snippet.md", "templates/commands.md"} {
-			content, err := localizedFileContent(lang, target)
-			if err != nil {
-				t.Fatalf("%s/%s: %v", lang, target, err)
-			}
-			if !strings.Contains(content, "--into") {
-				t.Errorf("%s/%s must mention --into for a user-named target branch", lang, target)
-			}
+	for _, target := range []string{"templates/agents-snippet.md", "templates/commands.md"} {
+		content, err := localizedFileContent("en", target)
+		if err != nil {
+			t.Fatalf("en/%s: %v", target, err)
+		}
+		if !strings.Contains(content, "--into") {
+			t.Errorf("en/%s must mention --into for a user-named target branch", target)
 		}
 	}
 }
@@ -1041,14 +1131,6 @@ func TestGrillPromptContract(t *testing.T) {
 				"frontier", "Recommended", "3 rounds / 12 questions",
 				"no spec, tasks, or code", "Do not create `grill.md`",
 				"Stop if", "Ready for: /spk-do <slug>", "Ready for: /spk-package <slug>",
-			},
-		},
-		{
-			lang: "ru", max: 4300,
-			required: []string{
-				"frontier", "Рекомендация", "3 раунда / 12 вопросов",
-				"без spec/tasks/code", "Не создавай `grill.md`",
-				"Stop if", "Готово к: /spk-do <slug>", "Готово к: /spk-package <slug>",
 			},
 		},
 	}
@@ -1081,11 +1163,6 @@ func TestPackageAndAuditPromptContracts(t *testing.T) {
 			pkg:   []string{"single package entry", "Do not create a task card", "spec.md", "tasks.md", "/spk-audit evidence", "**Checkpoint**", "explicit yes", "Do not commit", "speckeep finish"},
 			audit: []string{"intent", "evidence", "diff", "loop", "scope", "pass | concerns | blocked", "No diff"},
 		},
-		{
-			lang:  "ru",
-			pkg:   []string{"единственный package-вход", "Не создавай task card", "spec.md", "tasks.md", "/spk-audit evidence", "**Чекпоинт**", "явного «да»", "Не коммить", "speckeep finish"},
-			audit: []string{"intent", "evidence", "diff", "loop", "scope", "pass | concerns | blocked", "Нет diff"},
-		},
 	}
 	for _, tc := range cases {
 		pkgContent, err := localizedFileContent(tc.lang, "templates/prompts/package.md")
@@ -1115,7 +1192,6 @@ func TestPackageAndAuditPromptContracts(t *testing.T) {
 func TestRulesKeepSafetyAnchors(t *testing.T) {
 	cases := map[string][]string{
 		"en": {"Proof:", "Don't invent", "weaken a failing test", "git commit", "speckeep finish"},
-		"ru": {"Proof:", "Don't invent", "ослабляй падающий тест", "git commit", "speckeep finish"},
 	}
 	for lang, wants := range cases {
 		rules, err := localizedFileContent(lang, "templates/agents-snippet.md")
@@ -1138,7 +1214,7 @@ func TestRulesKeepSafetyAnchors(t *testing.T) {
 // TestAgentsCoreStaysLean guards the split: AGENTS.md is a navigator, the full
 // rules live in .speckeep/rules.md and are loaded on demand.
 func TestAgentsCoreStaysLean(t *testing.T) {
-	budgets := map[string]int{"en": 1850, "ru": 2700}
+	budgets := map[string]int{"en": 1950}
 	for lang, max := range budgets {
 		content, err := localizedFileContent(lang, "templates/agents-core.md")
 		if err != nil {
@@ -1161,7 +1237,6 @@ func TestAgentsCoreStaysLean(t *testing.T) {
 func TestConstitutionInterview(t *testing.T) {
 	cases := map[string][]string{
 		"en": {"Interview first", "recommended answer", "\"skip\"", "do not re-interview", "never propose a separate rules file", "≤120 words", "`Checks:`"},
-		"ru": {"Сначала интервью", "рекомендуемый ответ", "«skip»", "не интервьюируй заново", "не предлагай отдельный rules-файл", "≤120 слов", "`Checks:`"},
 	}
 	for lang, wants := range cases {
 		content, err := localizedFileContent(lang, "templates/prompts/constitution.md")
@@ -1182,7 +1257,6 @@ func TestConstitutionInterview(t *testing.T) {
 func TestCardPromptApprovalGate(t *testing.T) {
 	cases := map[string][]string{
 		"en": {"workflow.approvals: package", "workflow.approvals: all", "receipt", "explicit yes", "Do not commit", "speckeep finish", "Ready for: /spk-do"},
-		"ru": {"workflow.approvals: package", "workflow.approvals: all", "квитанцию", "явного «да»", "Не коммить", "speckeep finish", "Готово к: /spk-do"},
 	}
 	for lang, wants := range cases {
 		content, err := localizedFileContent(lang, "templates/prompts/do.md")
@@ -1211,15 +1285,13 @@ func TestCardPromptApprovalGate(t *testing.T) {
 func TestActivePromptsUseOnlyCurrentCommands(t *testing.T) {
 	active := []string{"do", "package", "audit", "grill", "repo-map", "module-context", "module-changes", "constitution", "glossary"}
 	banned := regexp.MustCompile(`/spk-(spec|propose|plan|tasks|implement|verify|inspect|converge|challenge|scope|hotfix|diagnose|research|handoff|resume|recap|rollback)\b`)
-	for _, lang := range []string{"en", "ru"} {
-		for _, name := range active {
-			content, err := localizedFileContent(lang, "templates/prompts/"+name+".md")
-			if err != nil {
-				t.Fatalf("%s/%s: %v", lang, name, err)
-			}
-			if match := banned.FindString(content); match != "" {
-				t.Errorf("%s/%s references removed phase command %s", lang, name, match)
-			}
+	for _, name := range active {
+		content, err := localizedFileContent("en", "templates/prompts/"+name+".md")
+		if err != nil {
+			t.Fatalf("en/%s: %v", name, err)
+		}
+		if match := banned.FindString(content); match != "" {
+			t.Errorf("en/%s references removed phase command %s", name, match)
 		}
 	}
 }

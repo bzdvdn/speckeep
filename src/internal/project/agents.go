@@ -11,6 +11,7 @@ import (
 
 	"speckeep/src/internal/agents"
 	"speckeep/src/internal/config"
+	"speckeep/src/internal/templates"
 )
 
 type AddAgentsOptions struct {
@@ -50,7 +51,12 @@ func AddAgents(root string, options AddAgentsOptions) (AddAgentsResult, error) {
 
 	agentLanguage := cfg.Language.Agent
 	if strings.TrimSpace(options.AgentLang) != "" {
-		agentLanguage = strings.TrimSpace(options.AgentLang)
+		languages, err := templates.ResolveLanguageSettings(cfg.Language.Default, cfg.Language.Docs, options.AgentLang, cfg.Language.Comments)
+		if err != nil {
+			return AddAgentsResult{}, err
+		}
+		agentLanguage = languages.Agent
+		cfg.Language.Agent = languages.Agent
 	}
 
 	cfg.Agents.Targets = combined

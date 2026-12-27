@@ -102,7 +102,7 @@ The configured language used for generated project documentation such as `consti
 
 ## Agent Language
 
-The configured language used for generated prompts and `AGENTS.md` guidance.
+The configured language for the agent's replies and user-facing output. Agent instructions (rules, prompts, skills) are always English.
 
 ## Comments Language
 

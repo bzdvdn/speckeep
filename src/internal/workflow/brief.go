@@ -32,7 +32,7 @@ func NextTaskBrief(cfg config.Config, root, slug, taskID string) TaskBrief {
 		return TaskBrief{}
 	}
 
-	goal, acceptance, _, _, coverage := cardSections(cfg.Language.Docs)
+	goal, acceptance, _, _, coverage := cardSections()
 	for _, path := range []string{
 		featurepaths.DoCard(specsDir, slug),
 		featurepaths.LegacyTaskCard(specsDir, slug),
@@ -42,7 +42,7 @@ func NextTaskBrief(cfg config.Config, root, slug, taskID string) TaskBrief {
 		}
 	}
 
-	sections := docsSections(cfg.Language.Docs)
+	sections := docsSections()
 	var specText, tasksText string
 	for _, path := range []string{
 		featurepaths.Spec(specsDir, slug),

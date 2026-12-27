@@ -116,7 +116,7 @@ Each prompt is designed to:
 
 - read only the minimum required context
 - stop when prerequisites are missing
-- respect the configured documentation and agent languages
+- respect the configured reply and documentation languages: reply in the `agent` language, write project artifacts in the `docs` language using template headings
 - preserve constitutional authority over specs, plans, tasks, and implementation
 
 Generated skills include:
